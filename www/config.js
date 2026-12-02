@@ -1,7 +1,7 @@
 // Réglages de l'appli. Tant qu'une valeur est vide, l'appli fonctionne en mode démo pour ce point.
 window.CICERON_CONFIG = {
   // Adresse du serveur de correction (fonctions Supabase), par ex. "https://xxxx.supabase.co/functions/v1"
-  serveur: "",
+  serveur: "https://yhiihwdadsczobyjnyhj.supabase.co/functions/v1",
   // Clé publique Supabase (« anon key »), pour les comptes et la sauvegarde
   supabaseCle: "",
   // Pubs récompensées (Google AdMob) : identifiants des blocs d'annonces
