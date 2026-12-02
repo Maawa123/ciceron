@@ -40,7 +40,14 @@ retouche(
   `function save(){try{window.CiceronPlumes&&window.CiceronPlumes(S)}catch(e){}S.maj=Date.now();`
 );
 
-// 4. Message d'erreur de la correction : on ne parle plus de « Claude » mais de connexion.
+// 4. Réglages : choix des pubs et suppression du compte (exigés par les stores).
+retouche(
+  "réglages en plus",
+  `"Refaire le questionnaire")));`,
+  `"Refaire le questionnaire")),window.CiceronReglagesEnPlus?window.CiceronReglagesEnPlus(h,toast):null);`
+);
+
+// 5. Message d'erreur de la correction : on ne parle plus de « Claude » mais de connexion.
 retouche(
   "message correction absente",
   `absent:"La correction par IA fonctionne quand la page est ouverte dans Claude."`,

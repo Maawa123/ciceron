@@ -1303,7 +1303,7 @@ function choixPrefs(onDone,label){
 function vReglages(){
   return h("div",null,head("Réglages","Choisis le français que tu veux travailler et ton rythme. Une série déjà commencée garde ses mots ; la suivante suivra tes nouveaux choix."),
     h("article",{class:"panel"},choixPrefs(()=>{toast("Réglages enregistrés");go("home")},"Enregistrer")),
-    h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Refaire le questionnaire")));
+    h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Refaire le questionnaire")),window.CiceronReglagesEnPlus?window.CiceronReglagesEnPlus(h,toast):null);
 }
 function vHome(){
   if(!S.prefs||!S.profil)return vOnboarding();

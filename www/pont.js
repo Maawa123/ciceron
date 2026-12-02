@@ -184,7 +184,11 @@
   const idPub = CFG.admob && CFG.admob[plateforme];
   const clePaiement = CFG.revenuecat && CFG.revenuecat[plateforme];
   let pretPubs = null, pretAchats = null;
-  if (AdMob && idPub) pretPubs = AdMob.initialize({ initializeForTesting: false }).catch(() => null);
+  // Avant toute pub : en Europe, on demande d'abord le consentement (formulaire officiel de Google).
+  if (AdMob && idPub) pretPubs = AdMob.initialize({ initializeForTesting: false })
+    .then(() => AdMob.requestConsentInfo())
+    .then((info) => (info && info.isConsentFormAvailable && info.status === "REQUIRED" ? AdMob.showConsentForm() : info))
+    .catch(() => null);
   if (Achats && clePaiement) pretAchats = Achats.configure({ apiKey: clePaiement }).catch(() => null);
 
   window.CiceronNatif = {
@@ -217,6 +221,29 @@
         return true;
       } catch (e) { return false; }
     },
+  };
+
+  /* ---------- Réglages ajoutés : pubs et compte ---------- */
+  window.CiceronReglagesEnPlus = function (h, toast) {
+    const boutons = [];
+    if (AdMob && idPub) {
+      boutons.push(h("button", { class: "btn ghost", type: "button", onclick: () => AdMob.showPrivacyOptionsForm().catch(() => toast("Ce réglage n'est pas disponible pour le moment.")) }, "Mes choix pour les pubs"));
+    }
+    if (window.CiceronCompte && window.CiceronCompte.supprimer) {
+      let armé = false;
+      const b = h("button", { class: "btn ghost", type: "button" }, "Supprimer mon compte");
+      b.onclick = async () => {
+        if (!armé) { armé = true; b.textContent = "Touche encore pour tout effacer"; setTimeout(() => { armé = false; b.textContent = "Supprimer mon compte"; }, 5000); return; }
+        b.disabled = true; b.textContent = "Suppression…";
+        const ok = await window.CiceronCompte.supprimer();
+        if (ok) { try { localStorage.clear(); } catch (e) {} location.reload(); }
+        else { b.disabled = false; b.textContent = "Supprimer mon compte"; toast("La suppression n'a pas abouti. Vérifie ta connexion et réessaie."); }
+      };
+      boutons.push(b);
+    }
+    if (!boutons.length) return null;
+    return h("div", { class: "row", style: "margin-top:14px" }, ...boutons,
+      h("a", { class: "btn ghost", href: "confidentialite.html", target: "_blank", rel: "noopener" }, "Confidentialité"));
   };
 
   /* ---------- Ce que la maquette demande ---------- */

@@ -175,6 +175,19 @@
   window.CiceronCompte = {
     db, user,
     async jeton() { const s = await pret; return s ? s.access_token : ""; },
+    // Efface le compte et toutes ses données sur le serveur (plumes, textes, classement…).
+    async supprimer() {
+      try {
+        const s = await pret;
+        if (!s) return false;
+        const r = await fetch(CFG.serveur.replace(/\/$/, "") + "/supprimer-compte", {
+          method: "POST", headers: { apikey: CFG.supabaseCle, Authorization: "Bearer " + s.access_token },
+        });
+        if (!r.ok) return false;
+        await sb.auth.signOut().catch(() => null);
+        return true;
+      } catch (e) { return false; }
+    },
     client: sb,
   };
 })();

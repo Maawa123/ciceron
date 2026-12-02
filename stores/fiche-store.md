@@ -36,6 +36,6 @@ Cicéron est gratuit : tu reçois des plumes chaque jour pour jouer. Pour jouer 
 https://ciceron-one.vercel.app/confidentialite.html
 
 ## Avant l'envoi aux stores (à faire dans l'appli)
-- Demande de consentement aux pubs personnalisées (obligatoire en Europe, via le formulaire de Google « UMP »).
-- Suppression du compte depuis les réglages (obligatoire chez Apple).
+- ✓ Demande de consentement aux pubs personnalisées (formulaire « UMP » de Google, à activer dans AdMob > Confidentialité et messages > RGPD).
+- ✓ Suppression du compte depuis les réglages (fonction serveur `supprimer-compte`).
 - Captures d'écran : 6,7" et 5,5" pour l'iPhone, téléphone pour Android.
