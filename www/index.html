@@ -956,7 +956,7 @@ const KEY="tournures-v1";
 function loadState(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s)return s}catch(e){}return{plumes:0,carnet:[],days:{},streak:0,last:null,serie:null,done:{}}}
 const S=loadState();
 (S.carnet||[]).forEach(c=>{if(c.type==="mot"&&!c.rev)c.rev={n:0,next:new Date().toISOString().slice(0,10)}});
-function save(){S.maj=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}envoiNuage()}
+function save(){try{window.CiceronPlumes&&window.CiceronPlumes(S)}catch(e){}S.maj=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}envoiNuage()}
 let nuageT=null,nuageDoc=null,nuagePret=false;
 function envoiNuage(){if(!nuagePret)return;clearTimeout(nuageT);nuageT=setTimeout(()=>{nuageDoc?.set({maj:S.maj||Date.now(),etat:JSON.stringify(S)}).catch(()=>{})},3000)}
 const today=()=>new Date().toISOString().slice(0,10);

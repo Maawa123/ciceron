@@ -201,7 +201,11 @@
         const id = (CFG.packs || [])[indexPack];
         const { products } = await Achats.getProducts({ productIdentifiers: [id], type: "INAPP" });
         if (!products || !products[0]) return false;
+        const moi = await window.CiceronCompte?.user?.id?.();
+        if (moi) await Achats.logIn({ appUserID: moi }).catch(() => null);
         await Achats.purchaseStoreProduct({ product: products[0] });
+        // Les plumes achetées sont créditées par le serveur, dès que le store confirme le paiement.
+        window.CiceronNatif._achat = true;
         return true;
       } catch (e) { return false; }
     },

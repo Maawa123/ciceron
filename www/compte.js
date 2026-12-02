@@ -84,6 +84,50 @@
       return Object.fromEntries((data || []).map((p) => [p.id, { name: p.nom }]));
     },
   };
+
+  /* ---------- Plumes comptées sur le serveur ----------
+   * La maquette change S.plumes elle-même ; à chaque sauvegarde, on regarde ce qui a bougé,
+   * on l'annonce au serveur, et on reprend le solde qu'il renvoie (c'est lui qui a raison). */
+  const jour = () => new Date().toISOString().slice(0, 10);
+  let avant = null, file = Promise.resolve(), S_ref = null;
+  const photo = (S) => ({ plumes: S.plumes || 0, cadeau: S.cadeau || null, pubs: S.pubs && S.pubs.d === jour() ? S.pubs.n : 0 });
+  function appliquer(solde) {
+    if (typeof solde !== "number" || !S_ref) return;
+    if (S_ref.plumes !== solde) { S_ref.plumes = solde; try { window.renderHeader && window.renderHeader(); } catch (e) {} }
+    avant = photo(S_ref);
+  }
+  const rpc = (raison, cout) => sb.rpc("mouvement_plumes", { p_raison: raison, p_cout: cout || 0 }).then(({ data }) => data);
+  window.CiceronPlumes = function (S) {
+    S_ref = S;
+    if (!avant) return;
+    const now = photo(S), a = avant;
+    const annonces = [];
+    let reste = now.plumes - a.plumes;
+    if (now.cadeau === jour() && a.cadeau !== jour()) { annonces.push(["cadeau"]); reste = 0; }
+    for (let i = a.pubs; i < now.pubs; i++) { annonces.push(["pub"]); reste -= 15; }
+    if (window.CiceronNatif && window.CiceronNatif._achat) { window.CiceronNatif._achat = false; reste = 0; setTimeout(rafraichir, 4000); setTimeout(rafraichir, 15000); }
+    if (reste < 0) annonces.push(["partie", -reste]);
+    else if (reste >= 30) annonces.push(["rang"]);
+    avant = now;
+    if (!annonces.length) return;
+    file = file.then(async () => {
+      await pret;
+      let solde;
+      for (const [r, c] of annonces) solde = await rpc(r, c).catch(() => undefined);
+      appliquer(solde);
+    });
+  };
+  async function rafraichir() {
+    await pret;
+    // eslint-disable-next-line no-undef
+    if (!S_ref && typeof S !== "undefined") S_ref = S; // l'état de la maquette
+    // Le cadeau du jour a pu être donné avant que le compte soit prêt : le serveur ne le compte qu'une fois par jour.
+    if (S_ref && S_ref.cadeau === jour()) await rpc("cadeau").catch(() => null);
+    const { data } = await sb.rpc("solde_plumes");
+    appliquer(data);
+  }
+  pret.then(() => setTimeout(rafraichir, 500));
+
   window.CiceronCompte = {
     db, user,
     async jeton() { const s = await pret; return s ? s.access_token : ""; },

@@ -33,7 +33,14 @@ retouche(
   `onclick:async()=>{const p=PACKS[choix];if(window.CiceronNatif?.achatsReels){const ok=await window.CiceronNatif.acheter(choix);if(!ok){toast("Achat annulé.");return}S.plumes+=p.n;save();renderHeader();toast(\`+\${p.n} plumes, merci !\`);choix=null;draw();return}S.plumes+=p.n;save();renderHeader();toast(\`+\${p.n} plumes (démo)\`);choix=null;draw()}`
 );
 
-// 3. Message d'erreur de la correction : on ne parle plus de « Claude » mais de connexion.
+// 3. Chaque sauvegarde prévient le compteur de plumes du serveur (s'il est branché).
+retouche(
+  "plumes serveur",
+  `function save(){S.maj=Date.now();`,
+  `function save(){try{window.CiceronPlumes&&window.CiceronPlumes(S)}catch(e){}S.maj=Date.now();`
+);
+
+// 4. Message d'erreur de la correction : on ne parle plus de « Claude » mais de connexion.
 retouche(
   "message correction absente",
   `absent:"La correction par IA fonctionne quand la page est ouverte dans Claude."`,

@@ -39,12 +39,12 @@ puis ouvrir http://localhost:5173.
 | Comptes et sauvegarde en ligne | prêt, attend le compte Supabase |
 | Pubs récompensées (AdMob) | branché, attend les identifiants AdMob |
 | Achats de plumes (App Store / Google Play via RevenueCat) | branché, attend les comptes des stores |
-| Plumes comptées côté serveur (anti-triche) | à faire |
+| Plumes comptées côté serveur (anti-triche) | prêt, attend le compte Supabase (règles dans `0002_plumes.sql`) |
 | Contenu qui se renouvelle (grandes banques, pas de répétition, IA) | à faire |
 
 ## Mise en route du serveur (une fois le compte Supabase créé)
 
 1. Créer un projet Supabase, activer la connexion anonyme (Authentication > Sign In / Providers > Anonymous).
-2. Lancer `serveur/supabase/migrations/0001_donnees.sql` dans l'éditeur SQL.
-3. Déployer la fonction : `supabase functions deploy corriger` et définir le secret `ANTHROPIC_API_KEY`.
+2. Lancer `serveur/supabase/migrations/0001_donnees.sql` puis `0002_plumes.sql` dans l'éditeur SQL.
+3. Déployer les fonctions : `supabase functions deploy corriger` (secret `ANTHROPIC_API_KEY`) et `supabase functions deploy achat-confirme --no-verify-jwt` (secret `REVENUECAT_WEBHOOK_SECRET`).
 4. Remplir `www/config.js` : `serveur` = `https://<projet>.supabase.co/functions/v1`, `supabaseCle` = la clé publique « anon ».
