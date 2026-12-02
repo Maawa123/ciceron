@@ -71,6 +71,6 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Cicéron transforme ta voix en texte pour corriger tes phrases.</string>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-7435062455237610~5752156489</string>
 </dict>
 </plist>

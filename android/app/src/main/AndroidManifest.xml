@@ -33,8 +33,8 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
-        <!-- Identifiant AdMob de l'appli : celui-ci est l'identifiant de TEST de Google. À remplacer par le vrai. -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
+        <!-- Identifiant AdMob de l'appli Cicéron (Android) -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-7435062455237610~6772934972"/>
     </application>
 
     <!-- Permissions -->
