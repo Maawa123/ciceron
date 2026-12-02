@@ -1,0 +1,50 @@
+# Cicéron, l'application
+
+Le jeu pour parler avec éloquence, trouver le mot juste et faire porter sa voix.
+
+## Comment c'est rangé
+
+- `source/maquette.html` : la maquette, qui reste **la référence du design**. On ne la réécrit pas.
+- `outils/assembler.mjs` : fabrique l'appli (`www/`) à partir de la maquette, en ajoutant seulement le « pont » vers le téléphone. Si une nouvelle version de la maquette change un endroit retouché, l'outil s'arrête et le dit, au lieu de casser l'appli en silence.
+- `www/` : l'appli elle-même (installable sur téléphone, fonctionne aussi hors connexion, sauf la correction).
+  - `pont.js` : dictée et lecture à voix haute du téléphone, correction IA via le serveur, pubs et achats.
+  - `compte.js` : compte (anonyme au départ) et sauvegarde en ligne.
+  - `config.js` : les réglages à remplir (adresses et identifiants). Vide = mode démo pour ce point.
+- `android/` et `ios/` : l'appli emballée pour Google Play et l'App Store (Capacitor).
+- `serveur/supabase/` : la base de données et la fonction `corriger`, qui garde la clé de l'IA secrète.
+
+## Mettre à jour depuis une nouvelle maquette
+
+```
+npm install
+node outils/assembler.mjs /chemin/vers/ciceron.html
+npx cap sync
+```
+
+## Essayer sur un ordinateur
+
+```
+npm run essayer
+```
+puis ouvrir http://localhost:5173.
+
+## Ce qui est prêt, ce qui attend
+
+| Partie | État |
+| --- | --- |
+| Design et jeux (maquette v45) | prêt, inchangé |
+| Appli installable (PWA) + icônes | prêt |
+| Dictée et voix en français (téléphone) | prêt |
+| Correction IA via le serveur | prêt, attend le compte Supabase et la clé IA |
+| Comptes et sauvegarde en ligne | prêt, attend le compte Supabase |
+| Pubs récompensées (AdMob) | branché, attend les identifiants AdMob |
+| Achats de plumes (App Store / Google Play via RevenueCat) | branché, attend les comptes des stores |
+| Plumes comptées côté serveur (anti-triche) | à faire |
+| Contenu qui se renouvelle (grandes banques, pas de répétition, IA) | à faire |
+
+## Mise en route du serveur (une fois le compte Supabase créé)
+
+1. Créer un projet Supabase, activer la connexion anonyme (Authentication > Sign In / Providers > Anonymous).
+2. Lancer `serveur/supabase/migrations/0001_donnees.sql` dans l'éditeur SQL.
+3. Déployer la fonction : `supabase functions deploy corriger` et définir le secret `ANTHROPIC_API_KEY`.
+4. Remplir `www/config.js` : `serveur` = `https://<projet>.supabase.co/functions/v1`, `supabaseCle` = la clé publique « anon ».

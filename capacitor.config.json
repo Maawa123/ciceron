@@ -1,0 +1,8 @@
+{
+  "appId": "app.ciceron.eloquence",
+  "appName": "Cicéron",
+  "webDir": "www",
+  "plugins": {
+    "SplashScreen": { "backgroundColor": "#ECE7DF" }
+  }
+}

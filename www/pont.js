@@ -1,0 +1,221 @@
+/* Pont entre la maquette Cicéron et le téléphone.
+ *
+ * La maquette appelle window.claude.use("sample" | "tts" | "dictation" | "db" | "user").
+ * Ici, on fournit les mêmes outils avec ce que le téléphone sait faire :
+ *  - sample    : correction IA, via notre serveur (qui garde la clé IA secrète)
+ *  - tts       : lecture à voix haute (voix du téléphone, en français)
+ *  - dictation : dictée (reconnaissance vocale du téléphone, en français)
+ *  - db, user  : comptes et sauvegarde en ligne (Supabase), plus tard ; en attendant,
+ *                la maquette garde tout sur l'appareil, comme elle le fait déjà.
+ * Et window.CiceronNatif pour les pubs récompensées et les achats de plumes.
+ */
+(function () {
+  "use strict";
+  const CFG = window.CICERON_CONFIG || {};
+  const Cap = window.Capacitor;
+  const natif = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  const plugin = (nom) => (natif && Cap.Plugins && Cap.Plugins[nom]) || null;
+  const erreur = (code, message) => Object.assign(new Error(message || code), { code });
+
+  /* ---------- Correction IA ---------- */
+  function extraireJson(texte) {
+    const t = String(texte || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
+    try { return JSON.parse(t); } catch (e) {}
+    const debut = t.search(/[[{]/);
+    const fin = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+    if (debut >= 0 && fin > debut) return JSON.parse(t.slice(debut, fin + 1));
+    throw erreur("format", "Réponse illisible");
+  }
+  async function jetonSession() {
+    try { return (await window.CiceronCompte?.jeton?.()) || ""; } catch (e) { return ""; }
+  }
+  const sample = CFG.serveur ? {
+    async json(prompt, options = {}) {
+      const entetes = { "Content-Type": "application/json" };
+      if (CFG.supabaseCle) entetes.apikey = CFG.supabaseCle;
+      const jeton = await jetonSession();
+      entetes.Authorization = "Bearer " + (jeton || CFG.supabaseCle || "");
+      let rep;
+      try {
+        rep = await fetch(CFG.serveur.replace(/\/$/, "") + "/corriger", {
+          method: "POST", headers: entetes,
+          body: JSON.stringify({ prompt, rapide: options.modelTier === "quick" }),
+        });
+      } catch (e) { throw erreur("absent"); }
+      if (rep.status === 429) throw erreur("rate_limited");
+      if (!rep.ok) throw erreur("serveur", "Erreur " + rep.status);
+      const { texte } = await rep.json();
+      return extraireJson(texte);
+    },
+  } : null;
+
+  /* ---------- Lecture à voix haute ---------- */
+  function ttsWeb() {
+    if (!("speechSynthesis" in window)) return null;
+    const synth = window.speechSynthesis;
+    let voixFr = [];
+    const charger = () => { voixFr = synth.getVoices().filter((v) => /^fr/i.test(v.lang)); };
+    charger();
+    if (synth.addEventListener) synth.addEventListener("voiceschanged", charger);
+    // Les « voix » de la maquette (chaude, claire, nette, ronde) choisissent parmi les voix françaises du téléphone.
+    const ordre = { buttery: 0, airy: 1, glassy: 2, rounded: 3 };
+    const choisir = (nom) => {
+      if (!voixFr.length) return null;
+      const bonnes = voixFr.filter((v) => /fr-FR/i.test(v.lang));
+      const liste = bonnes.length ? bonnes : voixFr;
+      return liste[(ordre[nom] || 0) % liste.length];
+    };
+    return {
+      speak(lignes, opts = {}) {
+        synth.cancel();
+        return lignes.reduce((p, l) => p.then(() => new Promise((ok) => {
+          const u = new SpeechSynthesisUtterance(l.text);
+          u.lang = "fr-FR";
+          const v = choisir(l.voice || opts.voice);
+          if (v) u.voice = v;
+          u.rate = opts.rate || 1;
+          u.onend = u.onerror = () => ok();
+          synth.speak(u);
+        })), Promise.resolve());
+      },
+    };
+  }
+  function ttsNatif() {
+    const p = plugin("TextToSpeech");
+    if (!p) return null;
+    return {
+      async speak(lignes, opts = {}) {
+        for (const l of lignes) await p.speak({ text: l.text, lang: "fr-FR", rate: opts.rate || 1, pitch: 1, volume: 1, category: "playback" });
+      },
+    };
+  }
+
+  /* ---------- Dictée ---------- */
+  function fabriqueDictee(moteur) {
+    const ecouteurs = { partiel: [], final: [], etat: [] };
+    let etat = "idle";
+    const emettre = (type, val) => ecouteurs[type].forEach((f) => { try { f(val); } catch (e) {} });
+    const changer = (s, raison) => { etat = s; emettre("etat", { state: s, reason: raison }); };
+    const api = {
+      onPartial: (f) => ecouteurs.partiel.push(f),
+      onFinal: (f) => ecouteurs.final.push(f),
+      onState: (f) => ecouteurs.etat.push(f),
+      active: () => etat !== "idle",
+      start: () => moteur.demarrer({ changer, partiel: (t) => emettre("partiel", { text: t }), final: (t) => emettre("final", { text: t }) }),
+      stop: () => moteur.arreter(changer),
+    };
+    return api;
+  }
+  function dicteeWeb() {
+    const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Reco) return null;
+    let reco = null, voulu = false;
+    return fabriqueDictee({
+      demarrer({ changer, partiel, final }) {
+        return new Promise((ok, ko) => {
+          reco = new Reco();
+          reco.lang = "fr-FR";
+          reco.interimResults = true;
+          // Pas de minuterie : la dictée reste ouverte tant que la personne n'appuie pas sur Arrêter,
+          // même si elle marque des pauses ou bute sur un mot.
+          reco.continuous = true;
+          voulu = true;
+          changer("starting");
+          reco.onstart = () => { changer("listening"); ok(); };
+          reco.onresult = (ev) => {
+            let enCours = "";
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const r = ev.results[i];
+              if (r.isFinal) final(r[0].transcript); else enCours += r[0].transcript;
+            }
+            if (enCours) partiel(enCours);
+          };
+          reco.onerror = (ev) => {
+            const code = ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "not_granted" : ev.error === "no-speech" ? null : "unavailable";
+            if (code) { voulu = false; changer("idle", code); ko(erreur(code)); }
+          };
+          reco.onend = () => {
+            // Le navigateur coupe parfois tout seul après un silence : on relance, sans presser personne.
+            if (voulu) { try { reco.start(); return; } catch (e) {} }
+            changer("idle");
+          };
+          try { reco.start(); } catch (e) { voulu = false; changer("idle", "unavailable"); ko(erreur("unavailable")); }
+        });
+      },
+      async arreter(changer) {
+        voulu = false;
+        if (reco) { changer("finishing"); try { reco.stop(); } catch (e) { changer("idle"); } }
+      },
+    });
+  }
+  function dicteeNatif() {
+    const p = plugin("SpeechRecognition");
+    if (!p) return null;
+    let ecoute = null;
+    return fabriqueDictee({
+      async demarrer({ changer, partiel, final }) {
+        changer("starting");
+        const perm = await p.requestPermissions().catch(() => ({}));
+        if (perm.speechRecognition && perm.speechRecognition !== "granted") { changer("idle", "not_granted"); throw erreur("not_granted"); }
+        let dernier = "";
+        ecoute = await p.addListener("partialResults", (d) => { dernier = (d.matches && d.matches[0]) || ""; if (dernier) partiel(dernier); });
+        p.addListener("listeningState", (d) => {
+          if (d.status === "stopped") { if (dernier) final(dernier); dernier = ""; changer("idle"); ecoute && ecoute.remove(); }
+        });
+        await p.start({ language: "fr-FR", partialResults: true, popup: false });
+        changer("listening");
+      },
+      async arreter(changer) { changer("finishing"); await p.stop().catch(() => changer("idle")); },
+    });
+  }
+
+  /* ---------- Pubs récompensées et achats ---------- */
+  const AdMob = plugin("AdMob");
+  const Achats = plugin("Purchases");
+  const plateforme = natif ? Cap.getPlatform() : "web";
+  const idPub = CFG.admob && CFG.admob[plateforme];
+  const clePaiement = CFG.revenuecat && CFG.revenuecat[plateforme];
+  let pretPubs = null, pretAchats = null;
+  if (AdMob && idPub) pretPubs = AdMob.initialize({ initializeForTesting: false }).catch(() => null);
+  if (Achats && clePaiement) pretAchats = Achats.configure({ apiKey: clePaiement }).catch(() => null);
+
+  window.CiceronNatif = {
+    pubsReelles: !!(AdMob && idPub),
+    achatsReels: !!(Achats && clePaiement),
+    async pubRecompensee() {
+      if (!AdMob || !idPub) return false;
+      await pretPubs;
+      try {
+        let recompense = false;
+        const ecoute = await AdMob.addListener("onRewardedVideoAdReward", () => { recompense = true; });
+        await AdMob.prepareRewardVideoAd({ adId: idPub });
+        await AdMob.showRewardVideoAd();
+        ecoute.remove();
+        return recompense;
+      } catch (e) { return false; }
+    },
+    async acheter(indexPack) {
+      if (!Achats || !clePaiement) return false;
+      await pretAchats;
+      try {
+        const id = (CFG.packs || [])[indexPack];
+        const { products } = await Achats.getProducts({ productIdentifiers: [id], type: "INAPP" });
+        if (!products || !products[0]) return false;
+        await Achats.purchaseStoreProduct({ product: products[0] });
+        return true;
+      } catch (e) { return false; }
+    },
+  };
+
+  /* ---------- Ce que la maquette demande ---------- */
+  const outils = {
+    sample: () => sample,
+    tts: () => ttsNatif() || ttsWeb(),
+    dictation: () => dicteeNatif() || dicteeWeb(),
+    db: () => window.CiceronCompte?.db || null,
+    user: () => window.CiceronCompte?.user || null,
+  };
+  window.claude = window.claude || {
+    use: (nom) => Promise.resolve(outils[nom] ? outils[nom]() : null),
+  };
+})();

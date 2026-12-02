@@ -1,0 +1,13 @@
+// Réglages de l'appli. Tant qu'une valeur est vide, l'appli fonctionne en mode démo pour ce point.
+window.CICERON_CONFIG = {
+  // Adresse du serveur de correction (fonctions Supabase), par ex. "https://xxxx.supabase.co/functions/v1"
+  serveur: "",
+  // Clé publique Supabase (« anon key »), pour les comptes et la sauvegarde
+  supabaseCle: "",
+  // Pubs récompensées (Google AdMob) : identifiants des blocs d'annonces
+  admob: { android: "", ios: "" },
+  // Achats de plumes (App Store / Google Play via RevenueCat) : clés publiques
+  revenuecat: { android: "", ios: "" },
+  // Identifiants des packs dans les stores, dans le même ordre que les PACKS de la maquette
+  packs: ["plumes_100", "plumes_350", "plumes_1000"],
+};
