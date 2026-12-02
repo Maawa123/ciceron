@@ -1,0 +1,82 @@
+// Fonction « generer-contenu » (fichier fabriqué par outils/fabriquer-generateur.mjs : ne pas modifier à la main).
+// Elle crée de nouveaux éléments pour une banque de jeu, les fait relire par une seconde IA
+// (justesse du français, faits vérifiables, ton bienveillant), et ne publie que ceux qui passent.
+// Appel réservé : en-tête « x-generateur » égal au secret GENERATEUR_SECRET.
+// Corps : { "banque": "EXPR", "nombre": 20 }  ou  { "tout": true, "nombre": 10 } pour toutes les banques.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+type Banque = { desc: string; factuel: boolean; exemples: unknown[]; cles: string[] };
+const BANQUES: Record<string, Banque> = /*BANQUES*/{};
+
+const MODELE_CREATION = Deno.env.get("MODELE_CREATION") ?? "claude-sonnet-5-5";
+const MODELE_VERIF = Deno.env.get("MODELE_VERIF") ?? "claude-opus-5-5";
+
+function cle(x: unknown): string {
+  if (typeof x === "string") return x.trim().toLowerCase();
+  if (Array.isArray(x)) return String(x[0]).trim().toLowerCase();
+  const o = x as Record<string, unknown>;
+  const v = o.m ?? o.x ?? o.n ?? o.f ?? o.t ?? Object.values(o)[0];
+  return String(v).trim().toLowerCase();
+}
+
+async function ia(modele: string, consigne: string): Promise<unknown> {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: modele, max_tokens: 8000, messages: [{ role: "user", content: consigne }] }),
+  });
+  if (!r.ok) throw new Error("IA " + r.status + " " + (await r.text()));
+  const d = await r.json();
+  const t = (d.content ?? []).filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("");
+  const debut = t.search(/[[{]/), fin = Math.max(t.lastIndexOf("}"), t.lastIndexOf("]"));
+  return JSON.parse(t.slice(debut, fin + 1));
+}
+
+// deno-lint-ignore no-explicit-any
+async function remplir(sb: any, nom: string, nombre: number) {
+  const b = BANQUES[nom];
+  const { data: deja } = await sb.from("contenus").select("cle").eq("banque", nom);
+  const connues = new Set([...b.cles, ...(deja ?? []).map((d: { cle: string }) => d.cle)]);
+
+  const propositions = await ia(MODELE_CREATION, `Tu enrichis le contenu de Cicéron, une appli bienveillante pour apprendre à parler avec éloquence en français.
+Banque : ${nom}. ${b.desc}
+Voici des exemples, dont il faut reprendre EXACTEMENT le format (mêmes champs, même style, même longueur) :
+${JSON.stringify(b.exemples, null, 1)}
+N'en reprends aucun déjà existant. Voici le début de ce qui existe déjà : ${[...connues].slice(0, 400).join(" | ")}
+Crée ${nombre} éléments nouveaux, variés, justes et élégants. Orthographe et typographie françaises impeccables (guillemets « », espaces avant : ; ? !).
+${b.factuel ? "Uniquement des faits certains et vérifiables. En cas de doute sur une date, une origine ou une anecdote, n'utilise pas l'élément." : ""}
+Réponds uniquement par un tableau JSON de ${nombre} éléments.`) as unknown[];
+
+  const neufs = (Array.isArray(propositions) ? propositions : []).filter((x) => x && !connues.has(cle(x)));
+  if (!neufs.length) return { banque: nom, publies: 0, rejetes: 0 };
+
+  const verif = await ia(MODELE_VERIF, `Tu es relecteur exigeant pour Cicéron, une appli d'éloquence française destinée à tous, y compris des personnes qui bégaient.
+Banque : ${nom}. ${b.desc}
+Vérifie chaque élément : français correct et naturel, sens exact, ${b.factuel ? "FAITS EXACTS ET VÉRIFIABLES (dates, auteurs, origines : au moindre doute, refuse), " : ""}format identique aux exemples ${JSON.stringify(b.exemples.slice(0, 2))}, ton bienveillant, rien de blessant, de politique partisan ou de sexuel.
+Éléments :
+${neufs.map((x, i) => i + ". " + JSON.stringify(x)).join("\n")}
+Réponds uniquement en JSON : [{"i": numéro, "ok": true ou false, "raison": "courte raison si refusé"}]`) as { i: number; ok: boolean; raison?: string }[];
+
+  const avis = new Map((Array.isArray(verif) ? verif : []).map((v) => [v.i, v]));
+  const lignes = neufs.map((x, i) => {
+    const v = avis.get(i);
+    return { banque: nom, cle: cle(x), donnees: x, statut: v?.ok === true ? "verifie" : "rejete", raison: v?.ok ? null : (v?.raison ?? "non relu") };
+  });
+  const { error } = await sb.from("contenus").upsert(lignes, { onConflict: "banque,cle", ignoreDuplicates: true });
+  if (error) throw error;
+  return { banque: nom, publies: lignes.filter((l) => l.statut === "verifie").length, rejetes: lignes.filter((l) => l.statut === "rejete").length };
+}
+
+Deno.serve(async (req) => {
+  if (req.headers.get("x-generateur") !== Deno.env.get("GENERATEUR_SECRET")) return new Response("refusé", { status: 401 });
+  const { banque, tout, nombre = 10 } = await req.json().catch(() => ({}));
+  const n = Math.max(1, Math.min(40, Number(nombre) || 10));
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const noms = tout ? Object.keys(BANQUES) : [banque].filter((b) => b in BANQUES);
+  if (!noms.length) return new Response(JSON.stringify({ erreur: "banque inconnue", banques: Object.keys(BANQUES) }), { status: 400 });
+  const resultats = [];
+  for (const nom of noms) {
+    try { resultats.push(await remplir(sb, nom, n)); } catch (e) { resultats.push({ banque: nom, erreur: String(e) }); }
+  }
+  return new Response(JSON.stringify(resultats), { headers: { "Content-Type": "application/json" } });
+});

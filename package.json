@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cicéron : le jeu pour parler avec éloquence",
   "scripts": {
-    "assembler": "node outils/assembler.mjs",
+    "assembler": "node outils/assembler.mjs && node outils/fabriquer-generateur.mjs",
     "essayer": "npm run assembler && npx --yes serve www -l 5173",
     "android": "npm run assembler && npx cap sync android && npx cap open android",
     "ios": "npm run assembler && npx cap sync ios && npx cap open ios"

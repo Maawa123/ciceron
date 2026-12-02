@@ -1,0 +1,38 @@
+// Fabrique la fonction serveur « generer-contenu » à partir de la maquette :
+// pour chaque banque, on y range quelques exemples (pour le format) et la liste
+// de ce qui existe déjà (pour ne pas le refaire). Un seul fichier, facile à coller dans Supabase.
+// Usage : node outils/fabriquer-generateur.mjs
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import { BANQUES, cle } from "./banques.mjs";
+
+const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
+const html = readFileSync(join(racine, "source/maquette.html"), "utf8");
+
+function extraire(nom) {
+  const debut = html.indexOf(`const ${nom}=[`);
+  if (debut < 0) throw new Error(`Banque ${nom} introuvable dans la maquette`);
+  let i = html.indexOf("[", debut), prof = 0, chaine = null;
+  for (; i < html.length; i++) {
+    const c = html[i];
+    if (chaine) { if (c === "\\") i++; else if (c === chaine) chaine = null; continue; }
+    if (c === '"' || c === "'" || c === "`") chaine = c;
+    else if (c === "[" || c === "{") prof++;
+    else if ((c === "]" || c === "}") && --prof === 0) break;
+  }
+  return vm.runInNewContext("(" + html.slice(html.indexOf("[", debut), i + 1) + ")");
+}
+
+const donnees = {};
+for (const [nom, b] of Object.entries(BANQUES)) {
+  const liste = extraire(nom);
+  donnees[nom] = { ...b, exemples: liste.slice(0, 4), cles: liste.map(cle) };
+}
+
+const modele = readFileSync(join(racine, "outils/generateur.modele.ts"), "utf8");
+const sortie = join(racine, "serveur/supabase/functions/generer-contenu/index.ts");
+mkdirSync(dirname(sortie), { recursive: true });
+writeFileSync(sortie, modele.replace("/*BANQUES*/{}", JSON.stringify(donnees)));
+console.log("generer-contenu fabriquée : " + Object.keys(donnees).length + " banques.");

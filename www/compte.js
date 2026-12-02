@@ -35,7 +35,7 @@
       },
     };
   }
-  function document(collection, id) {
+  function docRef(collection, id) {
     const cle = { collection, id: String(id) };
     return {
       id: String(id),
@@ -66,7 +66,7 @@
     collection(chemin) {
       return {
         ...requete(chemin),
-        doc: (id) => document(chemin, id),
+        doc: (id) => docRef(chemin, id),
         async add(valeur) {
           await pret;
           const { data, error } = await sb.from("documents").insert({ collection: chemin, data: valeur }).select("id").single();
@@ -127,6 +127,50 @@
     appliquer(data);
   }
   pret.then(() => setTimeout(rafraichir, 500));
+
+  /* ---------- Contenu qui se renouvelle ----------
+   * Les nouveaux éléments relus et validés sur le serveur sont ajoutés aux listes des jeux.
+   * Une copie est gardée sur le téléphone pour le prochain lancement, même hors connexion. */
+  const BANQUES = ["MOTS", "MOTS_COURANT", "REGISTRES", "EXPR", "HISTOIRES", "AUTEURS", "MOTJUSTE", "DEBATS", "SUJETS", "THEMES",
+    "PRODUITS", "CLIENTS", "INVITES", "LIVRESQUES", "QUESTIONS_DIFF", "PIQUES", "ACCUSES", "INTERDITS", "VIRELANGUES"];
+  const CACHE = "ciceron-contenus";
+  const cleDe = (x) => {
+    if (typeof x === "string") return x.trim().toLowerCase();
+    if (Array.isArray(x)) return String(x[0]).trim().toLowerCase();
+    const v = x.m ?? x.x ?? x.n ?? x.f ?? x.t ?? Object.values(x)[0];
+    return String(v).trim().toLowerCase();
+  };
+  function ajouter(lignes) {
+    let listes;
+    // Les listes de la maquette sont des « const » globales : on les atteint par leur nom.
+    try { listes = new Function("return {" + BANQUES.map((b) => b + ": typeof " + b + " !== 'undefined' ? " + b + " : null").join(",") + "}")(); } catch (e) { return; }
+    const connues = {};
+    for (const l of lignes) {
+      const liste = listes[l.banque];
+      if (!Array.isArray(liste)) continue;
+      connues[l.banque] = connues[l.banque] || new Set(liste.map(cleDe));
+      const k = cleDe(l.donnees);
+      if (!connues[l.banque].has(k)) { liste.push(l.donnees); connues[l.banque].add(k); }
+    }
+  }
+  async function chargerContenus() {
+    await pret;
+    const toutes = [];
+    for (let de = 0; de < 20000; de += 1000) {
+      const { data, error } = await sb.from("contenus").select("banque,donnees").eq("statut", "verifie").order("id").range(de, de + 999);
+      if (error || !data) return;
+      toutes.push(...data);
+      if (data.length < 1000) break;
+    }
+    ajouter(toutes);
+    try { localStorage.setItem(CACHE, JSON.stringify(toutes)); } catch (e) {}
+  }
+  const demarrerContenus = () => {
+    try { ajouter(JSON.parse(localStorage.getItem(CACHE) || "[]")); } catch (e) {}
+    chargerContenus().catch(() => {});
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", demarrerContenus);
+  else demarrerContenus();
 
   window.CiceronCompte = {
     db, user,
