@@ -11,6 +11,14 @@
  */
 (function () {
   "use strict";
+  // La maquette passe parfois « null » à replaceChildren / append pour dire « rien ici ».
+  // Le navigateur l'écrirait en toutes lettres (« null ») : on ignore ces valeurs vides.
+  for (const nom of ["replaceChildren", "append", "prepend"]) {
+    const orig = Element.prototype[nom];
+    Element.prototype[nom] = function (...enfants) {
+      return orig.apply(this, enfants.filter((e) => e != null && e !== false));
+    };
+  }
   const CFG = window.CICERON_CONFIG || {};
   const Cap = window.Capacitor;
   const natif = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
