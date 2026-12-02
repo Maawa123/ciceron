@@ -6,7 +6,6 @@ Compte environ 30 à 45 minutes la première fois, surtout à cause des téléch
 1. **Xcode** : ouvre l'App Store du Mac, cherche « Xcode », installe-le (c'est gros : prévois du temps). Ouvre-le une fois et accepte ce qu'il propose.
 2. **Node.js** : va sur https://nodejs.org, télécharge la version « LTS » et installe-la.
 3. **GitHub Desktop** : https://desktop.github.com, installe-le et connecte-toi avec ton compte GitHub.
-4. **CocoaPods** : ouvre l'app **Terminal** et colle : `sudo gem install cocoapods` (il te demande le mot de passe du Mac ; rien ne s'affiche quand tu le tapes, c'est normal).
 
 ## 2. Récupérer l'appli
 1. Dans GitHub Desktop : **File → Clone Repository**, choisis `Maawa123/ciceron`, clique **Clone**.
@@ -18,7 +17,7 @@ Compte environ 30 à 45 minutes la première fois, surtout à cause des téléch
    npx cap sync ios
    npx cap open ios
    ```
-   Xcode s'ouvre avec le projet.
+   Xcode s'ouvre avec le projet. La première fois, il télécharge quelques compléments (barre de progression en haut) : attends qu'il ait fini.
 
 ## 3. L'installer sur ton iPhone
 1. Branche ton iPhone au Mac avec un câble. Sur l'iPhone, accepte « Faire confiance à cet ordinateur ».
