@@ -1784,7 +1784,7 @@ function vOnboarding(){
         return[h("span",{class:"eyebrow"},"C'est prêt"),h("h2",null,"Ton programme sur mesure"),
         h("p",{class:"lede"},`${S.prefs?.minutes||10} minutes par jour : l'échauffement, tes ${parJour()} mots du jour, puis les étapes de ton chemin. Le dimanche, un grand discours de l'histoire.`),
         h("div",null,h("span",{class:"eyebrow"},"Ton chemin, dans l'ordre qui te correspond"),h("ol",{class:"ordre-chemin"},["debut",...ordreChemin(P),"fin"].map((k,ri)=>h("li",null,h("b",null,`${RANGS_CHEMIN[ri][0]}. ${RANGS_CHEMIN[ri][1]}`)," · "+BLOCS_CHEMIN[k].theme)))),
-        h("article",{class:"panel stack"},h("strong",null,"Cicéron est gratuit"),h("p",{class:"small muted"},`Chaque jeu coûte quelques plumes. Tu en reçois ${CADEAU_JOUR} chaque jour (et ${CADEAU_JOUR*2} pour commencer). Pour jouer plus, tu peux regarder une pub ou prendre un pack. L'échauffement est toujours gratuit.`),
+        h("article",{class:"panel stack"},h("strong",null,"Cicéron est gratuit"),h("p",{class:"small muted"},`Chaque jeu coûte quelques plumes. Tu en reçois ${CADEAU_JOUR} chaque jour (et ${BIENVENUE} pour commencer). Pour jouer plus, tu peux regarder une pub ou prendre un pack. L'échauffement est toujours gratuit.`),
           h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{S.profil={...P,date:today()};if(!S.abo)S.abo={essai:today(),plan:null};save();go("home");render()}},"Commencer"))]}];
     root.replaceChildren(trait,...E[etape]());
   };
@@ -2559,11 +2559,12 @@ function celebrer(o){
 /* ---------- Les plumes : la monnaie du jeu ----------
    Chaque jeu coûte des plumes. Chaque jour, des plumes offertes ; pour jouer plus : une pub (au choix) ou un pack.
    Ce qu'on gagne en réussissant, ce sont des lauriers (le score du classement), pas des plumes. */
-const CADEAU_JOUR=30,GAIN_PUB=15,PUBS_JOUR=5;
+const CADEAU_JOUR=15,GAIN_PUB=10,PUBS_JOUR=3,BIENVENUE=60;
 const COUT={interdit:5,proces:5,repartie:5,mots:5,revision:3,grandquiz:5,registres:5,motjuste:5,expressions:5,briques:5,diction:5,voix:5,miroir:5,tempo:5,ecole:5,diner:5,quizculture:3,defi:10,situations:10,debat:10,pitch:10};
-const PACKS=[{n:100,prix:"0,99 €"},{n:350,prix:"2,99 €",badge:"+18 %"},{n:1000,prix:"6,99 €",badge:"Meilleure offre"}];
+const PACKS=[{n:120,prix:"0,99 €"},{n:400,prix:"2,99 €",badge:"+10 %"},{n:1200,prix:"6,99 €",badge:"Meilleure offre · +42 %"}];
 let entreePayee=null;
-function cadeauDuJour(){if(!S.profil)return;if(S.cadeau===today())return;const premier=!S.cadeau;S.cadeau=today();S.plumes=(S.plumes||0)+CADEAU_JOUR*(premier?2:1);save();renderHeader();setTimeout(()=>toast(premier?`Bienvenue ! ${CADEAU_JOUR*2} plumes offertes pour commencer.`:`Tes ${CADEAU_JOUR} plumes du jour sont arrivées.`),600)}
+function cadeauDuJour(){if(!S.profil)return;if(S.cadeau===today())return;const premier=!S.cadeau;S.cadeau=today();S.plumes=(S.plumes||0)+(premier?BIENVENUE:CADEAU_JOUR);save();renderHeader();setTimeout(()=>toast(premier?`Bienvenue ! ${BIENVENUE} plumes offertes pour commencer.`:`Tes ${CADEAU_JOUR} plumes du jour sont arrivées.`),600)}
+if(!S.offreBienvenue&&Object.keys(S.days||{}).length>=3)PACKS.unshift({n:300,prix:"0,99 €",badge:"Offre de bienvenue · une seule fois",bienvenue:true});
 const pubsDuJour=()=>S.pubs?.d===today()?S.pubs.n:0;
 function regarderPub(apres){const zone=h("div",{class:"stack",style:"gap:10px;width:100%"});
   if(pubsDuJour()>=PUBS_JOUR){zone.append(h("p",{class:"small muted"},`Tu as regardé tes ${PUBS_JOUR} pubs du jour. Reviens demain, ou prends un pack.`));return zone}
@@ -2587,7 +2588,7 @@ function vBoutique(){const root=h("div");let choix=null;
     h("div",{class:"section-title"},h("h3",null,"Les packs")),
     h("div",{class:"offres"},PACKS.map((p,k)=>h("button",{type:"button",class:"offre","aria-pressed":choix===k?"true":"false",onclick:()=>{choix=k;draw()}},p.badge?h("span",{class:"badge"},p.badge):null,h("span",{class:"prix"},String(p.n)," ",h("small",null,"plumes")),h("span",{class:"small muted"},p.prix)))),
     ...(choix==null?[]:[h("article",{class:"panel stack",style:"margin-top:14px"},h("strong",null,`${PACKS[choix].n} plumes pour ${PACKS[choix].prix}`),h("p",{class:"small"},"Ceci est un prototype : aucun paiement n'est demandé. Dans l'application, le paiement passera par l'App Store ou Google Play."),
-      h("div",{class:"row"},h("button",{class:"btn primary",type:"button",onclick:async()=>{const p=PACKS[choix];if(window.CiceronNatif?.achatsReels){const ok=await window.CiceronNatif.acheter(choix);if(!ok){toast("Achat annulé.");return}S.plumes+=p.n;save();renderHeader();toast(`+${p.n} plumes, merci !`);choix=null;draw();return}S.plumes+=p.n;save();renderHeader();toast(`+${p.n} plumes (démo)`);choix=null;draw()}},"Acheter (démo)"),h("button",{class:"btn ghost",type:"button",onclick:()=>{choix=null;draw()}},"Annuler")))]),
+      h("div",{class:"row"},h("button",{class:"btn primary",type:"button",onclick:async()=>{const p=PACKS[choix];const fin=()=>{if(p.bienvenue){S.offreBienvenue=true;PACKS.splice(PACKS.indexOf(p),1)}save();renderHeader();choix=null;draw()};if(window.CiceronNatif?.achatsReels){const ok=await window.CiceronNatif.acheter(p);if(!ok){toast("Achat annulé.");return}S.plumes+=p.n;toast(`+${p.n} plumes, merci !`);fin();return}S.plumes+=p.n;toast(`+${p.n} plumes (démo)`);fin()}},"Acheter (démo)"),h("button",{class:"btn ghost",type:"button",onclick:()=>{choix=null;draw()}},"Annuler")))]),
     h("p",{class:"small muted",style:"margin-top:14px"},"L'échauffement reste toujours gratuit. Ton carnet, tes progrès, le dictionnaire et le classement aussi."))};
   draw();return root}
 

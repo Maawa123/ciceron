@@ -206,11 +206,11 @@
         return recompense;
       } catch (e) { return false; }
     },
-    async acheter(indexPack) {
+    async acheter(pack) {
       if (!Achats || !clePaiement) return false;
       await pretAchats;
       try {
-        const id = (CFG.packs || [])[indexPack];
+        const id = (CFG.packs || {})[pack.bienvenue ? "bienvenue" : pack.n];
         const { products } = await Achats.getProducts({ productIdentifiers: [id], type: "INAPP" });
         if (!products || !products[0]) return false;
         const moi = await window.CiceronCompte?.user?.id?.();

@@ -19,6 +19,15 @@ function retouche(nom, avant, apres) {
   html = html.replace(avant, apres);
 }
 
+// 0. Grille des plumes du lancement (choisie par Maawa le 2 décembre 2026).
+//    Le serveur applique les mêmes chiffres (serveur/supabase/migrations/0004_grille.sql).
+retouche("grille", `const CADEAU_JOUR=30,GAIN_PUB=15,PUBS_JOUR=5;`, `const CADEAU_JOUR=15,GAIN_PUB=10,PUBS_JOUR=3,BIENVENUE=60;`);
+retouche("packs",
+  `const PACKS=[{n:100,prix:"0,99 €"},{n:350,prix:"2,99 €",badge:"+18 %"},{n:1000,prix:"6,99 €",badge:"Meilleure offre"}];`,
+  `const PACKS=[{n:120,prix:"0,99 €"},{n:400,prix:"2,99 €",badge:"+10 %"},{n:1200,prix:"6,99 €",badge:"Meilleure offre · +42 %"}];`);
+retouche("premier cadeau", `CADEAU_JOUR*(premier?2:1)`, `(premier?BIENVENUE:CADEAU_JOUR)`);
+html = html.split("CADEAU_JOUR*2}").join("BIENVENUE}");
+
 // 1. Pubs récompensées : la vidéo simulée devient une vraie pub quand l'appli tourne sur téléphone.
 retouche(
   "pub récompensée",
@@ -30,8 +39,11 @@ retouche(
 retouche(
   "achat de plumes",
   `onclick:()=>{S.plumes+=PACKS[choix].n;save();renderHeader();toast(\`+\${PACKS[choix].n} plumes (démo)\`);choix=null;draw()}`,
-  `onclick:async()=>{const p=PACKS[choix];if(window.CiceronNatif?.achatsReels){const ok=await window.CiceronNatif.acheter(choix);if(!ok){toast("Achat annulé.");return}S.plumes+=p.n;save();renderHeader();toast(\`+\${p.n} plumes, merci !\`);choix=null;draw();return}S.plumes+=p.n;save();renderHeader();toast(\`+\${p.n} plumes (démo)\`);choix=null;draw()}`
+  `onclick:async()=>{const p=PACKS[choix];const fin=()=>{if(p.bienvenue){S.offreBienvenue=true;PACKS.splice(PACKS.indexOf(p),1)}save();renderHeader();choix=null;draw()};if(window.CiceronNatif?.achatsReels){const ok=await window.CiceronNatif.acheter(p);if(!ok){toast("Achat annulé.");return}S.plumes+=p.n;toast(\`+\${p.n} plumes, merci !\`);fin();return}S.plumes+=p.n;toast(\`+\${p.n} plumes (démo)\`);fin()}`
 );
+
+// 2 bis. Offre de bienvenue : une seule fois, à partir du 3e jour de jeu.
+retouche("offre de bienvenue", `const pubsDuJour=`, `if(!S.offreBienvenue&&Object.keys(S.days||{}).length>=3)PACKS.unshift({n:300,prix:"0,99 €",badge:"Offre de bienvenue · une seule fois",bienvenue:true});\nconst pubsDuJour=`);
 
 // 3. Chaque sauvegarde prévient le compteur de plumes du serveur (s'il est branché).
 retouche(

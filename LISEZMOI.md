@@ -45,7 +45,7 @@ puis ouvrir http://localhost:5173.
 ## Mise en route du serveur (une fois le compte Supabase créé)
 
 1. Créer un projet Supabase, activer la connexion anonyme (Authentication > Sign In / Providers > Anonymous).
-2. Lancer `serveur/supabase/migrations/0001_donnees.sql` puis `0002_plumes.sql` dans l'éditeur SQL.
+2. Lancer dans l'éditeur SQL, dans l'ordre, les fichiers de `serveur/supabase/migrations/` (0001 à 0004).
 3. Déployer les fonctions : `supabase functions deploy corriger` (secret `ANTHROPIC_API_KEY`) et `supabase functions deploy achat-confirme --no-verify-jwt` (secret `REVENUECAT_WEBHOOK_SECRET`).
 4. Remplir `www/config.js` : `serveur` = `https://<projet>.supabase.co/functions/v1`, `supabaseCle` = la clé publique « anon ».
 
@@ -56,3 +56,10 @@ puis ouvrir http://localhost:5173.
 - La fonction crée des éléments, une seconde IA les relit (français, faits vérifiables, bienveillance) ; seuls les éléments `verifie` arrivent dans l'appli.
 - L'appli les ajoute aux listes au démarrage et garde une copie pour le hors-connexion. La maquette évite déjà de reproposer ce qui a été vu.
 - Pour retirer un élément : `update contenus set statut = 'retire' where id = …;`
+
+## Grille des plumes (lancement)
+
+60 plumes le premier jour, puis 15 par jour ; 10 par pub (3 par jour) ; +20 plumes à chaque série de 7 jours ; 30 par nouveau rang.
+Packs : 120 / 0,99 € · 400 / 2,99 € · 1 200 / 6,99 €, et une offre de bienvenue unique (300 / 0,99 €) à partir du 3e jour.
+Identifiants des produits dans les stores : `plumes_120`, `plumes_400`, `plumes_1200`, `plumes_bienvenue_300` (consommables).
+Les chiffres côté serveur sont dans `regles_plumes()` (0004_grille.sql) ; côté appli, dans `outils/assembler.mjs` (retouches « grille » et « packs »).

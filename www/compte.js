@@ -104,7 +104,9 @@
     const annonces = [];
     let reste = now.plumes - a.plumes;
     if (now.cadeau === jour() && a.cadeau !== jour()) { annonces.push(["cadeau"]); reste = 0; }
-    for (let i = a.pubs; i < now.pubs; i++) { annonces.push(["pub"]); reste -= 15; }
+    let gainPub = 10;
+    try { gainPub = new Function("return typeof GAIN_PUB !== 'undefined' ? GAIN_PUB : 10")(); } catch (e) {}
+    for (let i = a.pubs; i < now.pubs; i++) { annonces.push(["pub"]); reste -= gainPub; }
     if (window.CiceronNatif && window.CiceronNatif._achat) { window.CiceronNatif._achat = false; reste = 0; setTimeout(rafraichir, 4000); setTimeout(rafraichir, 15000); }
     if (reste < 0) annonces.push(["partie", -reste]);
     else if (reste >= 30) annonces.push(["rang"]);
@@ -113,7 +115,12 @@
     file = file.then(async () => {
       await pret;
       let solde;
+      const avantSolde = S_ref ? S_ref.plumes : 0;
       for (const [r, c] of annonces) solde = await rpc(r, c).catch(() => undefined);
+      // Bonus de série (7 jours d'affilée) : le serveur l'ajoute au cadeau du jour.
+      if (typeof solde === "number" && annonces.some(([r]) => r === "cadeau") && solde >= avantSolde + 20) {
+        setTimeout(() => { try { window.toast && window.toast("7 jours d'affilée : +20 plumes de bonus !"); } catch (e) {} }, 3500);
+      }
       appliquer(solde);
     });
   };

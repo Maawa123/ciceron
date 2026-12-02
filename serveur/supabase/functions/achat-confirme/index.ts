@@ -4,7 +4,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Plumes par produit (mêmes identifiants que dans les stores et dans www/config.js).
-const PLUMES: Record<string, number> = { plumes_100: 100, plumes_350: 350, plumes_1000: 1000 };
+const PLUMES: Record<string, number> = { plumes_120: 120, plumes_400: 400, plumes_1200: 1200, plumes_bienvenue_300: 300 };
 
 Deno.serve(async (req) => {
   if (req.headers.get("Authorization") !== `Bearer ${Deno.env.get("REVENUECAT_WEBHOOK_SECRET")}`) {
