@@ -5,7 +5,7 @@ window.CICERON_CONFIG = {
   // Clé publique Supabase (« anon key »), pour les comptes et la sauvegarde
   supabaseCle: "sb_publishable_rYrJajrtNZR7sgLM35jpQg_F1jzGpUV",
   // Pubs récompensées (Google AdMob) : identifiants des blocs d'annonces
-  admob: { android: "", ios: "ca-app-pub-7435062455237610/1154435922" },
+  admob: { android: "ca-app-pub-7435062455237610/2359706388", ios: "ca-app-pub-7435062455237610/1154435922" },
   // Achats de plumes (App Store / Google Play via RevenueCat) : clés publiques
   revenuecat: { android: "", ios: "" },
   // Identifiants des packs dans les stores, dans le même ordre que les PACKS de la maquette
