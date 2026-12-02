@@ -3,7 +3,7 @@ window.CICERON_CONFIG = {
   // Adresse du serveur de correction (fonctions Supabase), par ex. "https://xxxx.supabase.co/functions/v1"
   serveur: "https://yhiihwdadsczobyjnyhj.supabase.co/functions/v1",
   // Clé publique Supabase (« anon key »), pour les comptes et la sauvegarde
-  supabaseCle: "",
+  supabaseCle: "sb_publishable_rYrJajrtNZR7sgLM35jpQg_F1jzGpUV",
   // Pubs récompensées (Google AdMob) : identifiants des blocs d'annonces
   admob: { android: "", ios: "" },
   // Achats de plumes (App Store / Google Play via RevenueCat) : clés publiques
