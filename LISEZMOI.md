@@ -57,9 +57,21 @@ puis ouvrir http://localhost:5173.
 - L'appli les ajoute aux listes au démarrage et garde une copie pour le hors-connexion. La maquette évite déjà de reproposer ce qui a été vu.
 - Pour retirer un élément : `update contenus set statut = 'retire' where id = …;`
 
-## Grille des plumes (lancement)
+## Ancienne grille des plumes (remplacée le 3 décembre 2026, voir plus bas)
 
 60 plumes le premier jour, puis 15 par jour ; 10 par pub (3 par jour) ; +20 plumes à chaque série de 7 jours ; 30 par nouveau rang.
 Packs : 120 / 0,99 € · 400 / 2,99 € · 1 200 / 6,99 €, et une offre de bienvenue unique (300 / 0,99 €) à partir du 3e jour.
 Identifiants des produits dans les stores : `plumes_120`, `plumes_400`, `plumes_1200`, `plumes_bienvenue_300` (consommables).
 Les chiffres côté serveur sont dans `regles_plumes()` (0004_grille.sql) ; côté appli, dans `outils/assembler.mjs` (retouches « grille » et « packs »).
+
+## L'atelier (page d'administration)
+
+`https://ciceron-one.vercel.app/admin.html` : stock de chaque jeu, estimation du nombre de semaines avant répétition,
+bouton « + 10 » pour créer de nouveaux éléments (création puis relecture par une seconde IA), et retrait des éléments.
+Protégée par le secret `GENERATEUR_SECRET` (à définir dans Supabase > Edge Functions > Secrets).
+Les joueurs n'ont plus de bouton qui fait créer du contenu à l'IA (« Thème sur mesure », « mots inédits », « Nouveaux objets »).
+
+## Économie des plumes
+
+Réglée dans la maquette (chemin du jour gratuit, coffre +10, semaine +30, pub +5 ×3, packs 100/350/1000, offre de bienvenue).
+Le serveur (`0005_economie_chemin.sql`) vérifie seulement des plafonds : gain de 60 au plus d'un coup, 150 par jour, 3 pubs, dépense de 50 au plus.

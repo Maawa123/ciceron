@@ -9,5 +9,5 @@ window.CICERON_CONFIG = {
   // Achats de plumes (App Store / Google Play via RevenueCat) : clés publiques
   revenuecat: { android: "", ios: "" },
   // Identifiants des packs dans les stores (à créer à l'identique dans App Store Connect et Google Play)
-  packs: { 120: "plumes_120", 400: "plumes_400", 1200: "plumes_1200", bienvenue: "plumes_bienvenue_300" },
+  packs: { 100: "plumes_100", 350: "plumes_350", 1000: "plumes_1000", bienvenue: "plumes_bienvenue_300" },
 };

@@ -3,9 +3,10 @@
 // (justesse du français, faits vérifiables, ton bienveillant), et ne publie que ceux qui passent.
 // Appel réservé : en-tête « x-generateur » égal au secret GENERATEUR_SECRET.
 // Corps : { "banque": "EXPR", "nombre": 20 }  ou  { "tout": true, "nombre": 10 } pour toutes les banques.
+// Page d'administration : { "stats": true }, { "liste": "EXPR" }, { "retirer": 123 }.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-type Banque = { desc: string; factuel: boolean; exemples: unknown[]; cles: string[] };
+type Banque = { titre: string; parSemaine: number; desc: string; factuel: boolean; exemples: unknown[]; cles: string[] };
 const BANQUES: Record<string, Banque> = /*BANQUES*/{};
 
 const MODELE_CREATION = Deno.env.get("MODELE_CREATION") ?? "claude-sonnet-5-5";
@@ -67,16 +68,47 @@ Réponds uniquement en JSON : [{"i": numéro, "ok": true ou false, "raison": "co
   return { banque: nom, publies: lignes.filter((l) => l.statut === "verifie").length, rejetes: lignes.filter((l) => l.statut === "rejete").length };
 }
 
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "x-generateur, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
 Deno.serve(async (req) => {
-  if (req.headers.get("x-generateur") !== Deno.env.get("GENERATEUR_SECRET")) return new Response("refusé", { status: 401 });
-  const { banque, tout, nombre = 10 } = await req.json().catch(() => ({}));
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.headers.get("x-generateur") !== Deno.env.get("GENERATEUR_SECRET")) return json({ erreur: "code" }, 401);
+  const { banque, tout, nombre = 10, stats, liste, retirer } = await req.json().catch(() => ({}));
   const n = Math.max(1, Math.min(40, Number(nombre) || 10));
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  if (stats) {
+    const { data } = await sb.from("contenus").select("banque,statut,cree");
+    return json(Object.entries(BANQUES).map(([nom, b]) => {
+      const lignes = (data ?? []).filter((l: { banque: string }) => l.banque === nom);
+      const ajoutes = lignes.filter((l: { statut: string }) => l.statut === "verifie");
+      const total = b.cles.length + ajoutes.length;
+      return {
+        banque: nom, titre: b.titre, base: b.cles.length, ajoutes: ajoutes.length,
+        rejetes: lignes.filter((l: { statut: string }) => l.statut === "rejete").length,
+        total, semaines: Math.floor(total / Math.max(1, b.parSemaine)),
+        dernier: ajoutes.map((l: { cree: string }) => l.cree).sort().pop() ?? null,
+      };
+    }));
+  }
+  if (liste) {
+    const { data } = await sb.from("contenus").select("id,donnees,statut,raison,cree").eq("banque", liste).order("id", { ascending: false }).limit(60);
+    return json(data ?? []);
+  }
+  if (retirer) {
+    const { error } = await sb.from("contenus").update({ statut: "retire" }).eq("id", retirer);
+    return json({ ok: !error });
+  }
   const noms = tout ? Object.keys(BANQUES) : [banque].filter((b) => b in BANQUES);
-  if (!noms.length) return new Response(JSON.stringify({ erreur: "banque inconnue", banques: Object.keys(BANQUES) }), { status: 400 });
+  if (!noms.length) return json({ erreur: "banque inconnue", banques: Object.keys(BANQUES) }, 400);
   const resultats = [];
   for (const nom of noms) {
     try { resultats.push(await remplir(sb, nom, n)); } catch (e) { resultats.push({ banque: nom, erreur: String(e) }); }
   }
-  return new Response(JSON.stringify(resultats), { headers: { "Content-Type": "application/json" } });
+  return json(resultats);
 });

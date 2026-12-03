@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cicéron · Atelier</title>
+<style>
+:root{--bg:#ECE7DF;--surface:#F7F4EF;--surface-2:#E4DED4;--ink:#2A2622;--muted:#6F675D;--accent:#9B3D2E;--line:#D5CDC0;--ok:#4F6B45;--ok-soft:#E3EADB;--warm:#A0522D;--warm-soft:#F5E4D8;--bad:#9B3D2E;--bad-soft:#F2E2DB}
+@media (prefers-color-scheme: dark){:root{--bg:#1B1917;--surface:#24211E;--surface-2:#2E2A26;--ink:#EDE7DE;--muted:#A69D91;--accent:#D7826F;--line:#3A352F;--ok:#9DBB8F;--ok-soft:#26301F;--warm:#E0A070;--warm-soft:#3A2A1E;--bad:#E48B7A;--bad-soft:#3B2420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 16px 64px}
+h1{font-family:Georgia,"Palatino Linotype",serif;font-size:1.9rem;margin:0}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+button,input,select{font:inherit}
+button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+input{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.num{font-variant-numeric:tabular-nums}
+.etat{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.82rem;white-space:nowrap}
+.etat.ok{background:var(--ok-soft);color:var(--ok)} .etat.bientot{background:var(--warm-soft);color:var(--warm)} .etat.urgent{background:var(--bad-soft);color:var(--bad)}
+.legende{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.items{display:grid;gap:8px;margin-top:10px}
+.item{background:var(--surface-2);border-radius:10px;padding:10px 12px;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.item code{white-space:pre-wrap;word-break:break-word;font-size:.85rem}
+.jeux{display:grid;gap:10px;margin-top:14px}
+.jeu{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--surface-2);border-radius:12px;padding:12px 14px}
+.jeu .nom{font-weight:600}
+.jeu .chiffres{grid-column:1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.jeu .actions{grid-column:2;grid-row:1 / span 2;display:flex;gap:8px}
+.champ{font-size:.85rem;color:var(--muted)} .champ b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<h1>L'atelier de Cicéron</h1>
+<p class="muted">Ici, toi seule crées les nouvelles parties. Les joueurs n'y ont pas accès.</p>
+
+<section class="panel" id="connexion">
+  <strong>Ton code d'atelier</strong>
+  <p class="small muted">C'est le secret GENERATEUR_SECRET que tu as rangé dans Supabase. Il reste enregistré sur cet appareil seulement.</p>
+  <div class="row"><input id="code" type="password" autocomplete="off" placeholder="Colle ton code ici"><button id="entrer" type="button">Entrer</button></div>
+  <p id="msgConnexion" class="small"></p>
+</section>
+
+<section class="panel" id="stock" hidden>
+  <div class="row" style="justify-content:space-between">
+    <strong>Le stock de chaque jeu</strong>
+    <button class="ghost" id="tout" type="button">Remplir tous les jeux en orange ou rouge</button>
+  </div>
+  <p class="small muted">« Avant répétition » : pendant combien de semaines une personne qui joue chaque jour voit du neuf. Le serveur ajoute déjà 10 éléments par jeu chaque lundi.</p>
+  <div class="legende small">
+    <span><span class="etat ok">Tranquille</span> plus de 8 semaines</span>
+    <span><span class="etat bientot">Bientôt</span> 3 à 8 semaines</span>
+    <span><span class="etat urgent">À remplir</span> moins de 3 semaines</span>
+  </div>
+  <div id="lignes" class="jeux"></div>
+  <p id="msgStock" class="small"></p>
+</section>
+
+<section class="panel" id="detail" hidden>
+  <div class="row" style="justify-content:space-between"><strong id="detailTitre"></strong><button class="ghost" id="fermer" type="button">Fermer</button></div>
+  <p class="small muted">Les derniers éléments créés. Retire ceux qui ne te plaisent pas : ils disparaissent de l'appli au prochain lancement.</p>
+  <div class="items" id="items"></div>
+</section>
+</main>
+<script src="config.js"></script>
+<script>
+(function(){
+  const CFG = window.CICERON_CONFIG || {};
+  const url = (CFG.serveur || "").replace(/\/$/, "") + "/generer-contenu";
+  const $ = (id) => document.getElementById(id);
+  let code = "";
+  try { code = localStorage.getItem("ciceron-atelier") || ""; } catch (e) {}
+
+  async function appel(corps) {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-generateur": code }, body: JSON.stringify(corps) });
+    if (r.status === 401) throw new Error("code");
+    if (!r.ok) throw new Error("serveur " + r.status);
+    return r.json();
+  }
+  const etat = (sem) => sem > 8 ? ["ok", "Tranquille"] : sem >= 3 ? ["bientot", "Bientôt"] : ["urgent", "À remplir"];
+  const el = (tag, attrs, ...enfants) => { const e = document.createElement(tag); Object.assign(e, attrs || {}); e.append(...enfants.filter((x) => x != null)); return e; };
+
+  async function charger() {
+    $("msgStock").textContent = "Chargement…";
+    let stats;
+    try { stats = await appel({ stats: true }); }
+    catch (e) {
+      if (e.message === "code") { $("stock").hidden = true; $("connexion").hidden = false; $("msgConnexion").textContent = "Ce code n'est pas le bon."; return; }
+      $("msgStock").textContent = "Le serveur ne répond pas. As-tu bien déployé la fonction generer-contenu ?"; return;
+    }
+    $("connexion").hidden = true; $("stock").hidden = false; $("msgStock").textContent = "";
+    stats.sort((a, b) => a.semaines - b.semaines);
+    $("lignes").replaceChildren(...stats.map((s) => {
+      const [cl, lab] = etat(s.semaines);
+      const creer = el("button", { type: "button", textContent: "+ 10" });
+      creer.onclick = () => remplir([s.banque], creer);
+      const voir = el("button", { type: "button", className: "ghost", textContent: "Voir" });
+      voir.onclick = () => detail(s);
+      return el("div", { className: "jeu" },
+        el("div", { className: "nom", textContent: s.titre }),
+        el("div", { className: "actions" }, creer, voir),
+        el("div", { className: "chiffres small" },
+          el("span", { className: "etat " + cl, textContent: lab + " · " + s.semaines + " sem." }),
+          el("span", { className: "muted", textContent: s.total + " éléments" + (s.ajoutes ? " (dont " + s.ajoutes + " ajoutés)" : "") })));
+    }));
+    $("tout").onclick = () => remplir(stats.filter((s) => s.semaines <= 8).map((s) => s.banque), $("tout"));
+  }
+
+  async function remplir(banques, bouton) {
+    if (!banques.length) { $("msgStock").textContent = "Tous les jeux sont tranquilles, rien à remplir."; return; }
+    bouton.disabled = true; const avant = bouton.textContent; bouton.textContent = "L'IA écrit, puis relit…";
+    let publies = 0, rejetes = 0, erreurs = 0;
+    for (const b of banques) {
+      try { const [r] = await appel({ banque: b, nombre: 10 }); publies += r.publies || 0; rejetes += r.rejetes || 0; if (r.erreur) erreurs++; }
+      catch (e) { erreurs++; }
+    }
+    bouton.disabled = false; bouton.textContent = avant;
+    await charger();
+    $("msgStock").textContent = `${publies} nouveaux éléments publiés, ${rejetes} écartés à la relecture.` + (erreurs ? " Certains jeux n'ont pas pu être remplis : vérifie ton crédit Anthropic." : "");
+  }
+
+  async function detail(s) {
+    $("detail").hidden = false; $("detailTitre").textContent = s.titre; $("items").textContent = "Chargement…";
+    const liste = await appel({ liste: s.banque }).catch(() => []);
+    if (!liste.length) { $("items").textContent = "Aucun élément ajouté pour l'instant : le jeu utilise encore son contenu de départ."; return; }
+    $("items").replaceChildren(...liste.map((it) => {
+      const d = it.donnees;
+      const contenu = typeof d === "string" ? el("div", { textContent: d })
+        : Array.isArray(d) ? el("div", null, el("b", { textContent: String(d[0]) }), el("div", { className: "champ", textContent: "Interdits : " + [].concat(d[1] || []).join(", ") }))
+        : el("div", null, ...Object.entries(d).map(([k, v], i) => i === 0 ? el("b", { textContent: String(v) }) : el("div", { className: "champ", textContent: Array.isArray(v) ? v.join(" · ") : String(v) })));
+      const info = it.statut === "verifie" ? null : el("div", { className: "small muted", textContent: it.statut === "rejete" ? "Écarté : " + (it.raison || "") : "Retiré" });
+      const btn = it.statut === "verifie" ? el("button", { type: "button", className: "ghost", textContent: "Retirer" }) : null;
+      if (btn) btn.onclick = async () => { btn.disabled = true; await appel({ retirer: it.id }).catch(() => null); detail(s); charger(); };
+      return el("div", { className: "item" }, el("div", null, contenu, info), btn);
+    }));
+    $("detail").scrollIntoView({ behavior: "smooth" });
+  }
+
+  $("entrer").onclick = () => { code = $("code").value.trim(); try { localStorage.setItem("ciceron-atelier", code); } catch (e) {} charger(); };
+  $("fermer").onclick = () => { $("detail").hidden = true; };
+  if (code) charger();
+})();
+</script>
+</body>
+</html>

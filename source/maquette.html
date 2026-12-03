@@ -9,7 +9,7 @@
   --bg:#ECE7DF; --surface:#F7F4EF; --surface-2:#E4DED4; --ink:#2A2622; --muted:#6F675D;
   --line:#D5CDC0; --accent:#9B3D2E; --accent-soft:#F2E2DB; --gold:#94733A; --gold-soft:#EFE5D0;
   --ok:#4F6B45; --ok-soft:#E3EADB; --warm:#A0522D; --warm-soft:#F5E4D8;
-  --veine:#B9AE9F;
+  --veine:#B9AE9F; --pave:#D9D1C4; --joint:#C3B9A9; --sur-accent:#fff;
   --display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --grave:"Cinzel","Trajan Pro","Cormorant Garamond",Georgia,serif;
   --body:"Manrope","Segoe UI",system-ui,-apple-system,sans-serif;
@@ -18,11 +18,11 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1B1917; --surface:#24211E; --surface-2:#2E2A26; --ink:#EDE7DE; --muted:#A69D91;
   --line:#3A352F; --accent:#DB8A72; --accent-soft:#3B2621; --gold:#CDAE6E; --gold-soft:#332B1D;
-  --ok:#9DBB8E; --ok-soft:#232D1F; --warm:#E3A07A; --warm-soft:#3A2619; --veine:#4A443D; color-scheme:dark}}
+  --ok:#9DBB8E; --ok-soft:#232D1F; --warm:#E3A07A; --warm-soft:#3A2619; --veine:#4A443D; --pave:#34302B; --joint:#26231F; --sur-accent:#1B1917; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1B1917; --surface:#24211E; --surface-2:#2E2A26; --ink:#EDE7DE; --muted:#A69D91;
   --line:#3A352F; --accent:#DB8A72; --accent-soft:#3B2621; --gold:#CDAE6E; --gold-soft:#332B1D;
-  --ok:#9DBB8E; --ok-soft:#232D1F; --warm:#E3A07A; --warm-soft:#3A2619; --veine:#4A443D; color-scheme:dark}
+  --ok:#9DBB8E; --ok-soft:#232D1F; --warm:#E3A07A; --warm-soft:#3A2619; --veine:#4A443D; --pave:#34302B; --joint:#26231F; --sur-accent:#1B1917; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
@@ -683,6 +683,164 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
   .carte-cult.vue .cc-ic{animation:flotte 3.2s ease-in-out infinite}
   .curiosite .seal{animation:appel 2.6s ease-in-out infinite}
 }
+
+/* sophismes */
+.soph-rev{background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:10px;padding:10px 12px;gap:4px}
+.soph-rev p{margin:0}
+.bestiaire summary{cursor:pointer;font-weight:700;font-family:var(--display);font-size:1.15rem}
+.soph-ligne{border-top:1px solid var(--line);padding-top:8px}.soph-ligne p{margin:2px 0}
+/* palais de la mémoire */
+.histoire-palais p{margin:0;line-height:1.55}
+.palais{list-style:none;margin:12px 0;padding:0 0 0 8px;display:flex;flex-direction:column;gap:0;position:relative}
+.palais::before{content:"";position:absolute;left:29px;top:22px;bottom:22px;border-left:2px dashed var(--line)}
+.salle{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;position:relative}
+.salle>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.porte{width:44px;height:44px;border-radius:12px 12px 4px 4px;display:grid;place-items:center;font-family:var(--display);font-weight:700;background:var(--surface);border:2px solid var(--line);color:var(--muted);position:relative;z-index:1}
+.salle.ici .porte{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 6px var(--accent-soft)}
+.salle.passee .porte{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.depot{font-family:var(--display);font-size:1.1rem;color:var(--accent);font-weight:600}
+.lieux-edit{gap:8px}
+.lieu-champ{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}
+.lieu-champ input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-width:0}
+.champ-image{display:flex;flex-direction:column;gap:8px}
+.champ-image textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);resize:vertical;min-height:70px}
+.ok-txt{color:var(--ok)}.ko-txt{color:var(--warm)}
+@media (prefers-reduced-motion: no-preference){
+  .salle{animation:cascade .45s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:calc(var(--i)*70ms)}
+  .salle.ici .porte{animation:appel 2.4s ease-in-out infinite}
+}
+
+/* mots à bannir */
+.phrase-piege{font-size:1.2rem;line-height:2.1;margin:0}
+.jeton{font:inherit;color:inherit;background:none;border:0;border-radius:6px;padding:1px 3px;margin:0 -3px;cursor:pointer;transition:background .2s,color .2s}
+.jeton:hover{background:var(--surface-2)}
+.jeton.sel{background:var(--accent-soft);color:var(--accent);text-decoration:line-through;text-decoration-thickness:2px}
+.jeton.bon{background:var(--ok-soft);color:var(--ok);text-decoration:line-through}
+.jeton.rate{text-decoration:underline dashed var(--warm) 2px;text-underline-offset:5px;color:var(--warm)}
+.jeton.pasla{background:none;color:var(--muted);text-decoration:none;box-shadow:inset 0 0 0 1.5px var(--line)}
+.fiche-banni{background:var(--gold-soft);border-left:3px solid var(--gold);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.fiche-banni p{margin:0}
+@media (prefers-reduced-motion: no-preference){.jeton.sel{animation:pop .3s cubic-bezier(.2,1.6,.4,1)}}
+
+/* réponse à voix haute d'abord */
+.micro-zone{display:flex;align-items:center;gap:14px}
+.micro-zone .small{max-width:30ch}
+.grosmic{width:72px;height:72px;min-width:72px;border-radius:50%!important;padding:0!important;display:grid!important;place-items:center;background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 60%,#000)}
+.grosmic svg{width:30px;height:30px}
+.grosmic span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.grosmic.live{background:var(--warm)!important;border-color:var(--warm)!important}
+.lien-ecrire{background:none;border:0;padding:6px 0;font:inherit;font-size:.9rem;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* paires */
+.grille-paires{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.col-paires{display:flex;flex-direction:column;gap:8px}
+.paire{font:inherit;text-align:left;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:12px;padding:10px 12px;cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.paire.phr{font-size:.88rem;line-height:1.35}
+.paire.nom{font-weight:700;font-size:.9rem}
+.paire.sel{border-color:var(--accent);background:var(--accent-soft)}
+.paire.bon{border-color:var(--ok);background:var(--ok-soft);opacity:.85}
+.paire.non,.chip-alt.non{animation:secoue .5s}
+@keyframes secoue{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+/* remplaçants */
+.choix-alt{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.chip-alt{font:inherit;border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:999px;padding:7px 14px;cursor:pointer}
+.chip-alt.bon{border-color:var(--ok);background:var(--ok-soft);color:var(--ok);font-weight:700}
+/* tri des registres */
+.carte-tri{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 3px 0 var(--line)}
+.carte-tri.juste{border-color:var(--ok)}.carte-tri.faux{border-color:var(--warm)}
+.choix-reg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.reg-btn{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--surface-2);color:inherit;border-radius:10px;padding:8px 4px;cursor:pointer}
+.reg-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.reg-btn.bon{box-shadow:inset 0 0 0 2px var(--ok)}
+@media (prefers-reduced-motion: no-preference){.carte-tri{animation:cascade .45s cubic-bezier(.2,.9,.25,1.1) both;animation-delay:calc(var(--i)*60ms)}.grosmic:not(.live){animation:appel 3s ease-in-out infinite}}
+@media (max-width:420px){.grille-paires{grid-template-columns:1fr}}
+
+.tempo-lien{display:flex;flex-direction:column;gap:3px;text-align:left;font:inherit;color:inherit;width:100%;margin:16px 0 4px;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;background:var(--surface);cursor:pointer}
+.tempo-lien strong{font-family:var(--display);font-size:1.2rem}
+.aide-briques{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.aide-briques summary{cursor:pointer;font-weight:700;font-size:.92rem;color:var(--gold)}
+.aide-briques[open]{display:flex}
+/* ---------- La voie (chemin infini) ---------- */
+.vo{position:relative}
+.lien-inv{font-size:.82rem;word-break:break-all;background:var(--surface-2);border-radius:10px;padding:8px 10px;user-select:all}
+.section-title a{color:var(--accent);font-weight:700}
+.vo-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;padding:12px 16px;border-bottom:0}
+.vo-tete-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.vo-tete-txt strong{font-family:var(--grave);font-size:.95rem;letter-spacing:.04em}
+.vo-points{display:flex;gap:6px;margin-top:4px}
+.vo-points i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--surface-2)}
+.vo-points i.ok{background:var(--gold);border-color:var(--gold)}
+.vo-points i.ici{border-color:var(--accent);background:var(--accent-soft)}
+.vo-boite{position:relative;height:clamp(420px,calc(100dvh - 300px),900px);overflow-y:auto;overflow-x:hidden;border:1px solid var(--line);border-radius:0 0 var(--r) var(--r);background:var(--bg);background-image:radial-gradient(ellipse at 20% 10%,color-mix(in srgb,var(--veine) 22%,transparent),transparent 40%),radial-gradient(ellipse at 85% 60%,color-mix(in srgb,var(--veine) 18%,transparent),transparent 45%);overscroll-behavior:contain;padding:0 8px}
+.vo-boite.emb{height:min(560px,70dvh)}
+.vo-plan{position:relative;max-width:620px;margin:0 auto}
+.vo-route{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vo-case{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle at 35% 30%,var(--surface),var(--surface-2) 70%);display:grid;place-items:center;color:var(--muted);box-shadow:0 5px 0 var(--joint);padding:0;transition:transform .2s;z-index:2}
+.vo-case svg{width:28px;height:28px}
+.vo-case:active{transform:translateY(3px);box-shadow:0 2px 0 var(--joint)}
+.vo-case.fait{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold) 55%,#fff),var(--gold) 75%);border-color:var(--gold);color:#fff}
+.vo-case.ici{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent) 75%);border-color:var(--accent);color:var(--sur-accent);width:78px;height:78px;margin:-39px 0 0 -39px}
+.vo-case.ici svg{width:34px;height:34px}
+.vo-case.ici::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--accent);opacity:.5}
+.vo-case.futur{opacity:.72;filter:saturate(.3)}
+.vo-case.vide{opacity:.4;filter:saturate(0)}
+.vo-case.attente{border:2px dashed var(--warm);color:var(--warm)}
+.vo-etiq{position:absolute;transform:translate(-50%,0);font-size:.72rem;font-weight:700;color:var(--muted);white-space:nowrap;margin-top:40px;pointer-events:none;text-align:center;z-index:2;background:color-mix(in srgb,var(--bg) 80%,transparent);border-radius:6px;padding:0 4px}
+.vo-etiq.ici{color:var(--accent);margin-top:48px}
+.vo-borne{position:absolute;width:132px;margin-top:-30px;background:linear-gradient(var(--surface),var(--surface-2));border:1px solid var(--line);border-radius:14px 14px 4px 4px;padding:7px 10px 8px;text-align:center;box-shadow:0 3px 0 var(--joint);z-index:1}
+.vo-borne b{display:block;font:600 .78rem/1.2 var(--grave);letter-spacing:.05em}
+.vo-borne span{display:block;font-size:.72rem;color:var(--muted);line-height:1.25}
+.vo-borne.auj{border-color:var(--accent)}
+.vo-borne.auj b{color:var(--accent)}
+.vo-borne em{display:block;font-style:normal;font-size:.68rem;font-weight:800;color:var(--warm);margin-top:2px}
+.vo-coffre{position:absolute;width:64px;height:56px;margin:-28px 0 0 -32px;border:0;background:none;padding:0;z-index:2}
+.vo-coffre svg{width:100%;height:100%;overflow:visible}
+.vo-coffre .couv{transform-origin:10px 22px;transition:transform .6s cubic-bezier(.2,1.5,.4,1)}
+.vo-coffre.ouvert .couv{transform:rotate(-28deg) translate(-2px,-4px)}
+.vo-coffre .eclat{opacity:0;transition:opacity .4s}
+.vo-coffre.ouvert .eclat,.vo-coffre.pret .eclat{opacity:1}
+.vo-arc{position:absolute;width:250px;margin-left:-125px;text-align:center;pointer-events:none;z-index:1}
+.vo-arc svg{width:250px;height:170px;display:block}
+.vo-arc p{margin:6px 0 0;font:600 1.15rem/1.2 var(--display)}
+.vo-arc small{display:block;font-size:.78rem;color:var(--muted);padding:0 10px}
+.vo-arc.rate svg{opacity:.55}
+.vo-quartier{position:absolute;left:0;right:0;text-align:center;font:600 .74rem var(--grave);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.vo-decor{position:absolute;width:96px;height:96px;color:var(--veine);pointer-events:none;opacity:.55}
+.vo-decor svg{width:100%;height:100%}
+.vo-avatar{position:absolute;width:44px;height:62px;margin:-46px 0 0 -22px;pointer-events:none;transition:left .9s cubic-bezier(.4,1.3,.5,1),top .9s cubic-bezier(.4,1.3,.5,1);z-index:5;filter:drop-shadow(0 3px 0 var(--joint))}
+.vo-plus{position:absolute;font:600 1rem var(--grave);color:var(--gold);pointer-events:none;z-index:6}
+.vo-fiche{position:fixed;left:0;right:0;bottom:0;z-index:300;background:var(--surface);border-top:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding:18px max(18px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);visibility:hidden}
+.vo-fiche.on{transform:none;visibility:visible}
+.vo-fiche-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start}
+.vo-med{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--sur-accent)}
+.vo-med svg{width:30px;height:30px}
+.vo-fiche h2{font-size:1.6rem;margin:2px 0 4px}
+.vo-fiche p{margin:0 0 12px;color:var(--muted);font-size:.92rem}
+.vo-eb{font:600 .72rem var(--grave);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+@media (prefers-reduced-motion: no-preference){
+.vo-case.ici::after{animation:vo-pouls 2s ease-out infinite}
+.vo-case.ici{animation:vo-respire 2.4s ease-in-out infinite}
+.vo-coffre.pret svg{animation:vo-frisson 2s ease-in-out infinite}
+.vo-plus{animation:vo-monte 1.4s ease-out forwards}
+}
+@keyframes vo-pouls{from{transform:scale(.9);opacity:.6}to{transform:scale(1.35);opacity:0}}
+@keyframes vo-respire{50%{transform:scale(1.05)}}
+@keyframes vo-frisson{0%,80%,100%{transform:none}87%{transform:rotate(-6deg)}94%{transform:rotate(6deg)}}
+@keyframes vo-monte{to{transform:translateY(-50px);opacity:0}}
+.affiche .cout.verrou,.affiche .cout.libre{font-size:.72rem}
+.affiche .cout.libre{color:var(--ok)}
+.med.verrou{opacity:.8}
+.onglets-cl{display:flex;gap:8px;margin-top:16px}
+.offre-bienvenue{border-color:var(--gold);background:linear-gradient(135deg,var(--gold-soft),var(--surface));margin-top:14px}
+.gains{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.gains b{display:inline-block;min-width:3em;color:var(--gold);font-family:var(--grave)}
+.bouclier-solde{font-size:.9rem;color:var(--muted)}
+.today.rappel{border-color:var(--accent)}
+.premier .choix button.bon{border-color:var(--ok);background:var(--ok-soft)}
+.premier .choix button.faux{border-color:var(--warm);opacity:.7}
+.premier-fin{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:20px}
+.grand-plume{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);border:2px solid var(--gold)}
+.grand-plume svg{width:54px;height:54px}
+@media (prefers-reduced-motion: no-preference){.grand-plume{animation:vo-respire 2.4s ease-in-out infinite}}
 </style>
 
 <div class="wrap">
@@ -692,7 +850,6 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
       <h1>Cicé<em>ron</em></h1>
     </div></div>
     <div class="outils">
-      <a class="icone" href="#dico" aria-label="Dictionnaire" title="Dictionnaire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M9 7h6"/></svg></a>
       <a class="icone" href="#reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></a>
     </div>
     <div class="stats">
@@ -718,6 +875,8 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* Un élément absent (null) ne doit jamais s'afficher comme le mot « null ». */
+["replaceChildren","append","prepend"].forEach(n=>{const o=Element.prototype[n];Element.prototype[n]=function(...k){return o.apply(this,k.filter(x=>x!=null&&x!==false))}});
 
 /* Écran d'ouverture : le visage de Cicéron se trace d'un seul trait */
 (function(){const sp0=document.getElementById("splash");if(!sp0)return;const modele=sp0.cloneNode(true);let vu=false;try{vu=sessionStorage.getItem("ciceron-splash")==="1";sessionStorage.setItem("ciceron-splash","1")}catch(e){}
@@ -1080,15 +1239,21 @@ function errText(e){return({absent:"La correction par IA fonctionne quand la pag
 
 /* Zone de réponse commune : écrire ou dicter, puis faire corriger */
 let uid=0;
-function answerBox({label,placeholder,build,onResult,submitLabel="Faire corriger"}){
+function answerBox({label,placeholder,build,onResult,submitLabel="Faire corriger",ecrit=false}){
   const id="rep"+(++uid);const chain=Date.now().toString(36)+"-"+uid;let essai=0;
   const ta=h("textarea",{id,placeholder:placeholder||"Écris ou dicte ta phrase. Tu peux la retoucher avant l'envoi."});
   const partial=h("div",{class:"partial","aria-live":"polite"});
-  const mic=micButton(ta,partial);
+  const mic=micButton(ta,partial);if(!ecrit)mic.classList.add("grosmic");mic.setAttribute("aria-label","Parler à voix haute");
+  const zoneTa=h("div",{class:"stack zone-ta",hidden:true},h("span",{class:"small muted"},"Ta réponse (tu peux la retoucher) :"),ta);
+  const ecrire=h("button",{class:"lien-ecrire",type:"button"},"Je préfère écrire");
+  const montre=()=>{zoneTa.hidden=false;ecrire.hidden=true};
+  ecrire.onclick=()=>{montre();ta.focus()};
+  ta.addEventListener("input",()=>{if(ta.value.trim())montre()});
+  mic.addEventListener("click",()=>{if(!DICT)montre()});
   const send=h("button",{class:"btn primary",type:"button"},submitLabel);
   const out=h("div",{class:"stack"});
   send.onclick=async()=>{
-    const text=ta.value.trim();if(!text){partial.textContent="Écris ou dicte d'abord ta réponse.";return}
+    const text=ta.value.trim();if(!text){partial.textContent="Touche le micro et parle à voix haute. Tu peux aussi écrire ta réponse.";return}
     if(DICT?.active())await DICT.stop().catch(()=>{});
     send.disabled=true;out.replaceChildren(h("div",{class:"thinking"},h("span",{class:"dots",html:"<i></i><i></i><i></i>"}),"Ton coach lit ta réponse…"));
     try{const r=await evaluate(build(text));out.replaceChildren(feedback(r,text,onResult));saveTexte({chain,essai:++essai,consigne:label,texte:text,note:r.note,corrige:r.corrige,version:r.version,conseil:r.conseil})}
@@ -1097,8 +1262,9 @@ function answerBox({label,placeholder,build,onResult,submitLabel="Faire corriger
   };
   return h("div",{class:"stack"},
     h("div",{class:"answer"},
-      h("label",{for:id},label),ta,partial,
-      h("div",{class:"row"},mic,send),
+      h("label",{for:id},label),
+      ...(ecrit?[ta,partial,h("div",{class:"row"},mic,send)]:[h("div",{class:"micro-zone"},mic,h("span",{class:"small muted"},"Touche le micro, parle à voix haute, puis touche-le encore quand tu as fini.")),partial,zoneTa,
+      h("div",{class:"row",style:"justify-content:space-between;align-items:center"},ecrire,send)]),
       h("p",{class:"reassure"},"Prends tout ton temps : il n'y a pas de chrono. Seuls les mots et la construction comptent, jamais la fluidité.")),
     out);
 }
@@ -1181,7 +1347,7 @@ const MODULES=[
 {id:"mots",t:"Les mots du jour",d:"Étudie tes mots du jour, vérifie que tu les as retenus, puis parle sur un thème en les employant.",tag:"Vocabulaire",ic:'<path d="M5 4h10l4 4v12H5z"/><path d="M9 11h6M9 15h4"/>'},
 {id:"registres",t:"Trois registres",d:"Passe du familier au courant, puis au soutenu. Et parfois l'inverse, pour rire.",tag:"Transposition",ic:'<path d="M4 7h16M4 12h11M4 17h6"/>'},
 {id:"motjuste",t:"Le mot juste",d:"Une partie de 5 manches : préciser une phrase floue ou condenser une phrase bavarde. Moins de mots, plus d'effet.",tag:"Précision",ic:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>'},
-{id:"expressions",t:"Expressions choisies",d:"Une partie de 5 manches : devine le sens d'une expression idiomatique, puis glisse-la dans une phrase.",tag:"Idiomes",ic:'<path d="M5 5h14v10H9l-4 4z"/>'},
+{id:"expressions",t:"Le jeu des expressions",d:"Une partie de 5 manches : devine le sens d'une expression idiomatique, puis glisse-la dans une phrase.",tag:"Idiomes",ic:'<path d="M5 5h14v10H9l-4 4z"/>'},
 {id:"pitch",t:"Le comptoir",d:"Les objets défilent, un client entre : convaincs-le avec élégance.",tag:"Persuasion",ic:'<path d="M4 9l2-5h12l2 5M4 9h16v11H4z"/><path d="M9 20v-6h6v6"/>'},
 {id:"briques",t:"La phrase en briques",d:"Choisis une amorce et un connecteur, construis ta phrase avant de la dire.",tag:"Parole en douceur",ic:'<path d="M3 8h8v5H3zM13 8h8v5h-8zM8 13h8v5H8z"/>'},
 {id:"diction",t:"Diction douce",d:"Souffle, attaque douce et pauses. On t'écoute lire lentement, sans aucune note.",tag:"Parole en douceur",ic:'<path d="M3 12c3-6 6 6 9 0s6 6 9 0"/>'},
@@ -1201,18 +1367,21 @@ const MODULES=[
 {id:"proces",t:"Le procès d'un objet",d:"Une chaussette perdue, un réveil-matin, un lundi : défends l'accusé devant le tribunal de Rome. L'IA rend son verdict.",tag:"Jeu",ic:'<path d="M14 4l6 6M12 6l6 6M4 20l8-8M9 9l6 6"/><path d="M3 21h8"/>'},
 {id:"repartie",t:"Du tac au tac",d:"On te lance une petite pique : trouve une réponse élégante et pleine d'esprit. Prends ton temps, l'esprit n'a pas de chrono.",tag:"Jeu",ic:'<path d="M4 12h9M10 8l4 4-4 4"/><path d="M20 5v14"/>'},
 {id:"duels",t:"Les duels",d:"Défie un ami sur le même jeu. Chacun répond de son côté, puis l'IA juge et désigne le vainqueur.",tag:"Entre amis",ic:'<path d="M4 20L14 10M10 4l10 10M14 4l6 0 0 6"/><path d="M4 14v6h6"/>'},
-{id:"histoires",t:"Les mots ont une histoire",d:"Des cartes à faire défiler : d'où viennent les expressions, ce qu'elles veulent dire, et comment les placer dans la conversation.",tag:"Culture",ic:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/>'},
+{id:"histoires",t:"Les mots ont une histoire",d:"Des cartes à faire défiler : d'où viennent les expressions, ce qu'elles veulent dire, et comment les placer. Puis joue avec : devine leur sens et emploie-les.",tag:"Culture",ic:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/>'},
 {id:"auteurs",t:"Les grands auteurs",d:"Une anecdote mémorable sur chaque grand auteur, et la phrase toute prête pour briller en société.",tag:"Culture",ic:'<circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/><path d="M4 9c1 1 2 1 3 0M20 9c-1 1-2 1-3 0"/>'},
 {id:"diner",t:"Le dîner en ville",d:"Un convive te tend une perche : réponds en plaçant une expression ou une anecdote avec naturel. L'IA juge l'effet produit à table.",tag:"Culture",ic:'<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c-2 2-2 6 0 8v10"/><circle cx="12" cy="14" r="0.5"/>'},
 {id:"quizculture",t:"Le quiz des curieux",d:"Cinq questions sur les auteurs et l'origine des expressions. Chaque bonne réponse rapporte des lauriers.",tag:"Culture",ic:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>'},
+{id:"sophismes",t:"Le tribunal des sophismes",d:"Quelqu'un avance un raisonnement truqué. Démasque le sophisme, puis riposte avec calme et élégance : l'IA juge ta réplique.",tag:"Logique",ic:'<path d="M12 3v18M5 21h14"/><path d="M4 7h16"/><path d="M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>'},
+{id:"palais",t:"Le palais de la mémoire",d:"La méthode des orateurs romains : dépose chaque idée dans un lieu de ta maison, puis refais la promenade pour tout retrouver, sans notes.",tag:"Mémoire",ic:'<path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M3 10h18L12 3z"/>'},
+{id:"bannis",t:"Les mots à bannir",d:"Une phrase truffée de tics, de pléonasmes et d'anglicismes. Touche les intrus, choisis leur bon remplaçant, puis dis la phrase à voix haute, propre et élégante.",tag:"Style",ic:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/>'},
 {id:"carnet",t:"Mon carnet",d:"Deux onglets : tes mots, chacun avec sa correction, et tes textes complets avec tous leurs essais corrigés. Tous les mots et expressions que tu as validés, avec tes plus belles phrases.",tag:"Collection",ic:'<path d="M6 3h12v18l-6-4-6 4z"/>'}
 ];
-const COURT={interdit:"Faire deviner sans les mots interdits.",proces:"Défendre un objet au tribunal.",repartie:"Répondre avec esprit.",duels:"Défier un ami, l'IA juge.",mots:"Apprendre, retenir, puis employer tes mots.",revision:"Tes mots reviennent au bon moment.",grandquiz:"Tous les mots de ta semaine.",registres:"Passer du familier au soutenu.",motjuste:"Préciser ou condenser une phrase.",expressions:"Deviner, puis employer une expression.",briques:"Construire sa phrase avant de la dire.",dico:"Chercher un mot ou en toucher un.",echauffement:"Une minute : souffle, stylo, voix.",diction:"Lire lentement, avec des pauses.",voix:"Faire porter sa voix sans forcer.",miroir:"Écouter, puis redire avec tes mots.",situations:"Entretien, réunion, téléphone, toast.",tempo:"Les phrases qui donnent du répit.",debat:"Pour ou contre, tiré au sort.",pitch:"Vendre un objet avec élégance.",defi:"Un grand discours chaque dimanche.",ecole:"Les techniques des grands orateurs.",classement:"Les lauriers de la semaine.",histoires:"L'origine des expressions.",auteurs:"Une anecdote par auteur.",diner:"Placer une expression à table.",quizculture:"Cinq questions pour briller."};
+const COURT={interdit:"Faire deviner sans les mots interdits.",proces:"Défendre un objet au tribunal.",repartie:"Répondre avec esprit.",duels:"Défier un ami, l'IA juge.",mots:"Apprendre, retenir, puis employer tes mots.",revision:"Tes mots reviennent au bon moment.",grandquiz:"Tous les mots de ta semaine.",registres:"Passer du familier au soutenu.",motjuste:"Préciser ou condenser une phrase.",expressions:"Deviner, puis employer une expression.",briques:"Construire sa phrase avant de la dire.",dico:"Chercher un mot ou en toucher un.",echauffement:"Une minute : souffle, stylo, voix.",diction:"Lire lentement, avec des pauses.",voix:"Faire porter sa voix sans forcer.",miroir:"Écouter, puis redire avec tes mots.",situations:"Entretien, réunion, téléphone, toast.",tempo:"Les phrases qui donnent du répit.",debat:"Pour ou contre, tiré au sort.",pitch:"Vendre un objet avec élégance.",defi:"Un grand discours chaque dimanche.",ecole:"Les techniques des grands orateurs.",classement:"Les lauriers de la semaine.",histoires:"L'origine des expressions.",auteurs:"Une anecdote par auteur.",diner:"Placer une expression à table.",quizculture:"Cinq questions pour briller.",sophismes:"Démasquer un raisonnement truqué.",palais:"Retenir sans notes, comme Cicéron.",bannis:"Chasser les tics et les anglicismes."};
 const SALONS=[["Les jeux","Pour rire, et défier tes amis.",["duels","interdit","proces","repartie"]],
- ["Vocabulaire et style","Trouver le mot juste et le bon registre.",["mots","revision","grandquiz","registres","motjuste","expressions","briques","dico"]],
+ ["Vocabulaire et style","Trouver le mot juste et le bon registre.",["mots","revision","grandquiz","bannis","registres","motjuste"]],
  ["Voix et diction","Le souffle, l'articulation, la voix qui porte.",["echauffement","diction","voix","miroir"]],
- ["Convaincre","Parler avec aisance dans la vraie vie.",["situations","tempo","debat","pitch"]],
- ["Les grands orateurs","Apprendre des maîtres de l'éloquence.",["defi","ecole","classement"]],
+ ["Convaincre","Parler avec aisance dans la vraie vie.",["sophismes","situations","debat","pitch"]],
+ ["Les grands orateurs","Apprendre des maîtres de l'éloquence.",["palais","defi","ecole","classement"]],
  ["Culture générale","Pour briller en société.",["histoires","auteurs","diner","quizculture"]]];
 function carteModule(id){const m=MODULES.find(x=>x.id===id);if(!m)return null;const ok=faitLe(today(),id);
   const med=h("span",{class:"med",html:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${m.ic}</svg>`+(ok?'<span class="badge-ok">✓</span>':"")});
@@ -1222,11 +1391,11 @@ const TEINTES=["var(--accent)","var(--gold)","var(--ok)","var(--warm)","#4A4250"
 function afficheJeu(id,si){const m=MODULES.find(x=>x.id===id);if(!m)return null;const ok=faitLe(today(),id);
   const c=h("button",{class:"affiche",type:"button",style:`--c:${TEINTES[si%TEINTES.length]}`,onclick:()=>go(id)},
     h("span",{class:"couv"},h("span",{class:"motif","aria-hidden":"true"}),h("span",{class:"icone-flotte",html:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${m.ic}</svg>`}),ok?h("span",{class:"fait-badge"},"✓ fait"):null),
-    h("span",{class:"pied"},h("strong",null,m.t),h("span",{class:"small muted"},COURT[id]||""),h("span",{class:"cout"},COUT[id]?`${COUT[id]} plumes`:"Gratuit")));
+    h("span",{class:"pied"},h("strong",null,m.t),h("span",{class:"small muted"},COURT[id]||""),h("span",{class:"cout"+(gratuitVoie(id)?" libre":!debloque(id)?" verrou":"")},prixAffiche(id))));
   inclinable(c);return c}
 function inclinable(el){if(!MOUV())return;el.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(600px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`});el.addEventListener("pointerleave",()=>{el.style.transform=""})}
 function vSalons(){
-  const jeux=SALONS.flatMap(x=>x[2]).filter(id=>COUT[id]);const vedette=jeux[(Math.floor(Date.now()/864e5))%jeux.length];const mv=MODULES.find(x=>x.id===vedette);const siV=SALONS.findIndex(x=>x[2].includes(vedette));
+  const jeux=SALONS.flatMap(x=>x[2]).filter(id=>COUT[id]&&debloque(id));const vedette=jeux[(Math.floor(Date.now()/864e5))%jeux.length];const mv=MODULES.find(x=>x.id===vedette);const siV=SALONS.findIndex(x=>x[2].includes(vedette));
   return h("div",null,h("div",{class:"view-head"},h("h2",null,"Entraînement"),h("p",{class:"lede"},"Tous les jeux, rangés en six salons. Fais défiler chaque salon pour découvrir ses jeux.")),
     h("button",{class:"vedette",type:"button",style:`--c:${TEINTES[siV%TEINTES.length]}`,onclick:()=>go(vedette)},
       h("span",{class:"rayons","aria-hidden":"true"}),
@@ -1251,9 +1420,10 @@ function render(){
   const cle=v||"home";if(ONGLETS.includes(cle))origine=cle;
   const onglet=cle==="chemin"?"home":ONGLETS.includes(cle)&&cle!=="semaine"&&cle!=="classement"?cle:cle==="classement"?"salons":cle==="textes"?"carnet":cle==="semaine"?"home":(cle==="dico"||cle==="reglages")?null:"salons";
   document.querySelectorAll(".tabbar a").forEach(a=>a.classList.toggle("on",a.dataset.tab===onglet));
-  const f={chemin:vChemin,boutique:vBoutique,interdit:()=>vJeu("interdit"),proces:()=>vJeu("proces"),repartie:()=>vJeu("repartie"),diner:()=>vJeu("diner"),histoires:()=>vCartes("histoires"),auteurs:()=>vCartes("auteurs"),quizculture:vQuizCulture,duels:vDuels,mots:vMots,registres:vRegistres,expressions:vExpressions,pitch:vPitch,briques:vBriques,diction:vDiction,voix:vVoix,motjuste:vMotJuste,miroir:vMiroir,debat:vDebat,abonnement:vAbonnement,bienvenue:vOnboarding,salons:vSalons,evolution:vEvolution,situations:vSituations,tempo:vTempo,revision:vRevision,echauffement:vEchauffement,defi:vDefi,ecole:vEcole,classement:vClassement,carnet:()=>vCarnetComplet("mots"),textes:()=>vCarnetComplet("textes"),grandquiz:vGrandQuiz,dico:vDico,semaine:vSemaine,reglages:vReglages}[v]||vHome;
+  if(/^duel[A-Za-z0-9]{6}$/.test(v)){S.invite=v.slice(4).toUpperCase();save();history.replaceState(null,"","#duels");return render()}
+  const f={chemin:vChemin,boutique:vBoutique,interdit:()=>vJeu("interdit"),proces:()=>vJeu("proces"),repartie:()=>vJeu("repartie"),diner:()=>vJeu("diner"),sophismes:()=>vJeu("sophismes"),palais:vPalais,bannis:()=>vJeu("bannis"),histoires:()=>vCartes("histoires"),auteurs:()=>vCartes("auteurs"),quizculture:vQuizCulture,duels:vDuels,mots:vMots,registres:vRegistres,expressions:vExpressions,pitch:vPitch,briques:vBriques,diction:vDiction,voix:vVoix,motjuste:vMotJuste,miroir:vMiroir,debat:vDebat,bienvenue:vOnboarding,salons:vSalons,evolution:vEvolution,situations:vSituations,tempo:vTempo,revision:vRevision,echauffement:vEchauffement,defi:vDefi,ecole:vEcole,classement:vClassement,carnet:()=>vCarnetComplet("mots"),textes:()=>vCarnetComplet("textes"),grandquiz:vGrandQuiz,semaine:vSemaine,reglages:vReglages}[v]||vHome;
   if(entreePayee!==v)entreePayee=null;cadeauDuJour();
-  const vue=(!S.profil&&cle!=="reglages"&&cle!=="bienvenue")?vOnboarding:(COUT[v]&&entreePayee!==v)?()=>vEntree(v):f;
+  const vue=(!S.profil&&cle!=="reglages"&&cle!=="bienvenue")?vOnboarding:(DEBLOC[v]&&!debloque(v))?()=>vVerrou(v):(COUT[v]&&entreePayee!==v&&!gratuitVoie(v))?()=>vEntree(v):f;
   document.body.classList.toggle("en-onb",vue===vOnboarding);
   app.append(vue());window.scrollTo(0,0);animeVue(app,cle);const pi=app.querySelector(".piste");if(pi)revele(pi);
 }
@@ -1267,9 +1437,7 @@ function choixPrefs(onDone,label){
     wrap.replaceChildren(
       h("span",{class:"eyebrow"},"Quel français veux-tu travailler ?"),
       h("div",{class:"grid"},carte("courant","Le français courant soigné","Parler clairement et précisément, au travail comme au quotidien : trouver le mot juste, être concis, convaincre."),carte("soutenu","Le français soutenu","S'exprimer avec élégance : mots rares, tournures recherchées, l'art de la conversation.")),
-      h("span",{class:"eyebrow"},"Combien de temps par jour ?"),
-      h("div",{class:"chips"},[[5,"5 minutes"],[10,"10 minutes"],[20,"20 minutes"]].map(([n,l])=>h("button",{type:"button",class:"chip"+(p.minutes===n?" on":""),onclick:()=>{p.minutes=n;p.parJour=DUREES[n].mots;draw()}},l))),
-      h("p",{class:"small muted"},DUREES[p.minutes].txt+". Chaque jour, des exercices différents."),
+      h("p",{class:"small muted"},"Chaque jour, 5 cases sur ton chemin : compte 10 à 15 minutes, sans aucun chrono."),
       h("span",{class:"eyebrow"},"Combien de mots nouveaux par jour ?"),
       h("div",{class:"chips"},[[3,"3 · tranquille"],[5,"5 · régulier"],[10,"10 · intensif"]].map(([n,l])=>h("button",{type:"button",class:"chip"+(p.parJour===n?" on":""),onclick:()=>{p.parJour=n;draw()}},l))),
       TTS&&S.prefs?h("span",{class:"eyebrow"},"La voix qui te lit les textes"):null,
@@ -1293,12 +1461,12 @@ function vHome(){
   return h("div",null,
     h("div",{class:"bonjour"},h("span",{class:"eyebrow"},dateFr(today()).replace(/^./,c=>c.toUpperCase())),h("h2",null,heure<18?"Bonjour !":"Bonsoir !")),
     mascotte(),
-    blocProgramme(),
+    S.invite?h("section",{class:"today rappel"},h("div",{class:"seal"},"⚔"),h("div",null,h("strong",null,"Un ami te défie en duel !"),h("p",{class:"small muted"},"Réponds de ton côté, puis l'IA désigne le gagnant.")),h("button",{class:"btn primary",type:"button",onclick:()=>go("duels")},"Relever le défi")):null,
+    bandeauRappel(),
+    vChemin(true),
     quizPret()?h("section",{class:"today",style:"background:var(--accent-soft);border-color:var(--accent)"},h("div",{class:"seal",style:"background:var(--accent)"},"★"),h("div",null,h("strong",null,"Le grand quiz de la semaine est ouvert !"),h("p",{class:"small muted"},`${motsSemaine().length} mots à retrouver.`)),h("button",{class:"btn primary",type:"button",onclick:()=>go("grandquiz")},"Faire le quiz")):null,
     dim?h("section",{class:"today"},h("div",{class:"seal"},"✦"),h("div",null,h("strong",null,"C'est dimanche : jour du grand défi !"),h("p",{class:"small muted"},`${defiDeLaSemaine().auteur} · ${defiDeLaSemaine().titre}`)),h("button",{class:"btn primary",type:"button",onclick:()=>go("defi")},"Relever le défi")):null,
     curiositeDuJour(),
-    vChemin(true),
-    bannierePub(),
     h("p",{class:"small muted",style:"margin-top:22px"},"Prototype. Tes plumes, tes lauriers et ton carnet sont gardés dans ton compte quand la page est ouverte dans Claude, et dans ce navigateur."));
 }
 
@@ -1370,7 +1538,7 @@ function vMots(){
     const paint=text=>{const f=new Set(motsTrouves(text||"",s.mots).map(m=>m.m));lit.replaceChildren(...s.mots.map(m=>h("span",{class:"chip"+(f.has(m.m)?" done":"")},m.m)));return f.size};
     paint("");
     const count=h("span",{class:"small muted"},`0 mot sur ${N} employé pour l'instant`);
-    const box=answerBox({label:"Ta prise de parole",placeholder:"Appuie sur Parler et lance-toi. Tu peux ensuite retoucher le texte avant l'envoi.",submitLabel:"Faire corriger mon intervention",
+    const box=answerBox({label:"Ta prise de parole",placeholder:"Ton texte apparaît ici. Tu peux le retoucher avant l'envoi.",submitLabel:"Faire corriger mon intervention",
       build:t=>`Exercice : la personne a étudié ces ${N} mots :
 ${s.mots.map(m=>`- ${m.m} : ${m.d}`).join("\n")}
 Elle devait s'exprimer à l'oral sur le thème « ${s.theme} » en employant le plus possible de ces mots (objectif : au moins ${SEUIL_MOTS}).
@@ -1396,6 +1564,7 @@ La note globale juge la justesse des emplois, la construction et la cohérence a
           detail,
           valide?h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{S.serie=null;save();root.replaceWith(vMots())}},"Nouvelle série"):null);
       }});
+    try{box.querySelector(".answer").children[0].after(aideBriques())}catch(e){}
     box.style.marginTop="14px";const ta=box.querySelector("textarea");ta.addEventListener("input",()=>{const n=paint(ta.value);count.textContent=`${n} mot${n>1?"s":""} sur ${N} employé${n>1?"s":""} pour l'instant`});
     root.replaceChildren(...top("Étape 3 : parle sur le thème en glissant le plus possible de tes mots. Ils s'allument au fur et à mesure que tu les emploies."),
       h("article",{class:"panel stack"},
@@ -1475,7 +1644,22 @@ function vRegistres(){
   const root=h("div");
   const DIRS={f2c:["familier","courant","f","c","Pour parler correctement avec tout le monde."],c2s:["courant","soutenu","c","s","Pour gagner en élégance."],f2s:["familier","soutenu","f","s","Le grand saut : le plus exigeant."],s2f:["soutenu","familier","s","f","Pour rire, et pour bien sentir la différence."]};
   const TAILLE=5;
-  let dir=null,m=null;const nouvelle=()=>{m={items:tirage(REGISTRES,TAILLE),i:0,notes:Array(TAILLE).fill(null)}};
+  let dir=null,m=null,tri=null,triPaye=false;const nouvelle=()=>{m={items:tirage(REGISTRES,TAILLE),i:0,notes:Array(TAILLE).fill(null)}};
+  const NOMS={f:"Familier",c:"Courant",s:"Soutenu"};
+  const drawTri=()=>{if(!tri){const it=tirage(REGISTRES,6);const regs=shuffle(["f","f","c","c","s","s"]);tri={cartes:it.map((x,i)=>({t:x[regs[i]],r:regs[i],item:x})),choix:{},fini:false}}
+    const cartes=tri.cartes.map((c,i)=>{const pris=tri.choix[i];
+      return h("div",{class:"carte-tri"+(tri.fini?(pris===c.r?" juste":" faux"):""),style:`--i:${i}`},h("p",{class:"phrase",style:"margin:0"},c.t),
+        h("div",{class:"choix-reg"},["f","c","s"].map(r=>h("button",{type:"button",class:"reg-btn"+(pris===r?" on":"")+(tri.fini&&c.r===r?" bon":""),"aria-pressed":pris===r?"true":"false",disabled:tri.fini,onclick:()=>{tri.choix[i]=r;drawTri()}},NOMS[r]))),
+        tri.fini&&pris!==c.r?h("p",{class:"small muted",style:"margin:0"},`C'était du registre ${NOMS[c.r].toLowerCase()}.`):null)});
+    const tous=Object.keys(tri.choix).length===6;const bons=tri.cartes.filter((c,i)=>tri.choix[i]===c.r).length;
+    const soutenue=tri.cartes.find(c=>c.r==="s")||tri.cartes[0];
+    root.replaceChildren(head("Trois registres",""),
+      h("div",{class:"row",style:"justify-content:space-between;margin-bottom:12px"},h("p",{class:"manche"},h("strong",null,"Le tri à l'oreille")),h("button",{class:"btn ghost",type:"button",onclick:()=>{dir=null;draw()}},"Changer de partie")),
+      memo(),h("div",{class:"stack",style:"gap:10px;margin-top:12px"},cartes),
+      tri.fini?h("article",{class:"panel stack",style:"margin-top:14px"},h("h3",null,`${bons} sur 6 bien rangées`),h("p",null,bons===6?"Une oreille parfaite !":bons>=4?"Très belle oreille.":"Les nuances viennent en écoutant : relis les phrases mal rangées."),
+          h("span",{class:"eyebrow"},"À toi de la dire"),h("p",{class:"phrase",style:"margin:0"},soutenue.item.s),h("p",{class:"small muted"},"Lis cette phrase soutenue à voix haute, lentement, en savourant chaque mot. Écoute-la d'abord si tu veux."),
+          h("div",{class:"row"},speakBtn(()=>soutenue.item.s),h("button",{class:"btn primary",type:"button",onclick:()=>{tri=null;drawTri()}},"Six autres phrases")))
+        :h("div",{class:"row",style:"margin-top:14px"},h("button",{class:"btn primary",type:"button",disabled:!tous,onclick:()=>{tri.fini=true;if(bons&&!triPaye){triPaye=true;addPlumes(bons+(bons===6?4:0),"tri des registres")}marquerFait("registres");drawTri()}},tous?"Vérifier":`Encore ${6-Object.keys(tri.choix).length} à ranger`)))};
   const memo=()=>h("div",{class:"memo"},
     h("div",null,h("b",null,"Familier"),"Entre amis. Négation sans « ne », mots d'argot, « on » pour « nous », « ça »."),
     h("div",null,h("b",null,"Courant"),"Au quotidien, avec tout le monde. Phrases complètes, vocabulaire simple et correct."),
@@ -1485,11 +1669,12 @@ function vRegistres(){
       const conseil=S.prefs?.registre==="courant"?"f2c":"c2s";
       root.replaceChildren(head("Trois registres","Choisis dans quel sens tu veux transposer, puis joue une partie de 5 manches : une phrase par manche. Les versions de référence n'apparaissent qu'après ta correction."),memo(),
         h("div",{class:"section-title"},h("h3",null,"Choisis ta partie"),null),
-        h("div",{class:"grid"},Object.entries(DIRS).map(([k,v])=>h("button",{type:"button",class:"mod",onclick:()=>{dir=k;nouvelle();draw()}},
+        h("div",{class:"grid"},h("button",{type:"button",class:"mod",onclick:()=>{dir="tri";tri=null;draw()}},h("div",{class:"top"},h("span",{class:"eyebrow"},"6 phrases"),h("span",{class:"tag"},"Sans écrire")),h("h3",null,"Le tri à l'oreille"),h("p",{class:"small muted"},"Range chaque phrase dans son registre, puis lis la plus élégante à voix haute.")),Object.entries(DIRS).map(([k,v])=>h("button",{type:"button",class:"mod",onclick:()=>{dir=k;nouvelle();draw()}},
           h("div",{class:"top"},h("span",{class:"eyebrow"},"5 manches"),k===conseil?h("span",{class:"tag ok"},"Conseillé pour toi"):h("span",null)),
           h("h3",null,`Du ${v[0]} vers le ${v[1]}`),h("p",{class:"small muted"},v[4])))));
       return;
     }
+    if(dir==="tri")return drawTri();
     const[from,to,a,b]=DIRS[dir];
     const titre=h("p",{class:"manche"},h("strong",null,`Partie : du ${from} vers le ${to}`));
     const progres=h("div",{class:"points","aria-label":`Manche ${Math.min(m.i+1,TAILLE)} sur ${TAILLE}`},m.items.map((_,k)=>h("i",{class:(k<m.i?(m.notes[k]!=null&&m.notes[k]>=SEUIL?"ok":"vu"):k===m.i?"ici":"")})));
@@ -1746,9 +1931,9 @@ function vEchauffement(){
 const BUTS=[["mots","Trouver mes mots plus vite"],["elegance","Parler avec plus d'élégance"],["concis","Être plus clair et plus concis"],["public","Oser prendre la parole en public"],["pro","Réussir entretiens et réunions"],["voix","Faire porter ma voix"],["aisance","Gagner en aisance quand la parole accroche"],["convaincre","Mieux argumenter et convaincre"]];
 const LIEUX=[["travail","Au travail"],["entretien","En entretien"],["presentation","En présentation ou en réunion"],["proches","Avec mes proches"],["etudes","Pour mes études"],["debat","Dans les débats"]];
 const AISANCES=[["1","Je cherche souvent mes mots"],["2","Ça dépend des jours"],["3","Plutôt à l'aise"],["4","Je vise l'excellence"]];
-const RECO={mots:["mots","tempo","motjuste"],elegance:["registres","expressions","ecole"],concis:["motjuste","miroir","briques"],public:["defi","ecole","voix"],pro:["situations","pitch","tempo"],voix:["echauffement","voix","diction"],aisance:["tempo","diction","briques"],convaincre:["debat","situations","ecole"]};
+const RECO={mots:["mots","tempo","motjuste"],elegance:["registres","histoires","ecole"],concis:["motjuste","miroir","bannis"],public:["defi","ecole","voix"],pro:["situations","pitch","tempo"],voix:["echauffement","voix","diction"],aisance:["tempo","diction","palais"],convaincre:["debat","situations","ecole"]};
 function recommandes(n=4){const l=(S.profil?.buts||[]).flatMap(b=>RECO[b]||[]);const u=l.filter((x,k)=>l.indexOf(x)===k);return(u.length?u:["situations","tempo","debat","ecole"]).slice(0,n)}
-function vOnboarding(){
+function vQuestionnaire(){
   const root=h("div",{class:"onb"});let etape=0;const P={buts:[...(S.profil?.buts||[])],lieux:[...(S.profil?.lieux||[])],aisance:S.profil?.aisance||""};const N=5;
   const multi=(liste,cle)=>h("div",{class:"choix"},liste.map(([k,l])=>{const on=P[cle].includes(k);return h("button",{type:"button","aria-pressed":on?"true":"false",onclick:()=>{P[cle]=on?P[cle].filter(x=>x!==k):[...P[cle],k];draw()}},h("span",{class:"case","aria-hidden":"true"},on?"✓":""),l)}));
   const pied=(ok,suite="Continuer")=>h("div",{class:"onb-pied"},etape?h("button",{class:"btn ghost",type:"button",onclick:()=>{etape--;draw()}},"Retour"):h("span"),h("button",{class:"btn primary",type:"button",disabled:!ok,onclick:()=>{etape++;draw();window.scrollTo(0,0)}},suite));
@@ -1763,9 +1948,9 @@ function vOnboarding(){
         choixPrefs(()=>{etape++;draw();window.scrollTo(0,0)},"Continuer"),etape?h("button",{class:"btn ghost",type:"button",style:"align-self:flex-start",onclick:()=>{etape--;draw()}},"Retour"):null],
       ()=>{const r=recommandes(4);const nom=id=>(MODULES.find(m=>m.id===id)||{t:id}).t;
         return[h("span",{class:"eyebrow"},"C'est prêt"),h("h2",null,"Ton programme sur mesure"),
-        h("p",{class:"lede"},`${S.prefs?.minutes||10} minutes par jour : l'échauffement, tes ${parJour()} mots du jour, puis les étapes de ton chemin. Le dimanche, un grand discours de l'histoire.`),
-        h("div",null,h("span",{class:"eyebrow"},"Ton chemin, dans l'ordre qui te correspond"),h("ol",{class:"ordre-chemin"},["debut",...ordreChemin(P),"fin"].map((k,ri)=>h("li",null,h("b",null,`${RANGS_CHEMIN[ri][0]}. ${RANGS_CHEMIN[ri][1]}`)," · "+BLOCS_CHEMIN[k].theme)))),
-        h("article",{class:"panel stack"},h("strong",null,"Cicéron est gratuit"),h("p",{class:"small muted"},`Chaque jeu coûte quelques plumes. Tu en reçois ${CADEAU_JOUR} chaque jour (et ${CADEAU_JOUR*2} pour commencer). Pour jouer plus, tu peux regarder une pub ou prendre un pack. L'échauffement est toujours gratuit.`),
+        h("p",{class:"lede"},`Chaque jour, 5 cases sur ton chemin : l'échauffement, tes ${parJour()} mots du jour, puis 3 jeux sur le thème du jour. De nouveaux jeux s'ouvrent chaque semaine.`),
+        h("div",null,h("span",{class:"eyebrow"},"Ta semaine type"),h("ol",{class:"ordre-chemin"},JOURS_SEM.map((j,k)=>h("li",null,h("b",null,j)," · "+THEMES_SEM[k])))),
+        h("article",{class:"panel stack"},h("strong",null,"Cicéron est gratuit"),h("p",{class:"small muted"},"Ton chemin du jour est toujours gratuit. Les plumes servent à jouer en plus, rejouer, défier tes amis ou débloquer un jeu plus tôt. Tu en gagnes en ouvrant le coffre de chaque journée accomplie."),
           h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{S.profil={...P,date:today()};if(!S.abo)S.abo={essai:today(),plan:null};save();go("home");render()}},"Commencer"))]}];
     root.replaceChildren(trait,...E[etape]());
   };
@@ -1842,6 +2027,7 @@ function vSituations(){
     if(!sit){root.replaceChildren(head("Les mises en situation","Entraîne-toi aux moments de la vie où l'on a le plus besoin de trouver ses mots. Dans les dialogues, l'IA joue l'autre personne ; demande ton bilan quand tu veux."),
       h("div",{class:"section-title"},h("h3",null,"Les dialogues"),h("button",{class:"btn ghost",type:"button",onclick:()=>{sit=pick(SITUATIONS);turns=[{role:"assistant",content:sit.ouverture}];draw()}},"Au hasard")),
       h("div",{class:"grid court"},SITUATIONS.map(x=>h("button",{class:"mod court",type:"button",onclick:()=>{sit=x;turns=[{role:"assistant",content:x.ouverture}];draw()}},h("span",{html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11v8H8l-4 4z"/></svg>'}),h("h3",null,x.t),h("p",{class:"small muted"},x.but)))),
+      h("button",{class:"tempo-lien",type:"button",onclick:()=>{entreePayee="tempo";go("tempo")}},h("span",{class:"eyebrow"},"Inclus"),h("strong",null,"Gagner du temps avec élégance"),h("span",{class:"small muted"},"Une question difficile ? Les phrases qui donnent du répit, sans paraître pris au dépourvu.")),
       h("div",{class:"section-title"},h("h3",null,"Les prises de parole seul")),
       h("div",{class:"grid court"},SOLOS.map(x=>h("button",{class:"mod court",type:"button",onclick:()=>{solo=x;draw()}},h("span",{html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4"/></svg>'}),h("h3",null,x.t),h("p",{class:"small muted"},x.consigne.split(".")[0]+".")))));return}
     const RULES=`${REGLES}\nTu joues ${sit.role}, dans une mise en situation pour s'entraîner à parler : « ${sit.t} ». Reste dans ton personnage, de façon réaliste. Réponds en 1 à 3 phrases, comme à l'oral, et relance la conversation. Ne corrige jamais la personne pendant l'échange. Vouvoie-la.`;
@@ -1908,10 +2094,10 @@ function vEvolution(){
   const barres=(vals,max,fmt,titre)=>{const n=vals.length;const der=vals.map((v,k)=>v!=null&&v>0?k:-1).filter(k=>k>=0).pop();
     return h("div",null,h("div",{class:"barres",style:`--n:${n}`},vals.map((v,k)=>h("div",{class:"col",title:`Semaine du ${court(semaines[k])} : ${v==null?"aucun exercice":fmt(v)}`},k===der?h("span",null,fmt(v)):null,h("i",{class:v?"":"vide",style:`height:${v?Math.max(4,v/max*100):2}%`})))),
       h("div",{class:"axe",style:`--n:${n}`},semaines.map((d,k)=>h("span",null,k===n-1?"Cette sem.":court(d)))))};
-  const cc=etatChemin();const rangsFinis=cc.fini?6:cc.ri;
+  const rangsFinis=Math.min(6,nbSemOk());
   return h("div",null,h("div",{class:"view-head"},h("h2",null,"Mes progrès"),h("p",{class:"lede"},"Tes trophées et ton évolution. On regarde tes mots et la construction de tes phrases, jamais ta fluidité.")),
-    h("div",{class:"section-title",style:"margin-top:0"},h("h3",null,"Mes trophées"),h("span",{class:"small muted"},`${rangsFinis} sur 6 · ${Object.values(S.chemin?.etoiles||{}).reduce((a,b)=>a+b,0)} ★ sur ${cc.total*3}`)),
-    h("div",{class:"trophees",style:"margin-bottom:18px"},TROPHEES.map((t,k)=>h("div",{class:"troph"+(k<rangsFinis?"":" ferme"),title:t.d},h("div",{class:"ic",html:k<rangsFinis?svgTr(t):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'}),h("strong",null,t.t),h("span",{class:"small muted"},`Rang ${RANGS_CHEMIN[k][0]}`)))),
+    h("div",{class:"section-title",style:"margin-top:0"},h("h3",null,"Mes trophées"),h("span",{class:"small muted"},`${rangsFinis} sur 6 · ${nbJoursFinis()} journée${nbJoursFinis()>1?"s":""} accomplie${nbJoursFinis()>1?"s":""}`)),
+    h("div",{class:"trophees",style:"margin-bottom:18px"},TROPHEES.map((t,k)=>h("div",{class:"troph"+(k<rangsFinis?"":" ferme"),title:t.d},h("div",{class:"ic",html:k<rangsFinis?svgTr(t):'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>'}),h("strong",null,t.t),h("span",{class:"small muted"},`${k+1}${k?"e":"re"} semaine accomplie`)))),
     h("div",{class:"tuiles"},tuile(H.length,"exercices corrigés"),tuile(moy30,"note moyenne sur 30 jours"),tuile(`${maitrises}/${mots.length}`,"mots maîtrisés"),tuile(Object.keys(S.lecons||{}).length,"techniques acquises"),tuile(Object.keys(S.defis||{}).length,"grands défis relevés"),tuile(S.streak||0,"jours d'affilée")),
     h("article",{class:"panel stack",style:"margin-top:14px"},h("h3",null,"Note moyenne par semaine"),h("p",{class:"small muted"},"Sur 10, tous exercices corrigés confondus."),parSem.some(x=>x.moy!=null)?barres(parSem.map(x=>x.moy),10,v=>String(v).replace(".",",")):h("p",{class:"muted"},"Fais corriger tes premiers exercices pour voir ta courbe apparaître.")),
     h("article",{class:"panel stack",style:"margin-top:14px"},h("h3",null,"Lauriers gagnés par semaine"),barres(parSem.map(x=>x.plumes),Math.max(1,...parSem.map(x=>x.plumes)),v=>String(v))),
@@ -2228,7 +2414,7 @@ function vDefi(){
         h("article",{class:"panel stack"},h("span",{class:"eyebrow"},"3. Pourquoi ce discours a marqué"),h("p",{class:"lisible"},d.pourquoi),h("span",{class:"eyebrow"},"Les techniques à retenir"),h("ul",{class:"conseils"},d.techniques.map(t=>h("li",null,t))))),
       h("article",{class:"panel stack",style:"margin-top:14px"},h("span",{class:"eyebrow"},"4. As-tu bien compris ?"),quizCompr(questions,b=>{if(b&&!(S.defisQuiz||{})[d.id]){S.defisQuiz={...(S.defisQuiz||{}),[d.id]:b};save();addPlumes(b*2,"discours compris")}})),
       h("div",{style:"margin-top:14px"},h("span",{class:"eyebrow"},"5. Dis-le comme un orateur"),miseEnVoix({mien:d.texte,version:""})),
-      h("div",{style:"margin-top:14px"},answerBox({label:"6. Réponds à ce discours",placeholder:`« ${d.auteur.split(" ").pop()}, vous affirmez que… »`,submitLabel:"Faire juger ma réponse",
+      h("div",{style:"margin-top:14px"},answerBox({ecrit:true,label:"6. Réponds à ce discours",placeholder:`« ${d.auteur.split(" ").pop()}, vous affirmez que… »`,submitLabel:"Faire juger ma réponse",
         build:t=>`Grand défi d'éloquence. La personne a étudié cet extrait de discours de ${d.auteur} (${d.titre}, ${d.quand}) : « ${d.texte} »
 Contexte : ${d.contexte}
 Elle y répond oralement en quelques phrases : elle peut approuver, prolonger, nuancer ou contester, en s'adressant à l'orateur ou à l'assemblée.
@@ -2540,8 +2726,8 @@ function celebrer(o){
 /* ---------- Les plumes : la monnaie du jeu ----------
    Chaque jeu coûte des plumes. Chaque jour, des plumes offertes ; pour jouer plus : une pub (au choix) ou un pack.
    Ce qu'on gagne en réussissant, ce sont des lauriers (le score du classement), pas des plumes. */
-const CADEAU_JOUR=30,GAIN_PUB=15,PUBS_JOUR=5;
-const COUT={interdit:5,proces:5,repartie:5,mots:5,revision:3,grandquiz:5,registres:5,motjuste:5,expressions:5,briques:5,diction:5,voix:5,miroir:5,tempo:5,ecole:5,diner:5,quizculture:3,defi:10,situations:10,debat:10,pitch:10};
+const CADEAU_JOUR=0,GAIN_PUB=5,PUBS_JOUR=3;
+const COUT={interdit:5,proces:5,repartie:5,mots:5,revision:2,grandquiz:2,registres:5,motjuste:5,expressions:5,briques:5,diction:2,voix:2,miroir:5,tempo:5,ecole:5,diner:5,sophismes:5,palais:2,bannis:5,quizculture:2,defi:8,situations:8,debat:8,pitch:8};
 const PACKS=[{n:100,prix:"0,99 €"},{n:350,prix:"2,99 €",badge:"+18 %"},{n:1000,prix:"6,99 €",badge:"Meilleure offre"}];
 let entreePayee=null;
 function cadeauDuJour(){if(!S.profil)return;if(S.cadeau===today())return;const premier=!S.cadeau;S.cadeau=today();S.plumes=(S.plumes||0)+CADEAU_JOUR*(premier?2:1);save();renderHeader();setTimeout(()=>toast(premier?`Bienvenue ! ${CADEAU_JOUR*2} plumes offertes pour commencer.`:`Tes ${CADEAU_JOUR} plumes du jour sont arrivées.`),600)}
@@ -2593,6 +2779,56 @@ const JEUX={
     h("p",{class:"small muted"},"Réponds au convive avec naturel, en deux ou trois phrases. L'expression ou l'anecdote doit tomber à propos, pas comme un cheveu sur la soupe.")),
   label:x=>x.expr?`Ta réponse, avec « ${x.expr.x} »`:`Ta réponse, avec une anecdote sur ${x.auteur.n}`,
   prompt:(x,t)=>`Jeu « Le dîner en ville » : lors d'un dîner, un convive dit à la personne : ${x.invite}\n`+(x.expr?`Elle doit placer naturellement l'expression « ${x.expr.x} » (sens : ${x.expr.s}).`:`Elle doit glisser naturellement une anecdote sur ${x.auteur.n} (par exemple : ${x.auteur.a}).`)+`\nSa réponse : """${t}"""\nÉvalue : l'expression ou l'anecdote est-elle employée correctement et à propos ? La réponse répond-elle vraiment au convive ? Naturel, élégance, registre adapté à un dîner, justesse du vocabulaire. Si le sens de l'expression est faux, la note ne dépasse pas 5. Ajoute au JSON "verdict" : une phrase drôle et bienveillante qui décrit la réaction de la tablée.`},
+ sophismes:{tirer:()=>{const z=pick(SOPHISMES);const opts=shuffle([z.id,...shuffle(SOPHISMES.filter(y=>y.id!==z.id)).slice(0,3).map(y=>y.id)]);
+    if(Math.random()<.4)return{mode:"paires",s:z.id,ex:pick(z.ex),qui:pick(LOCUTEURS),paires:opts.map(id=>[id,pick(SOPHISMES.find(y=>y.id===id).ex)])};
+    return{s:z.id,ex:pick(z.ex),qui:pick(LOCUTEURS),opts}},
+  carte:x=>{const z=SOPHISMES.find(y=>y.id===x.s);if(x.mode==="paires")return pairesSophismes(x,z);const rev=h("div",{class:"stack soph-rev",hidden:true},h("strong",null,z.n),h("p",{class:"small"},z.d),h("p",{class:"small"},h("b",null,"Pour riposter : "),z.p));let fini=false;
+    return h("div",{class:"stack",style:"gap:10px"},h("span",{class:"eyebrow"},x.qui),h("div",{class:"bubble ai",style:"font-size:1.1rem"},"« "+x.ex+" »"),
+      h("span",{class:"eyebrow"},"Quel sophisme se cache là ?"),
+      h("div",{class:"quiz"},x.opts.map(id=>{const y=SOPHISMES.find(w=>w.id===id);const b=h("button",{type:"button"},y.n);b.onclick=()=>{if(fini)return;fini=true;
+        if(id===x.s)b.classList.add("right");else{b.classList.add("wrong");[...b.parentNode.children].find(c=>c.textContent===z.n)?.classList.add("right")}
+        rev.hidden=false;if(MOUV())rev.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:350,easing:"ease-out"})};return b})),rev,
+      h("p",{class:"small muted"},"Puis réponds-lui : poli, ferme, sans te moquer. Une ou deux phrases suffisent."))},
+  label:x=>x.mode==="paires"?`Riposte à voix haute à : « ${x.ex} »`:"Ta riposte, à voix haute",
+  prompt:(x,t)=>{const z=SOPHISMES.find(y=>y.id===x.s);return `Jeu « Le tribunal des sophismes » : ${x.qui.toLowerCase()} dit : « ${x.ex} ». C'est un sophisme : ${z.n} (${z.d}).
+La riposte de la personne : """${t}"""
+Évalue : met-elle le doigt sur la faille du raisonnement (inutile de nommer le sophisme) ? Courtoisie et fermeté, clarté, brièveté, justesse du vocabulaire. Ne juge jamais la rapidité. Ajoute au JSON "verdict" : une phrase qui décrit la réaction de l'interlocuteur, avec humour et bienveillance.`},
+  extra:()=>h("details",{class:"panel bestiaire"},h("summary",null,"Le petit bestiaire des sophismes (15)"),h("div",{class:"stack"},SOPHISMES.map(y=>h("div",{class:"soph-ligne"},h("strong",null,y.n),h("p",{class:"small"},y.d),h("p",{class:"small muted"},"Exemple : « "+y.ex[0]+" »")))))},
+ bannis:{tirer:()=>{const x=pick(PIEGES);return{p:x.p,v:x.v}},
+  carte:x=>{const J=jetonsPiege(x.p);const ids=[...new Set(J.filter(j=>j.id).map(j=>j.id))];let fini=false;
+    const res=h("p",{class:"small",hidden:true});const fiches=h("div",{class:"stack",hidden:true,style:"gap:8px"});
+    const zone=h("p",{class:"phrase-piege"},J.map(j=>j.esp?j.esp:j.ponct?j.ponct:Object.assign(h("button",{type:"button",class:"jeton"},j.t),{_j:j})));
+    zone.querySelectorAll(".jeton").forEach(b=>b.onclick=()=>{if(fini)return;b.classList.toggle("sel");b.setAttribute("aria-pressed",b.classList.contains("sel"))});
+    const verif=h("button",{class:"btn primary",type:"button"},"Vérifier");
+    verif.onclick=()=>{if(fini)return;fini=true;verif.hidden=true;let trouves=0,faux=0;
+      zone.querySelectorAll(".jeton").forEach(b=>{const sel=b.classList.contains("sel");if(b._j.id){if(sel){b.classList.add("bon");trouves++}else b.classList.add("rate")}else if(sel){b.classList.add("pasla");faux++}});
+      res.hidden=false;res.replaceChildren(h("b",null,`${trouves} intrus trouvé${trouves>1?"s":""} sur ${ids.length}.`)," ",trouves===ids.length&&!faux?"Œil de lynx !":faux?"Certains mots surlignés étaient innocents.":"Ceux qui t'ont échappé sont soulignés en pointillés.");
+      fiches.hidden=false;let reste=ids.length;const fin=h("p",{class:"small muted",hidden:true},h("b",null,"Une version possible : "),x.v," ",speakBtn(()=>x.v));
+      fiches.replaceChildren(h("span",{class:"eyebrow"},"Choisis le bon remplaçant"),...ids.map(id=>{const b=BANNIS[id];const bon=b.alt.find(a=>!/^ou |^une |^un /.test(a))||b.alt[0];
+        const leurres=shuffle(Object.entries(BANNIS).filter(([k,o])=>k!==id&&o.c===b.c).flatMap(([k,o])=>o.alt).filter(a=>!b.alt.includes(a)&&!/^ou |^une |^un |\(/.test(a))).filter((a,i,t)=>t.indexOf(a)===i).slice(0,2);
+        const info=h("div",{class:"stack",hidden:true,style:"gap:2px"},h("p",{class:"small"},b.pq),h("p",{class:"small"},h("b",null,"Autres possibilités : "),b.alt.join(", ")));let ok=false;
+        const choix=h("div",{class:"choix-alt"},shuffle([bon,...leurres]).map(a=>{const c=h("button",{type:"button",class:"chip-alt"},a);c.onclick=()=>{if(ok)return;if(a===bon){ok=true;c.classList.add("bon");info.hidden=false;if(--reste===0)fin.hidden=false}else{c.classList.add("non");setTimeout(()=>c.classList.remove("non"),600)}};return c}));
+        return h("div",{class:"fiche-banni"},h("span",{class:"eyebrow"},CAT_BANNIS[b.c]),h("strong",null,"« "+b.m+" » devient…"),choix,info)}),fin);
+      if(MOUV())fiches.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:350,easing:"ease-out"})};
+    return h("div",{class:"stack",style:"gap:10px"},h("span",{class:"eyebrow"},"Touche les mots à bannir"),zone,h("div",{class:"row"},verif),res,fiches,
+      h("p",{class:"small muted"},"Personne n'est parfait : il ne s'agit pas de se surveiller sans cesse, seulement d'avoir le choix."))},
+  label:x=>"Dis la phrase à voix haute, sans ses intrus",
+  prompt:(x,t)=>`Jeu « Les mots à bannir » : la phrase d'origine est « ${texteBrut(x.p)} ». Elle contient ces tournures à éviter : ${[...new Set(jetonsPiege(x.p).filter(j=>j.id).map(j=>BANNIS[j.id].m))].join(", ")}.
+La réécriture de la personne : """${t}"""
+Évalue : les tournures à éviter ont-elles disparu (une seule restante coûte des points) ? Le sens est-il conservé ? Élégance, naturel, registre courant ou soutenu, justesse du vocabulaire. Ne sois pas puriste au point de refuser un français naturel. Ajoute au JSON "verdict" : une phrase bienveillante et drôle sur le « grand ménage » accompli.`,
+  extra:()=>h("details",{class:"panel bestiaire"},h("summary",null,`Le dictionnaire des mots à bannir (${Object.keys(BANNIS).length})`),h("div",{class:"stack"},Object.entries(CAT_BANNIS).flatMap(([c,l])=>[h("span",{class:"eyebrow",style:"margin-top:8px"},l),...Object.values(BANNIS).filter(b=>b.c===c).map(b=>h("div",{class:"soph-ligne"},h("strong",null,b.m),h("p",{class:"small"},b.pq),h("p",{class:"small muted"},"À la place : "+b.alt.join(", "))))])))},
+ pitch:{tirer:()=>({p:pick(PRODUITS)}),
+  carte:x=>h("div",{class:"stack",style:"gap:10px"},h("span",{class:"eyebrow"},"Au comptoir, vends"),h("p",{class:"word",style:"font-size:1.9rem"},x.p.t),h("p",{class:"small muted"},x.p.d),h("p",{class:"small muted"},"Un client hésite. Donne-lui envie en quelques phrases : ce qu'il gagne, une image, une belle fin.")),
+  label:x=>`Vends ${x.p.t}.`,
+  prompt:(x,t)=>`Jeu « Le comptoir » : la personne doit vendre ${x.p.t} (${x.p.d}) à un client qui hésite.\nSon argumentaire : """${t}"""\nÉvalue : accroche, bénéfices pour le client (pas seulement des caractéristiques), images et vocabulaire, conclusion qui donne envie, registre élégant. Ajoute au JSON "verdict" : la réaction du client en une phrase (achète-t-il ?).`},
+ debat:{tirer:()=>({these:pick(DEBATS),camp:Math.random()<.5?"pour":"contre"}),
+  carte:x=>h("div",{class:"stack",style:"gap:10px"},h("span",{class:"eyebrow"},"La joute"),h("p",{class:"def",style:"font-size:1.4rem"},x.these),h("p",null,h("span",{class:"tag"},`Tu défends : ${x.camp}`)),h("p",{class:"small muted"},"Un seul plaidoyer, quelques phrases : une thèse claire, deux arguments, une conclusion qui frappe.")),
+  label:x=>`Défends le camp « ${x.camp} » : ${x.these}`,
+  prompt:(x,t)=>`Jeu « La joute » : la personne défend le camp « ${x.camp} » sur la thèse : « ${x.these} ».\nSon plaidoyer : """${t}"""\nÉvalue : clarté de la thèse, force et variété des arguments, construction (introduction, arguments, conclusion), vocabulaire et registre, courtoisie. Ajoute au JSON "verdict" : l'effet sur le public en une phrase.`},
+ expressions:{tirer:()=>({e:pick(EXPR)}),
+  carte:x=>h("div",{class:"stack",style:"gap:10px"},h("span",{class:"eyebrow"},"Place cette expression"),h("p",{class:"word",style:"font-size:1.7rem"},x.e.x),h("p",{class:"small muted"},x.e.s),h("p",{class:"small muted"},"Raconte une petite scène de deux ou trois phrases où elle tombe juste.")),
+  label:x=>`Emploie « ${x.e.x} » dans une petite scène.`,
+  prompt:(x,t)=>`Jeu « Le jeu des expressions » : la personne doit employer l'expression « ${x.e.x} » (sens : ${x.e.s}) dans une petite scène de deux ou trois phrases.\nSa scène : """${t}"""\nÉvalue : emploi juste de l'expression et de son sens, naturel de la scène, vocabulaire, construction des phrases. Ajoute au JSON "verdict" : une phrase qui dit si l'expression tombe juste.`},
  repartie:{tirer:()=>({pique:pick(PIQUES)}),
   carte:x=>h("div",{class:"stack",style:"gap:10px"},h("span",{class:"eyebrow"},"On te lance"),h("div",{class:"bubble ai",style:"font-size:1.15rem"},x.pique),h("p",{class:"small muted"},"Réponds avec esprit : élégant, drôle, jamais méchant. Une ou deux phrases. Prends ton temps.")),
   label:x=>`Ta réponse à : « ${x.pique} »`,
@@ -2603,14 +2839,14 @@ function vJeu(id){const J=JEUX[id];const m=MODULES.find(x=>x.id===id);const root
     h("article",{class:"panel stack"},J.carte(x),h("div",{class:"row"},h("button",{class:"btn ghost",type:"button",onclick:()=>{x=J.tirer();draw()}},"Un autre sujet"),h("button",{class:"btn ghost",type:"button",onclick:()=>go("duels")},"Défier un ami"))),
     h("div",{style:"margin-top:14px"},answerBox({label:J.label(x),submitLabel:"Faire juger",build:t=>J.prompt(x,t),
       onResult:(r,t,win)=>{if(win)addPlumes(r.self?5:r.note+3,m.t.toLowerCase());const dits=J.verif?J.verif(x,t):[];
-        return h("div",{class:"stack",style:"gap:6px"},dits.length?h("p",{class:"small"},h("b",null,"Mots interdits repérés : "),dits.join(", ")):null,r.verdict?h("p",{class:"verdict"},r.verdict):null)}})))};
+        return h("div",{class:"stack",style:"gap:6px"},dits.length?h("p",{class:"small"},h("b",null,"Mots interdits repérés : "),dits.join(", ")):null,r.verdict?h("p",{class:"verdict"},r.verdict):null)}})),J.extra?h("div",{style:"margin-top:14px"},J.extra()):"")};
   draw();return root}
 
 /* ---------- Les duels : défier un ami, l'IA juge ---------- */
 const pDuels=Promise.all([pDb,pUser]).then(async([db,user])=>{try{const id=await user?.id?.();return db&&id?{col:db.collection("duels"),id,user}:null}catch(e){return null}});
 const COUT_DUEL=5;
 const codeDuel=()=>Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
-function vDuels(){const root=h("div");let ouvert=null;
+function vDuels(){const root=h("div");let ouvert=S.invite||null;if(S.invite){S.duels=[S.invite,...(S.duels||[]).filter(x=>x!==S.invite)].slice(0,30);S.invite=null;save()}
   const lede="Lance un défi, envoie le code à un ami : chacun répond de son côté, puis l'IA juge et désigne le vainqueur. Un duel coûte "+COUT_DUEL+" plumes à chacun.";
   const draw=async()=>{
     const c=await pDuels;
@@ -2632,7 +2868,7 @@ function vDuels(){const root=h("div");let ouvert=null;
       h("div",{class:"section-title"},h("h3",null,"Mes duels")),mes);
     const ids=S.duels||[];if(!ids.length){mes.replaceChildren(h("p",{class:"small muted"},"Aucun duel pour l'instant. Lance le premier !"));return}
     const rows=[];for(const k of ids.slice(0,12)){try{const sn=await c.col.doc(k).get();if(sn.exists)rows.push([k,sn.data()])}catch(e){}}
-    mes.replaceChildren(...rows.map(([k,d])=>{const m=MODULES.find(x=>x.id===d.jeu)||{t:d.jeu};const n=Object.keys(d.reponses||{}).length;const g=d.verdict?.gagnant;if(g===c.id&&!(S.duelsGagnes||[]).includes(k)){S.duelsGagnes=[...(S.duelsGagnes||[]),k];save();addPlumes(15,"duel gagné")}
+    mes.replaceChildren(...rows.map(([k,d])=>{const m=MODULES.find(x=>x.id===d.jeu)||{t:d.jeu};const n=Object.keys(d.reponses||{}).length;const g=d.verdict?.gagnant;if(g===c.id&&!(S.duelsGagnes||[]).includes(k)){S.duelsGagnes=[...(S.duelsGagnes||[]),k];save();S.plumes=(S.plumes||0)+10;addPlumes(15,"duel gagné · +10 plumes")}
       return h("button",{class:"jour-pas",type:"button",onclick:()=>{ouvert=k;draw()}},h("span",{class:"med",html:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${m.ic||""}</svg>`}),
         h("span",{class:"jour-txt"},h("span",{class:"etape-tag"},`Duel ${k}`),h("strong",null,m.t),h("span",{class:"small muted"},d.verdict?(g===c.id?"Tu as gagné !":g==="egalite"?"Égalité":"Ton ami a gagné"):!d.reponses?.[c.id]?"À toi de jouer":n<2?"En attente de ton ami":"Le juge délibère…")),h("span",{class:"small muted"},"›"))}));
   };
@@ -2640,14 +2876,18 @@ function vDuels(){const root=h("div");let ouvert=null;
     root.replaceChildren(head("Le duel",""),h("p",{class:"small muted"},"Chargement du duel…"));
     let d;try{const sn=await c.col.doc(k).get();d=sn.exists?sn.data():null}catch(e){}
     if(!d){root.replaceChildren(head("Le duel",""),h("p",null,"Ce duel est introuvable."),h("button",{class:"btn",type:"button",onclick:()=>{ouvert=null;draw()}},"Retour"));return}
-    const J=JEUX[d.jeu],m=MODULES.find(x=>x.id===d.jeu);const R=d.reponses||{};const joueurs=Object.keys(R);const moi=R[c.id];
+    const J=JEUX[d.jeu],m=MODULES.find(x=>x.id===d.jeu);const R=d.reponses||{};const joueurs=Object.keys(R);ajouteAmis(joueurs);const moi=R[c.id];
     const prof=await c.user.profiles([...new Set([d.auteur,...joueurs])]).catch(()=>({}));const nom=id=>id===c.id?"Toi":(prof[id]?.name||"Ton ami");
     // verdict when two answers and none yet
     if(joueurs.length>=2&&!d.verdict){try{const sample=await pSample;if(sample){const [a,b]=joueurs;
       const v=await sample.json(`${REGLES}\n\nTu es le juge d'un duel d'éloquence, jeu « ${m.t} ». Sujet : ${J.label(d.sujet)}\nRéponse A : """${R[a].texte}"""\nRéponse B : """${R[b].texte}"""\nCompare-les sur le vocabulaire, la construction, l'esprit et l'élégance, jamais sur la fluidité. Réponds uniquement en JSON : {"gagnant":"A"|"B"|"egalite","explication":"2 phrases bienveillantes pour les deux"}`,{cache:false});
       const g=v.gagnant==="A"?a:v.gagnant==="B"?b:"egalite";d.verdict={gagnant:g,explication:String(v.explication||"")};await c.col.doc(k).update({verdict:d.verdict})}}catch(e){}}
-    if(d.verdict?.gagnant===c.id&&!(S.duelsGagnes||[]).includes(k)){S.duelsGagnes=[...(S.duelsGagnes||[]),k];save();addPlumes(15,"duel gagné")}
-    const partage=h("div",{class:"duel-code"},h("span",{class:"small muted"},"Envoie ce code à ton ami"),h("b",null,k),h("button",{class:"btn ghost",type:"button",onclick:e=>{navigator.clipboard?.writeText(k).then(()=>toast("Code copié")).catch(()=>toast("Sélectionne le code pour le copier"))}},"Copier"));
+    if(d.verdict?.gagnant===c.id&&!(S.duelsGagnes||[]).includes(k)){S.duelsGagnes=[...(S.duelsGagnes||[]),k];save();S.plumes=(S.plumes||0)+10;addPlumes(15,"duel gagné · +10 plumes")}
+    const lien=lienInvitation(k);const texteInv=`Je te défie à Cicéron sur « ${(MODULES.find(x=>x.id===d.jeu)||{t:"un jeu"}).t} » ! Ouvre ce lien pour relever le défi : ${lien} (code du duel : ${k})`;
+    const partage=h("div",{class:"stack",style:"gap:10px"},h("div",{class:"duel-code"},h("span",{class:"small muted"},"Code du duel"),h("b",null,k),h("button",{class:"btn ghost",type:"button",onclick:()=>{navigator.clipboard?.writeText(k).then(()=>toast("Code copié")).catch(()=>toast("Sélectionne le code pour le copier"))}},"Copier")),
+      h("article",{class:"panel stack invitation"},h("strong",null,"Inviter un ami"),h("p",{class:"small muted"},"Envoie-lui ce lien par SMS ou WhatsApp : il ouvre directement le duel."),h("p",{class:"lien-inv"},lien),
+        h("div",{class:"row"},h("button",{class:"btn primary",type:"button",onclick:()=>{navigator.clipboard?.writeText(texteInv).then(()=>toast("Invitation copiée : colle-la dans un message")).catch(()=>toast("Sélectionne le lien pour le copier"))}},"Copier l'invitation"),
+          navigator.share?h("button",{class:"btn",type:"button",onclick:()=>{navigator.share({title:"Un duel sur Cicéron",text:texteInv}).catch(()=>{})}},"Partager"):null)));
     const zone=h("div",{style:"margin-top:14px"});
     if(!moi&&!d.verdict){
       if(S.plumes<COUT_DUEL)zone.append(h("article",{class:"panel stack"},h("p",null,`Il te faut ${COUT_DUEL} plumes pour jouer ce duel.`),h("a",{class:"btn primary",href:"#boutique"},"Obtenir des plumes")));
@@ -2827,8 +3067,8 @@ function vCartes(deck){const m=MODULES.find(x=>x.id===deck);const L=deck==="hist
     h("div",{class:"cc-barre"},compteur,h("button",{class:"btn ghost",type:"button",onclick:()=>go(autre)},deck==="histoires"?"Les grands auteurs":"Les mots ont une histoire")),
     pile,
     h("div",{class:"cc-nav"},h("button",{class:"btn ghost",type:"button","aria-label":"Carte précédente",onclick:()=>aller(courant-1)},"‹"),pos,h("button",{class:"btn ghost",type:"button","aria-label":"Carte suivante",onclick:()=>aller(courant+1)},"›"),h("button",{class:"btn ghost",type:"button",onclick:()=>aller(Math.floor(Math.random()*L.length))},"Au hasard")),
-    h("article",{class:"panel stack",style:"margin-top:16px"},h("strong",null,"Envie de t'en servir ?"),h("p",{class:"small muted"},"Au « Dîner en ville », un convive te tend une perche : place une expression ou une anecdote avec naturel, l'IA juge l'effet produit. Le quiz, lui, vérifie ce que tu as retenu."),
-      h("div",{class:"row"},h("button",{class:"btn primary",type:"button",onclick:()=>go("diner")},`Le dîner en ville · ${COUT.diner} plumes`),h("button",{class:"btn ghost",type:"button",onclick:()=>go("quizculture")},`Le quiz · ${COUT.quizculture} plumes`))))}
+    h("article",{class:"panel stack",style:"margin-top:16px"},h("strong",null,"Envie de t'en servir ?"),h("p",{class:"small muted"},deck==="histoires"?"Trois façons de jouer : au « Dîner en ville », place une expression face à un convive ; au « Jeu des expressions », devine le sens de 5 expressions puis emploie-les ; au quiz, vérifie ce que tu as retenu.":"Au « Dîner en ville », un convive te tend une perche : glisse une anecdote avec naturel, l'IA juge l'effet produit. Le quiz, lui, vérifie ce que tu as retenu."),
+      h("div",{class:"row"},h("button",{class:"btn primary",type:"button",onclick:()=>go("diner")},`Le dîner en ville · ${COUT.diner} plumes`),deck==="histoires"?h("button",{class:"btn ghost",type:"button",onclick:()=>go("expressions")},`Le jeu des expressions · ${COUT.expressions} plumes`):null,h("button",{class:"btn ghost",type:"button",onclick:()=>go("quizculture")},`Le quiz · ${COUT.quizculture} plumes`))))}
 function curiositeDuJour(){const j=Math.floor(Date.now()/864e5);const auteur=j%2===1;const L=auteur?AUTEURS:HISTOIRES;const i=Math.floor(j/2)%L.length;const c=L[i];
   return h("section",{class:"today curiosite"},h("div",{class:"seal",style:"background:var(--gold)"},"?"),
     h("div",null,h("span",{class:"eyebrow"},auteur?"L'anecdote du jour":"L'expression du jour"),h("strong",null,auteur?c.n:c.x),h("p",{class:"small muted"},auteur?"Une plume qui "+c.k+".":c.s)),
@@ -2855,6 +3095,485 @@ function vQuizCulture(){const root=h("div");let q=null;const m=MODULES.find(x=>x
         if(o===x.bon){b.classList.add("right");q.bons++}else{b.classList.add("wrong");q.rates.push(x);[...b.parentNode.children].find(z=>z.textContent===x.bon)?.classList.add("right")}
         setTimeout(()=>{q.i++;draw()},o===x.bon?700:1700)};return b}))))};
   draw();return root}
+
+/* ---------- Le tribunal des sophismes ---------- */
+const SOPHISMES=[
+{id:"paille",n:"L'homme de paille",d:"Déformer la position de l'autre pour attaquer une version caricaturale, plus facile à abattre.",p:"Reformuler calmement ta vraie position : « Ce n'est pas ce que je dis. Je dis simplement que… »",ex:["Tu veux moins de voitures en ville ? Donc tu veux qu'on revienne à la charrette !","Tu trouves que je travaille trop ? Tu préférerais que je sois au chômage, c'est ça ?","Tu n'aimes pas ce film ? Donc pour toi, le cinéma français ne vaut rien."]},
+{id:"personne",n:"L'attaque personnelle",d:"S'en prendre à la personne qui parle plutôt qu'à ce qu'elle dit.",p:"Ramener la discussion à l'idée : « Laissons ma personne de côté. Que penses-tu de l'argument lui-même ? »",ex:["Ton idée de budget ? Tu n'as même pas fait d'école de commerce.","Évidemment qu'elle défend ce projet, elle a toujours été rêveuse.","Tu parles de politesse, toi qui as un tatouage ?"]},
+{id:"toiaussi",n:"Le « toi aussi »",d:"Écarter une critique en retournant le reproche à celui qui la fait, sans y répondre.",p:"« C'est possible, et on pourra en parler. Mais cela ne répond pas à ma question. »",ex:["Tu me reproches d'être en retard ? Tu l'étais la semaine dernière !","Il dit qu'il faut mieux manger, mais je l'ai vu sortir d'un fast-food.","Tu trouves que je crie ? Tu t'es entendu au téléphone hier ?"]},
+{id:"pente",n:"La pente glissante",d:"Annoncer une cascade de conséquences de plus en plus graves, sans prouver qu'elles suivront.",p:"Demander les étapes : « Qu'est-ce qui permet de dire que l'un entraînera forcément l'autre ? »",ex:["Si on autorise le télétravail le vendredi, bientôt plus personne ne viendra, et l'entreprise fermera.","Si tu lui prêtes ton livre, demain il te demandera ta voiture, puis ton appartement !","Un dessert ce soir ? Et dans un mois, tu ne rentreras plus dans tes vêtements."]},
+{id:"dilemme",n:"Le faux dilemme",d:"Présenter deux options comme les seules possibles, alors qu'il en existe d'autres.",p:"Ouvrir le choix : « Il y a peut-être une troisième voie. Par exemple… »",ex:["Soit tu es avec moi, soit tu es contre moi.","Soit on augmente les prix, soit on met la clé sous la porte.","Tu ne veux pas venir à ma fête ? Donc tu ne m'aimes plus."]},
+{id:"foule",n:"L'appel à la foule",d:"Tenir une chose pour vraie ou bonne simplement parce que beaucoup de gens la pensent ou la font.",p:"« Le nombre ne fait pas la preuve. Qu'est-ce qui, en soi, rend cela vrai ? »",ex:["Ce livre est forcément excellent : il s'est vendu à un million d'exemplaires.","Tout le monde arrondit un peu ses notes de frais, alors pourquoi pas moi ?","Toute la classe trouve ce professeur injuste, donc il l'est."]},
+{id:"autorite",n:"L'argument d'autorité",d:"Invoquer une personne célèbre ou prestigieuse à la place de raisons, souvent hors de son domaine.",p:"« Son avis compte, mais sur quoi s'appuie-t-il ? Quelles sont les preuves ? »",ex:["Un acteur célèbre l'a dit à la télévision : ce régime marche.","C'est vrai, puisque mon professeur l'a dit.","Un prix Nobel de physique pense que ce vin est le meilleur : c'est donc le meilleur."]},
+{id:"generalisation",n:"La généralisation hâtive",d:"Tirer une règle générale de quelques cas seulement.",p:"« Deux exemples, c'est un peu court pour en faire une règle. As-tu des chiffres plus larges ? »",ex:["J'ai croisé deux Parisiens désagréables : les Parisiens sont désagréables.","Mon grand-père fumait et a vécu jusqu'à quatre-vingt-quinze ans, donc fumer n'est pas si grave.","Mon téléphone de cette marque est tombé en panne : cette marque ne vaut rien."]},
+{id:"cause",n:"La fausse cause",d:"Croire que si une chose arrive après une autre, c'est forcément à cause d'elle.",p:"« Les deux sont arrivés en même temps, d'accord. Mais qu'est-ce qui prouve que l'un a causé l'autre ? »",ex:["J'ai porté ma chemise porte-bonheur et nous avons gagné : elle marche !","Depuis que le nouveau directeur est arrivé, il pleut tous les lundis.","J'ai pris ce sirop et mon rhume est parti en une semaine : il est miraculeux."]},
+{id:"tradition",n:"L'appel à la tradition",d:"Défendre une chose seulement parce qu'on l'a toujours faite ainsi.",p:"« C'est vrai, on l'a toujours fait. Mais est-ce encore la meilleure manière aujourd'hui ? »",ex:["On a toujours fait la réunion à huit heures, il n'y a aucune raison de changer.","Dans notre famille, on devient médecin de père en fils. Point final.","Ce règlement date de 1950 : s'il a tenu si longtemps, c'est qu'il est bon."]},
+{id:"nature",n:"L'appel à la nature",d:"Considérer qu'une chose est bonne parce qu'elle est naturelle, ou mauvaise parce qu'elle ne l'est pas.",p:"« La ciguë aussi est naturelle. Qu'est-ce qui montre que c'est bon pour nous ? »",ex:["C'est naturel, donc ça ne peut pas faire de mal.","Ce remède est chimique, il est forcément dangereux.","Les animaux ne se brossent pas les dents, et ils s'en sortent très bien."]},
+{id:"diversion",n:"La diversion",d:"Détourner la conversation vers un autre sujet pour éviter la question posée.",p:"Revenir au sujet avec le sourire : « Passionnant, et on y reviendra. Mais ma question était… »",ex:["Tu parles de mon retard ? As-tu vu le prix de l'essence en ce moment ?","Les chiffres sont mauvais ? Parlons plutôt de notre formidable ambiance d'équipe.","Pourquoi je n'ai pas rangé ? Et toi, tu as rappelé ta mère ?"]},
+{id:"circulaire",n:"Le raisonnement circulaire",d:"Donner comme preuve ce qu'il fallait justement démontrer. On tourne en rond.",p:"« Tu pars de ce que tu veux prouver. Qu'est-ce qui le montre de l'extérieur ? »",ex:["Il est digne de confiance, parce qu'il ne ment jamais.","Ce journal dit la vérité : c'est écrit dans ce journal.","Ce chef est le meilleur, parce que c'est lui qui décide le mieux."]},
+{id:"milieu",n:"Le faux juste milieu",d:"Supposer que la vérité se trouve forcément entre deux positions, quelles qu'elles soient.",p:"« Entre le vrai et le faux, le milieu n'est pas toujours la vérité. Regardons les faits. »",ex:["Toi tu dis que la Terre est ronde, lui qu'elle est plate : la vérité est sûrement entre les deux.","Tu veux payer 100 €, il en réclame 1 000 : coupons la poire en deux, c'est forcément juste.","L'un dit que ce champignon est mortel, l'autre qu'il est délicieux : mangeons-en un peu."]},
+{id:"pitie",n:"L'appel à la pitié",d:"Chercher à émouvoir pour obtenir gain de cause, à la place d'un argument.",p:"Reconnaître l'émotion sans céder : « Je comprends que ce soit dur. Mais revenons à ce qui est juste. »",ex:["Vous ne pouvez pas me mettre une mauvaise note, j'ai travaillé tout le week-end.","Si tu refuses mon idée, je vais passer une semaine affreuse.","Après tout ce que j'ai fait pour toi, tu ne peux pas me contredire."]}];
+const LOCUTEURS=["Ton collègue, en réunion","Un oncle, au repas de famille","Ta voisine de table","Un ami, au café","Un invité sur un plateau de télévision","Ta sœur, en voiture","Un client, au téléphone","Un candidat, en meeting"];
+/* ---------- Le palais de la mémoire ---------- */
+const LIEUX_DEFAUT=["La porte d'entrée","Le portemanteau","Le canapé du salon","La table de la cuisine","La fenêtre de ta chambre"];
+const A_RETENIR=[
+{t:"Les cinq devoirs de l'orateur selon Cicéron",items:["Trouver les idées (l'invention)","Les mettre en ordre (la disposition)","Choisir les mots (l'élocution)","Les retenir (la mémoire)","Les dire avec le corps et la voix (l'action)"]},
+{t:"Ton toast de mariage",items:["Remercier les hôtes","Une anecdote sur les mariés","Leur qualité commune","Un vœu pour l'avenir","Lever son verre"]},
+{t:"Ton entretien d'embauche",items:["Ton parcours en une phrase","Ta plus belle réussite","Pourquoi cette entreprise","Une question à poser","Remercier et saluer"]},
+{t:"Ta liste de courses",items:["Des citrons","Du pain de seigle","Une bougie","Du fromage de chèvre","Des timbres"]},
+{t:"Ta présentation en réunion",items:["Le problème","Un chiffre frappant","Ta proposition","Son coût","La prochaine étape"]},
+{t:"Ton discours d'anniversaire",items:["Un souvenir d'enfance","Un défaut attendrissant","Une qualité rare","Un projet à venir","Le cadeau"]},
+{t:"Ta liste de valise",items:["Un parapluie","Le chargeur","Un maillot de bain","Le passeport","Un roman"]},
+{t:"Ta plaidoirie pour un chat",items:["Il chasse les souris","Il ronronne quand on est triste","Il ne coûte presque rien","Il dort le jour, donc il ne dérange pas","Il est très élégant"]}];
+const IMAGES_IDEES=["imagine-le géant, qui bloque le passage","imagine-le en train de chanter à tue-tête","imagine-le en or, qui brille si fort qu'on plisse les yeux","imagine-le trempé, qui dégouline partout","imagine-le qui danse une valse","imagine-le en flammes, sans danger mais spectaculaire","imagine-le qui parle avec la voix de Cicéron","imagine-le multiplié par cent, en pyramide"];
+function palaisLieux(){return (S.palais&&S.palais.length===5)?S.palais:LIEUX_DEFAUT}
+function vPalais(){const root=h("div");const m=MODULES.find(x=>x.id==="palais");let etat=null;
+  const intro=()=>h("article",{class:"panel stack histoire-palais"},h("span",{class:"eyebrow"},"La méthode des lieux"),
+    h("p",null,"Cicéron raconte qu'un jour, le toit d'une salle de banquet s'effondra sur les convives. Le poète Simonide, sorti juste avant, put dire qui était mort, car il se souvenait de la place de chacun autour de la table. Il en tira une méthode : pour retenir une liste, on dépose chaque élément, sous forme d'image frappante, dans un lieu que l'on connaît par cœur. Pour s'en souvenir, il suffit de refaire la promenade."),
+    h("p",{class:"small muted"},"Les orateurs romains retenaient ainsi des discours entiers, sans notes. À toi."));
+  const plan=(lieux,actif,contenu)=>h("ol",{class:"palais"},lieux.map((l,i)=>h("li",{class:"salle"+(i===actif?" ici":"")+(i<actif?" passee":""),style:`--i:${i}`},h("span",{class:"porte","aria-hidden":"true"},["I","II","III","IV","V"][i]),h("div",null,h("strong",null,l),contenu?contenu(i):null))));
+  const draw=()=>{
+    if(!etat){const L=palaisLieux();
+      const champs=L.map((l,i)=>h("input",{type:"text",value:l,"aria-label":`Lieu ${i+1}`,maxlength:"40"}));
+      const lot=pick(A_RETENIR);
+      root.replaceChildren(head(m.t,m.d),intro(),
+        h("article",{class:"panel stack"},h("span",{class:"eyebrow"},"Ton palais"),h("p",{class:"small muted"},"Cinq lieux de chez toi, dans l'ordre où tu les traverses. Remplace-les par les tiens : un endroit que tu connais par cœur marche mieux. Ils seront gardés pour les prochaines parties."),
+          h("div",{class:"stack lieux-edit"},champs.map((c,i)=>h("label",{class:"lieu-champ"},h("span",{class:"porte"},["I","II","III","IV","V"][i]),c))),
+          h("span",{class:"eyebrow",style:"margin-top:8px"},"À retenir aujourd'hui"),h("p",{class:"def",style:"font-size:1.3rem"},lot.t),
+          h("div",{class:"row"},h("button",{class:"btn primary",type:"button",onclick:()=>{const v=champs.map(c=>c.value.trim()).filter(Boolean);if(v.length===5){S.palais=v;save()}etat={L:palaisLieux(),lot,i:0,images:[],phase:"depot"};draw()}},"Entrer dans le palais"))));return}
+    const {L,lot}=etat;
+    if(etat.phase==="depot"){const i=etat.i;const item=lot.items[i];
+      const ta=h("textarea",{rows:"2",placeholder:`Ex. : sur ${L[i].toLowerCase()}, ${pick(IMAGES_IDEES).replace("imagine-le ","")}…`},etat.images[i]||"");
+      root.replaceChildren(head(m.t,""),
+        h("p",{class:"eyebrow"},`Étape 1 · Déposer · ${i+1} sur 5`),
+        plan(L,i,j=>j<i?h("span",{class:"small muted"},lot.items[j]):j===i?h("span",{class:"depot"},item):null),
+        h("article",{class:"panel stack"},h("span",{class:"eyebrow"},`Dans « ${L[i]} », dépose :`),h("p",{class:"def",style:"font-size:1.35rem"},item),
+          h("label",{class:"small champ-image"},"Ton image (facultatif, mais ça aide beaucoup) : plus elle est drôle, étrange ou démesurée, mieux elle reste.",ta),
+          h("div",{class:"row"},h("button",{class:"btn ghost",type:"button",onclick:()=>{ta.value=`Sur ${L[i].toLowerCase()}, « ${item.toLowerCase()} » : ${pick(IMAGES_IDEES)}.`}},"Une idée d'image ?"),
+            h("button",{class:"btn primary",type:"button",onclick:()=>{etat.images[i]=ta.value.trim();if(i<4){etat.i++}else{etat.phase="revue"}draw()}},i<4?"Lieu suivant":"Terminer la visite"))));return}
+    if(etat.phase==="revue"){
+      root.replaceChildren(head(m.t,""),h("p",{class:"eyebrow"},"Étape 2 · Refaire la promenade"),
+        plan(L,-1,j=>h("div",{class:"stack",style:"gap:2px"},h("span",{class:"depot"},lot.items[j]),etat.images[j]?h("span",{class:"small muted"},etat.images[j]):null)),
+        h("article",{class:"panel stack"},h("p",null,"Parcours ton palais une dernière fois, dans ta tête, en revoyant chaque image. Prends tout ton temps. Quand tu te sens prête ou prêt, tout va disparaître."),
+          h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{etat.phase="rappel";etat.i=0;etat.bons=0;etat.rep=[];draw()}},"Je suis prêt·e, on cache tout")));return}
+    if(etat.phase==="rappel"){const i=etat.i;
+      if(i>=5){marquerFait("palais");const g=etat.bons*2+(etat.bons===5?5:0);if(g)addPlumes(g,"palais de la mémoire");
+        root.replaceChildren(head(m.t,""),h("article",{class:"panel stack"},h("div",{class:"ring",style:`--p:${etat.bons*20}`},h("span",null,etat.bons+"/5")),
+          h("h3",null,etat.bons===5?"Sans une seule erreur ! Simonide serait fier de toi.":etat.bons>=3?"Belle promenade ! Les images marchent.":"C'est un début : la méthode devient très efficace avec un peu d'habitude."),
+          h("p",{class:"small muted"},"Astuce : garde toujours les mêmes lieux. Au bout de quelques parties, ton palais devient aussi familier qu'un chemin d'enfance."),
+          plan(L,-1,j=>h("span",{class:"small "+(etat.rep[j]?"ok-txt":"ko-txt")},(etat.rep[j]?"✓ ":"✗ ")+lot.items[j])),
+          h("div",{class:"row"},h("button",{class:"btn primary",type:"button",onclick:()=>{entreePayee=null;render()}},"Une autre liste"))));return}
+      const autres=shuffle(A_RETENIR.filter(x=>x!==lot).flatMap(x=>x.items)).slice(0,2);
+      const opts=shuffle([...lot.items,...autres]);let fini=false;
+      root.replaceChildren(head(m.t,""),h("p",{class:"eyebrow"},`Étape 3 · Retrouver · ${i+1} sur 5`),plan(L,i,null),
+        h("article",{class:"panel stack"},h("span",{class:"eyebrow"},"Tu entres dans"),h("p",{class:"def",style:"font-size:1.4rem"},L[i]),h("p",{class:"small muted"},"Qu'avais-tu déposé ici ?"),
+          h("div",{class:"quiz"},opts.map(o=>{const b=h("button",{type:"button"},o);b.onclick=()=>{if(fini)return;fini=true;const ok=o===lot.items[i];etat.rep[i]=ok;
+            if(ok){b.classList.add("right");etat.bons++}else{b.classList.add("wrong");[...b.parentNode.children].find(z=>z.textContent===lot.items[i])?.classList.add("right")}
+            setTimeout(()=>{etat.i++;draw()},ok?700:1700)};return b}))));return}
+  };
+  draw();return root}
+
+/* ---------- Les mots à bannir ---------- */
+const CAT_BANNIS={tic:"Les tics de langage",pleo:"Les pléonasmes",angl:"Les anglicismes inutiles",impr:"Les impropriétés"};
+const BANNIS={
+ducoup:{m:"du coup",c:"tic",pq:"Il remplit les silences et finit par ponctuer chaque phrase. Il veut dire « par conséquent » : à garder quand il y a vraiment une conséquence.",alt:["donc","alors","par conséquent","ainsi","ou rien du tout"]},
+genre:{m:"genre",c:"tic",pq:"Glissé partout, il rend le propos flou et donne l'impression qu'on n'ose pas affirmer.",alt:["par exemple","comme","environ","à peu près"]},
+enmode:{m:"en mode",c:"tic",pq:"Une tournure à la mode qui remplace mille nuances par une seule.",alt:["comme","à la manière de","façon"]},
+voila:{m:"voilà",c:"tic",pq:"En fin de phrase, il clôt sans conclure. Une vraie conclusion, ou un silence assumé, fait bien plus d'effet.",alt:["une phrase de conclusion","un silence posé"]},
+enfait:{m:"en fait",c:"tic",pq:"Il annonce une opposition qui, souvent, n'existe pas.",alt:["en réalité (s'il y a vraiment une opposition)","ou rien du tout"]},
+grave:{m:"grave (pour « très »)",c:"tic",pq:"Familier et répétitif : réservé aux copains, il détonne partout ailleurs.",alt:["très","tout à fait","absolument","vraiment"]},
+litteralement:{m:"littéralement",c:"tic",pq:"Il signifie « au sens propre ». Employé pour exagérer, il dit souvent le contraire de ce qu'on veut.",alt:["vraiment","sans exagérer","au sens propre (quand c'est le cas)"]},
+debase:{m:"de base",c:"tic",pq:"Une béquille qui ne précise rien : de base par rapport à quoi ?",alt:["au départ","à l'origine","d'ordinaire","en principe"]},
+juste:{m:"juste (pour « vraiment »)",c:"tic",pq:"« C'est juste génial » : l'adverbe n'ajoute rien et finit par tout aplatir.",alt:["tout simplement","vraiment","ou rien du tout"]},
+passouci:{m:"pas de souci",c:"tic",pq:"Il évoque un souci que personne n'avait mentionné. Un oui chaleureux est plus élégant.",alt:["volontiers","avec plaisir","bien sûr","entendu"]},
+javoue:{m:"j'avoue",c:"tic",pq:"Il n'y a rien à avouer : on est simplement d'accord.",alt:["je le reconnais","c'est vrai","je l'admets"]},
+cestclair:{m:"c'est clair",c:"tic",pq:"Approbation automatique, souvent dite sans écouter.",alt:["tout à fait","assurément","je suis bien d'accord"]},
+aujourdhui:{m:"au jour d'aujourd'hui",c:"pleo",pq:"« Aujourd'hui » contient déjà « hui », qui veut dire « ce jour » en vieux français. On dit donc trois fois la même chose.",alt:["aujourd'hui","de nos jours","actuellement"]},
+prevoir:{m:"prévoir à l'avance",c:"pleo",pq:"Prévoir, c'est déjà voir avant.",alt:["prévoir","anticiper"]},
+reunir:{m:"se réunir ensemble",c:"pleo",pq:"On ne se réunit jamais séparément.",alt:["se réunir","se retrouver"]},
+monter:{m:"monter en haut",c:"pleo",pq:"On ne monte pas en bas.",alt:["monter","grimper"]},
+puisensuite:{m:"puis ensuite",c:"pleo",pq:"Deux mots pour la même idée : un seul suffit.",alt:["puis","ensuite"]},
+commeex:{m:"comme par exemple",c:"pleo",pq:"« Comme » annonce déjà un exemple.",alt:["comme","par exemple"]},
+voirememe:{m:"voire même",c:"pleo",pq:"« Voire » signifie déjà « et même ».",alt:["voire","et même"]},
+priorite:{m:"première priorité",c:"pleo",pq:"Une priorité passe déjà avant le reste.",alt:["priorité","ce qui compte d'abord"]},
+reiterer:{m:"réitérer à nouveau",c:"pleo",pq:"Réitérer, c'est déjà faire à nouveau.",alt:["réitérer","renouveler","refaire"]},
+collaborer:{m:"collaborer ensemble",c:"pleo",pq:"Collaborer, c'est travailler avec : « ensemble » est déjà dedans.",alt:["collaborer","travailler ensemble"]},
+averer:{m:"s'avérer vrai",c:"pleo",pq:"« Avérer » vient de « vrai » : s'avérer, c'est déjà se révéler vrai. Et « s'avérer faux » se contredit.",alt:["se révéler exact","se confirmer","se révéler faux"]},
+deadline:{m:"deadline",c:"angl",pq:"Le français a tout ce qu'il faut, avec en prime une nuance de solennité.",alt:["date limite","échéance","délai"]},
+meeting:{m:"meeting",c:"angl",pq:"En français, un meeting est plutôt un rassemblement politique.",alt:["réunion","rendez-vous","point"]},
+feedback:{m:"feedback",c:"angl",pq:"Plus précis en français, et plus chaleureux.",alt:["retour","avis","impressions"]},
+checker:{m:"checker",c:"angl",pq:"Un verbe anglais conjugué à la française, quand il en existe plusieurs bien de chez nous.",alt:["vérifier","contrôler","regarder"]},
+booker:{m:"booker",c:"angl",pq:"Inutile quand le français est aussi court.",alt:["réserver","retenir"]},
+briefer:{m:"briefer",c:"angl",pq:"Jargon de bureau qu'on peut facilement éviter.",alt:["informer","mettre au courant","donner les consignes"]},
+process:{m:"process",c:"angl",pq:"Le mot français existe, avec une seule lettre de plus.",alt:["processus","procédure","méthode"]},
+challenge:{m:"challenge",c:"angl",pq:"« Défi » est plus court et plus noble.",alt:["défi","gageure","enjeu"]},
+impacter:{m:"impacter",c:"angl",pq:"Calqué sur l'anglais « to impact ». Le français est plus nuancé.",alt:["toucher","affecter","avoir des conséquences sur","se répercuter sur"]},
+fairesens:{m:"faire sens",c:"angl",pq:"Calque de « to make sense ». En français, une chose a du sens.",alt:["avoir du sens","être logique","se tenir"]},
+asap:{m:"ASAP",c:"angl",pq:"Abréviation anglaise, sèche et pressante.",alt:["dès que possible","au plus vite","sans tarder"]},
+encharge:{m:"être en charge de",c:"angl",pq:"Calque de « to be in charge of ».",alt:["être chargé de","être responsable de","s'occuper de"]},
+opportunite:{m:"opportunité (pour « occasion »)",c:"angl",pq:"En français, l'opportunité est le caractère de ce qui tombe à propos. Une chance à saisir, c'est une occasion.",alt:["occasion","chance","possibilité"]},
+finjournee:{m:"à la fin de la journée",c:"angl",pq:"Traduction mot à mot de « at the end of the day », qui n'a rien à voir avec l'heure.",alt:["en fin de compte","finalement","au bout du compte"]},
+spoiler:{m:"spoiler",c:"angl",pq:"Le Québec a inventé un joli mot : divulgâcher.",alt:["dévoiler la fin","divulgâcher","gâcher la surprise"]},
+pallier:{m:"pallier à",c:"impr",pq:"On pallie quelque chose, sans « à ».",alt:["pallier un manque","remédier à"]},
+malgreque:{m:"malgré que",c:"impr",pq:"Courant à l'oral, mais déconseillé à l'écrit et dans un discours soigné.",alt:["bien que","quoique","même si"]},
+solutionner:{m:"solutionner",c:"impr",pq:"Un verbe lourd quand « résoudre » existe depuis des siècles.",alt:["résoudre","régler"]},
+auniveau:{m:"au niveau de (au sens figuré)",c:"impr",pq:"Un niveau se mesure. Pour dire « à propos de », le français a mieux.",alt:["en matière de","concernant","pour","quant à"]},
+faute:{m:"c'est de la faute de",c:"impr",pq:"Une faute est déjà « de » quelqu'un : un « de » suffit.",alt:["c'est la faute de","c'est à cause de"]},
+coiffeur:{m:"aller au coiffeur",c:"impr",pq:"On va « au » pour un lieu, « chez » pour une personne.",alt:["aller chez le coiffeur"]},
+excuse:{m:"je m'excuse",c:"impr",pq:"On ne s'excuse pas soi-même : on demande à l'autre de nous excuser.",alt:["excusez-moi","je vous prie de m'excuser","pardon"]},
+aufinal:{m:"au final",c:"impr",pq:"Très répandu, mais critiqué : « final » est un adjectif.",alt:["finalement","en fin de compte","au bout du compte"]}};
+const PIEGES=[
+{p:"[[Du coup|ducoup]], j'ai [[checké|checker]] la [[deadline|deadline]] et c'est [[genre|genre]] demain.",v:"J'ai vérifié la date limite : c'est demain, à peu près."},
+{p:"[[Au jour d'aujourd'hui|aujourdhui]], il vaut mieux [[prévoir à l'avance|prevoir]] ses vacances.",v:"De nos jours, il vaut mieux anticiper ses vacances."},
+{p:"On va [[se réunir ensemble|reunir]] en [[meeting|meeting]] pour [[solutionner|solutionner]] le problème.",v:"Nous allons nous réunir pour résoudre le problème."},
+{p:"[[En fait|enfait]], ce projet va [[impacter|impacter]] toute l'équipe, [[voilà|voila]].",v:"Ce projet touchera toute l'équipe."},
+{p:"Pour [[pallier à|pallier]] ce retard, il faut agir [[ASAP|asap]].",v:"Pour pallier ce retard, il faut agir sans tarder."},
+{p:"[[Malgré qu'|malgreque]]il pleuve, on est [[grave|grave]] motivés.",v:"Bien qu'il pleuve, nous sommes très motivés."},
+{p:"Tu peux me faire un [[feedback|feedback]] [[au niveau de|auniveau]] ma présentation ?",v:"Peux-tu me donner ton avis sur ma présentation ?"},
+{p:"C'est une belle [[opportunité|opportunite]] et ça [[fait sens|fairesens]] pour moi.",v:"C'est une belle occasion, et elle a du sens pour moi."},
+{p:"Je suis [[en charge du|encharge]] dossier, [[pas de souci|passouci]].",v:"Je suis chargée du dossier, avec plaisir."},
+{p:"[[Puis ensuite|puisensuite]], on [[monte en haut|monter]] pour la vue : c'est [[juste|juste]] magnifique.",v:"Ensuite, nous montons pour la vue : c'est magnifique."},
+{p:"[[Au final|aufinal]], c'est [[de la faute du|faute]] train.",v:"En fin de compte, c'est la faute du train."},
+{p:"Je vais [[booker|booker]] une salle et te [[briefer|briefer]] demain.",v:"Je vais réserver une salle et te mettre au courant demain."},
+{p:"C'était [[littéralement|litteralement]] la soirée de ma vie, [[en mode|enmode]] film.",v:"C'était, sans exagérer, la soirée de ma vie, comme au cinéma."},
+{p:"Ma [[première priorité|priorite]] : [[réitérer à nouveau|reiterer]] notre offre.",v:"Ma priorité : renouveler notre offre."},
+{p:"Prends des fruits, [[comme par exemple|commeex]] des pommes, [[voire même|voirememe]] des poires.",v:"Prends des fruits, des pommes par exemple, voire des poires."},
+{p:"[[Je m'excuse|excuse]] pour le retard, j'étais [[au coiffeur|coiffeur]].",v:"Excusez-moi pour le retard, j'étais chez le coiffeur."},
+{p:"[[À la fin de la journée|finjournee]], le [[challenge|challenge]] reste le même.",v:"En fin de compte, le défi reste le même."},
+{p:"[[De base|debase]], on devait [[collaborer ensemble|collaborer]] sur ce [[process|process]].",v:"Au départ, nous devions collaborer sur cette procédure."},
+{p:"Ne me [[spoile|spoiler]] pas la fin : [[j'avoue|javoue]], j'ai hâte.",v:"Ne me dévoile pas la fin : je l'admets, j'ai hâte."},
+{p:"La rumeur [[s'est avérée vraie|averer]], [[c'est clair|cestclair]].",v:"La rumeur s'est confirmée, assurément."}];
+function jetonsPiege(p){const out=[];const re=/\[\[([^|\]]+)\|([^\]]+)\]\]/g;let i=0,m;
+  const mots=t=>t.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w))out.push({esp:w});else{const mm=w.match(/^([«"(]*)(.*?)([.,;:!?»")]*)$/);if(mm[1])out.push({ponct:mm[1]});if(mm[2])out.push({t:mm[2]});if(mm[3])out.push({ponct:mm[3]})}});
+  while((m=re.exec(p))){mots(p.slice(i,m.index));out.push({t:m[1],id:m[2]});i=re.lastIndex}mots(p.slice(i));return out}
+function texteBrut(p){return p.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g,"$1")}
+
+function pairesSophismes(x,z){let sel=null,trouvees=0;const ok=new Set();
+  const noms=shuffle(x.paires.map(p=>p[0])),phrases=shuffle(x.paires.slice());
+  const msg=h("p",{class:"small muted"},"Touche une phrase, puis le sophisme qui lui correspond.");
+  const colP=h("div",{class:"col-paires"}),colN=h("div",{class:"col-paires"});
+  const bp=phrases.map(([id,ex])=>{const b=h("button",{type:"button",class:"paire phr"},"« "+ex+" »");b.onclick=()=>{if(ok.has(id))return;bp.forEach(o=>o.classList.remove("sel"));b.classList.add("sel");sel=id};b._id=id;return b});
+  const bn=noms.map(id=>{const b=h("button",{type:"button",class:"paire nom"},SOPHISMES.find(y=>y.id===id).n);b._id=id;b.onclick=()=>{if(ok.has(id)||!sel)return;
+    if(sel===id){ok.add(id);trouvees++;b.classList.add("bon");bp.find(o=>o._id===id).classList.replace("sel","bon");sel=null;msg.textContent=trouvees===4?"Les quatre paires sont trouvées ! Bravo.":`${trouvees} paire${trouvees>1?"s":""} sur 4.`;if(trouvees===4)fin.hidden=false}
+    else{b.classList.add("non");setTimeout(()=>b.classList.remove("non"),600);msg.textContent="Pas tout à fait. Relis la phrase et essaie un autre nom."}};return b});
+  colP.append(...bp);colN.append(...bn);
+  const fin=h("div",{class:"stack soph-rev",hidden:true},h("strong",null,z.n),h("p",{class:"small"},z.d),h("p",{class:"small"},h("b",null,"Pour riposter : "),z.p));
+  return h("div",{class:"stack",style:"gap:10px"},h("span",{class:"eyebrow"},"Associe les paires"),msg,h("div",{class:"grille-paires"},colP,colN),fin)}
+function aideBriques(){return h("details",{class:"aide-briques"},h("summary",null,"Un coup de pouce ? Des briques pour commencer ta phrase"),
+  h("span",{class:"eyebrow"},"Pour commencer"),h("div",{class:"chips"},AMORCES.slice(0,8).map(a=>h("span",{class:"chip"},a))),
+  h("span",{class:"eyebrow"},"Pour enchaîner"),h("div",{class:"chips"},CONNECTEURS.slice(0,8).map(a=>h("span",{class:"chip"},a))),
+  h("p",{class:"small muted",style:"margin:0"},"Choisis une amorce, ajoute ton idée, relie la suivante avec un connecteur. Pas besoin de tout utiliser."))}
+/* ---------- La voie : le chemin infini, semaine après semaine ----------
+   Chaque jour, 5 cases : l'échauffement, les mots du jour, puis 3 jeux sur le thème du jour.
+   Une journée finie ouvre un coffre ; 5 journées dans la semaine franchissent l'arc et font monter de rang.
+   Le chemin du jour est gratuit. Les plumes servent aux extras. */
+const PROG_SEM=[["motjuste","bannis","registres"],["diction","voix","miroir"],["interdit","proces","repartie"],["sophismes","debat","pitch"],["expressions","situations","tempo"],["diner","quizculture","ecole"],["grandquiz","palais","defi"]];
+const JOURS_SEM=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const THEMES_SEM=["La clarté","La voix","Les jeux","Convaincre","Le style","La culture","Le grand jour"];
+const QUARTIERS=["Le Forum","La Curie du Sénat","Le Colisée","Les jardins de Salluste","L'aqueduc","Le Capitole"];
+const RANGS_VOIE=["Citoyen","Questeur","Édile","Préteur","Consul","Père de la patrie"];
+const DEBLOC={miroir:2,proces:2,sophismes:2,pitch:3,situations:3,palais:3,expressions:4,tempo:4};
+const REMPLACANTS=["motjuste","bannis","registres","diction","voix","interdit","repartie","debat","diner","quizculture","ecole"];
+const GAIN_COFFRE=10,GAIN_SEMAINE=30,PRIX_DEBLOC=30,PRIX_RATTRAPE=10,PRIX_BOUCLIER=20,MAX_BOUCLIERS=2,JOURS_OK=5,BIENVENUE={plumes:300,boucliers:2,prix:"0,99 €"},PREMIERES_PLUMES=50;
+const romain=n=>{const v=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let s="";for(const[a,r]of v)while(n>=a){s+=r;n-=a}return s};
+const rangVoie=k=>k<RANGS_VOIE.length?RANGS_VOIE[k]:"Couronne "+romain(k-RANGS_VOIE.length+1);
+const dowL=d=>(new Date(d+"T12:00:00").getDay()+6)%7;
+const ecartJours=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const dateCourte=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+const nomJeu=id=>(MODULES.find(m=>m.id===id)||{t:id}).t;
+function voie(){
+  if(!S.voie){const dates=[S.profil?.date,...Object.keys(S.fait||{})].filter(x=>/^\d{4}-\d\d-\d\d$/.test(x||"")).sort();const debut=dates[0]||today();
+    S.voie={debut,depuis:lundiDe(debut),coffres:{},semOk:{},jours:{},finis:{},payes:{}};if(S.boucliers==null)S.boucliers=1;save()}
+  const v=S.voie;for(const k of["coffres","semOk","jours","finis","payes"])v[k]=v[k]||{};return v}
+const semaineNo=d=>Math.floor(ecartJours(voie().depuis,lundiDe(d))/7)+1;
+const dateCase=(w,j)=>ajouteJours(voie().depuis,(w-1)*7+j);
+const debloque=(id,w)=>!DEBLOC[id]||(w??semaineNo(today()))>=DEBLOC[id]||(S.debloques||[]).includes(id);
+function jeuxDu(d){const v=voie();if(v.jours[d])return v.jours[d];const w=semaineNo(d),j=dowL(d),t=today();const p=PROG_SEM[j].slice();
+  p.forEach((id,k)=>{let ok=debloque(id,w);if(id==="grandquiz"&&d<=t&&!quizPret()&&!faitLe(d,"grandquiz"))ok=false;
+    if(!ok){const libres=REMPLACANTS.filter(x=>!p.includes(x));p[k]=libres[(w*7+j*3+k)%libres.length]}});
+  if(d<t||(d===t&&p.some(id=>faitLe(d,id))))v.jours[d]=p;
+  return p}
+const casesDu=d=>["echauffement","mots",...jeuxDu(d)];
+const jourFini=d=>casesDu(d).every(id=>faitLe(d,id));
+const joursFinisSem=w=>Array.from({length:7},(_,j)=>dateCase(w,j)).filter(d=>d>=voie().debut&&jourFini(d)).length;
+const besoinSem=w=>w===1?Math.max(1,Math.min(JOURS_OK,7-dowL(voie().debut))):JOURS_OK;
+const nbSemOk=()=>Object.keys(voie().semOk).length;
+const nbJoursFinis=()=>Object.keys(voie().finis).length;
+const prochaineCase=()=>{const t=today();return casesDu(t).find(id=>!faitLe(t,id))||null};
+
+/* le programme du jour (gardé pour les écrans qui l'appellent encore) */
+function programme(dateStr){return casesDu(dateStr||today())}
+function allerA(id){go(id)}
+function marquerFait(id){if(!id||id==="home")return;const d=today();S.fait=S.fait||{};
+  const aj=x=>{S.fait[x]=S.fait[x]||[];if(!S.fait[x].includes(id))S.fait[x].push(id)};
+  const r=S.rattrape;const dates=[];
+  if(r&&r.id===id&&r.date<d&&Date.now()-r.t<2*36e5){aj(r.date);dates.push(r.date)}else{aj(d);dates.push(d)}
+  save();verifieVoie(dates)}
+function verifieVoie(dates){const v=voie();let cel=null;
+  for(const d of dates){if(d<v.debut||!jourFini(d)||v.finis[d])continue;v.finis[d]=today();
+    const w=semaineNo(d);
+    if(!v.semOk[w]&&joursFinisSem(w)>=besoinSem(w)){v.semOk[w]=today();S.plumes=(S.plumes||0)+GAIN_SEMAINE;const k=nbSemOk();const tr=TROPHEES[Math.min(k-1,TROPHEES.length-1)];
+      cel={trophee:tr,sur:`Semaine ${w} accomplie · l'arc est franchi`,titre:`Te voilà ${rangVoie(k)} !`,texte:`${tr.t} rejoint tes trophées. N'oublie pas d'ouvrir ton coffre du jour.`,cadeau:GAIN_SEMAINE,bouton:"Voir mon chemin"}}
+    else if(!cel)cel={etoiles:3,sur:`${JOURS_SEM[dowL(d)]} · ${THEMES_SEM[dowL(d)]}`,titre:"Journée accomplie !",texte:`Ton coffre t'attend sur le chemin : +${GAIN_COFFRE} plumes.`,bouton:"Ouvrir mon coffre"}}
+  save();renderHeader();if(cel)setTimeout(()=>celebrer(cel),1400)}
+/* les jeux du chemin du jour sont gratuits ; un jour rattrapé aussi, une fois payé */
+function gratuitVoie(id){if(!S.profil||!id)return false;const t=today();
+  if(casesDu(t).includes(id)&&!faitLe(t,id))return true;
+  const r=S.rattrape;return!!(r&&r.id===id&&voie().payes[r.date]&&Date.now()-r.t<2*36e5)}
+const prixAffiche=id=>gratuitVoie(id)?"Au chemin du jour · gratuit":!debloque(id)?`S'ouvre en semaine ${DEBLOC[id]}`:COUT[id]?`${COUT[id]} plumes`:"Gratuit";
+
+/* compatibilité : ce que les autres écrans lisent du chemin */
+function etatChemin(){const k=nbSemOk();return{i:nbJoursFinis(),fini:false,ri:Math.min(k,TROPHEES.length),total:0,dansRang:0,rang:{n:romain(k+1),rang:rangVoie(k),etapes:[]},suivant:{rang:rangVoie(k+1)}}}
+function renderHeader(){
+  compte("#plumes",S.plumes||0,"plume");compte("#lauriers",typeof plumesSemaine==="function"?plumesSemaine():0,"laurier");
+  $("#streak").textContent=S.streak||0;$("#carnetCount").textContent=S.carnet.length;
+  const k=nbSemOk(),w=semaineNo(today()),n=joursFinisSem(w),b=besoinSem(w),ok=!!voie().semOk[w];
+  $("#rankName").textContent=`${romain(k+1)} · ${rangVoie(k)}`;
+  $("#rankBar").style.width=(ok?100:Math.min(100,n/b*100))+"%";
+  $("#rankNext").textContent=ok?`Semaine ${w} accomplie ! « ${rangVoie(k+1)} » t'attend la semaine prochaine`:`${b-n} journée${b-n>1?"s":""} cette semaine avant « ${rangVoie(k+1)} »`;
+}
+function mascotte(){const t=today();const c=prochaineCase();const j=dowL(t);const nb=casesDu(t).filter(id=>faitLe(t,id)).length;
+  const debut=!c?(voie().coffres[t]?"Journée accomplie, bravo ! Demain, le chemin continue. Les salons restent ouverts si tu as envie de jouer.":"Journée accomplie ! Ton coffre t'attend sur le chemin, ouvre-le."):nb===0?`Salve ! Aujourd'hui, ${THEMES_SEM[j].toLowerCase()}. On commence par l'échauffement, je t'accompagne.`:`Prochaine case : « ${nomJeu(c)} ». Tu peux le faire.`;
+  let k=-1;const p=h("p");const lab=h("span",{class:"eyebrow"},"Cicéron te dit");
+  const ecrit=x=>{p.replaceChildren(...x.split(" ").map((w,i)=>{const s=h("span",{class:"mot",style:`animation-delay:${i*45}ms`},w);return[s," "]}).flat())};
+  const b=h("button",{type:"button",class:"mascotte","aria-label":"Cicéron te donne un conseil. Touche pour un autre.",onclick:()=>{k=(k+1)%CONSEILS.length;lab.textContent="Le conseil de Cicéron";ecrit(CONSEILS[(k+new Date().getDate())%CONSEILS.length])}},
+    h("span",{class:"buste",html:(document.querySelector(".logo")?.outerHTML||"").replace('class="logo"','')}),h("span",{class:"bulle"},lab,p,h("span",{class:"suite"},"Touche-moi pour un conseil")));
+  ecrit(debut);return b}
+
+/* la série : un bouclier protège un jour manqué */
+function majSerie(d){if(S.last===d)return;const ecart=S.last?ecartJours(S.last,d):99;let msg=null;
+  if(ecart===1)S.streak=(S.streak||0)+1;
+  else if(S.streak&&ecart>1&&ecart-1<=(S.boucliers||0)){S.boucliers-=ecart-1;S.streak=(S.streak||0)+1;msg=ecart===2?"Ton bouclier a protégé ta série !":`${ecart-1} boucliers ont protégé ta série !`}
+  else S.streak=1;
+  S.last=d;if(msg)setTimeout(()=>toast(msg),2800)}
+function addPlumes(n,why){
+  n=Math.max(0,Math.round(n)); if(!n)return;
+  S.gloire=(S.gloire||0)+n; const d=today(); S.days[d]=(S.days[d]||0)+n;
+  const vue=(location.hash||"").slice(1);if(vue&&vue!=="mots")marquerFait(vue);
+  majSerie(d);save(); renderHeader(); majClassement();
+  if(!enAvance)toast(`+${n} lauriers · ${why}`);
+}
+function cadeauDuJour(){}
+
+/* ---------- La carte du chemin ---------- */
+const VO_DECOR=[
+'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 92V30M30 92V30M62 92V48M74 92V48M12 30h24M56 48h24M14 26h20M58 44h20M8 92h84"/><path d="M40 92l8-10 10 4 6 6" /></svg>',
+'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 40L50 16l40 24zM14 44h72M20 48v40M36 48v40M64 48v40M80 48v40M10 92h80M14 88h72"/></svg>',
+'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 90V36c0-8 88-8 88 0v54M6 56h88M6 74h88"/><path d="M16 90V78a5 5 0 0 1 10 0v12M34 90V78a5 5 0 0 1 10 0v12M56 90V78a5 5 0 0 1 10 0v12M74 90V78a5 5 0 0 1 10 0v12M16 70V60a5 5 0 0 1 10 0v10M34 70V60a5 5 0 0 1 10 0v10M56 70V60a5 5 0 0 1 10 0v10M74 70V60a5 5 0 0 1 10 0v10"/></svg>',
+'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M24 92V70M24 70c-9-14-6-44 0-58 6 14 9 44 0 58zM70 92V74M70 74c-8-12-6-36 0-48 6 12 8 36 0 48z"/><path d="M38 92h24M44 92V84h12v8M50 84V76M42 78c4-4 12-4 16 0"/></svg>',
+'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 30h92M4 38h92M4 92V38M96 92V38"/><path d="M8 92V60a10 10 0 0 1 20 0v32M32 92V60a10 10 0 0 1 20 0v32M56 92V60a10 10 0 0 1 20 0v32M80 92V60a8 8 0 0 1 16 0"/></svg>',
+'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 50a28 28 0 0 1 56 0zM50 22v-8M46 14h8M16 50h68M20 54v34M34 54v34M50 54v34M66 54v34M80 54v34M12 92h76"/></svg>'];
+const VO_AVATAR='<svg viewBox="0 0 44 62"><ellipse cx="22" cy="59" rx="14" ry="3" fill="var(--joint)"/><path d="M10 58l3-30c1-6 17-6 18 0l3 30z" fill="var(--surface)" stroke="var(--veine)" stroke-width="1.5"/><path d="M13 30c6 6 12 10 20 26" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="15" r="8.5" fill="var(--surface)" stroke="var(--veine)" stroke-width="1.5"/><path d="M14 12c3-6 13-6 16 0" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round"/><path d="M14 12l-2 2M30 12l2 2" stroke="var(--gold)" stroke-width="2" stroke-linecap="round"/></svg>';
+const VO_COFFRE='<svg viewBox="0 0 64 56"><g class="eclat" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"><path d="M32 2v8M14 8l5 6M50 8l-5 6"/></g><rect x="8" y="24" width="48" height="28" rx="4" fill="var(--gold)"/><rect x="8" y="24" width="48" height="28" rx="4" fill="none" stroke="color-mix(in srgb,var(--gold) 60%,#000)" stroke-width="2"/><path d="M8 34h48" stroke="color-mix(in srgb,var(--gold) 60%,#000)" stroke-width="2"/><g class="couv"><path d="M8 24c0-10 48-10 48 0z" fill="color-mix(in srgb,var(--gold) 80%,#fff)" stroke="color-mix(in srgb,var(--gold) 60%,#000)" stroke-width="2"/></g><rect x="28" y="30" width="8" height="10" rx="2" fill="var(--surface)"/></svg>';
+const VO_ARC=(r,haut)=>`<svg viewBox="0 0 250 170"><rect x="10" y="150" width="230" height="12" rx="2" fill="var(--surface-2)" stroke="var(--veine)"/><path d="M24 150V44h202v106h-56V100a45 45 0 0 0-90 0v50z" fill="var(--surface)" stroke="var(--veine)" stroke-width="2"/><rect x="16" y="22" width="218" height="24" fill="var(--surface-2)" stroke="var(--veine)" stroke-width="2"/><rect x="40" y="2" width="170" height="22" fill="var(--surface)" stroke="var(--veine)" stroke-width="2"/><text x="125" y="40" text-anchor="middle" font-family="Cinzel,serif" font-weight="600" font-size="${r.length>16?10:13}" fill="var(--ink)" letter-spacing="1.5">${r.toUpperCase()}</text><text x="125" y="18" text-anchor="middle" font-family="Cinzel,serif" font-size="10" fill="var(--muted)" letter-spacing="2">${haut}</text><path d="M38 60v80M212 60v80M54 60v80M196 60v80" stroke="var(--veine)" stroke-width="2"/><path d="M104 84c-8-4-10-12-8-18M146 84c8-4 10-12 8-18" fill="none" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+const icVoie=(id,sw=1.6)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON_ETAPE[id]||(MODULES.find(m=>m.id===id)||{}).ic||""}</svg>`;
+function teteVoie(){const t=today(),j=dowL(t),cs=casesDu(t),nb=cs.filter(id=>faitLe(t,id)).length,c=prochaineCase(),w=semaineNo(t);
+  return h("div",{class:"vo-tete"},
+    h("div",{class:"vo-tete-txt"},h("span",{class:"eyebrow"},`Semaine ${w} · ${QUARTIERS[(w-1)%QUARTIERS.length]}`),h("strong",null,`${JOURS_SEM[j]} · ${THEMES_SEM[j]}`),
+      h("span",{class:"vo-points","aria-label":`${nb} cases sur 5`},cs.map(id=>h("i",{class:faitLe(t,id)?"ok":id===c?"ici":""})))),
+    c?h("button",{class:"btn primary",type:"button",onclick:()=>go(c)},nb?"Continuer":"Commencer"):voie().coffres[t]?h("span",{class:"tag ok"},"Journée accomplie"):h("span",{class:"tag"},"Ouvre ton coffre !"))}
+function vChemin(embarque){
+  const v=voie();const t=today();const wNow=semaineNo(t);let wMin=Math.max(1,wNow-3),wMax=wNow+2;
+  const boite=h("div",{class:"vo-boite"+(embarque?" emb":"")});const plan=h("div",{class:"vo-plan"});boite.append(plan);
+  const fiche=h("div",{class:"vo-fiche",role:"dialog","aria-modal":"false"});
+  let avatarY=null,construit=false;
+  const construire=()=>{
+    const W=plan.clientWidth||360;const cx=W/2,A=Math.min(W*.27,135);const items=[];let yb=60,tt=(wMin-1)*49;
+    for(let w=wMin;w<=wMax;w++){items.push({type:"quartier",w,yb:yb-30});
+      for(let j=0;j<7;j++){const d=dateCase(w,j);yb+=30;
+        casesDu(d).forEach((id,k)=>{items.push({type:"case",w,j,d,k,id,x:cx+A*Math.sin(tt*.62),yb,borne:k===0});tt++;yb+=96});
+        items.push({type:"coffre",w,j,d,x:cx+A*Math.sin(tt*.62),yb});tt++;yb+=92}
+      yb+=40;items.push({type:"arc",w,x:cx,yb});yb+=230}
+    const H=yb+40;plan.style.height=H+"px";
+    const pts=items.filter(i=>i.x!=null).map(i=>[i.x,H-i.yb]);
+    let d=`M${pts[0][0]},${pts[0][1]+80}`;
+    for(let i=0;i<pts.length;i++){const p0=pts[i-1]||[pts[0][0],pts[0][1]+80],p1=pts[i],pm=pts[i-2]||p0,p2=pts[i+1]||p1;
+      const c1=[p0[0]+(p1[0]-pm[0])/6,p0[1]+(p1[1]-pm[1])/6],c2=[p1[0]-(p2[0]-p0[0])/6,p1[1]-(p2[1]-p0[1])/6];d+=` C${c1} ${c2} ${p1}`}
+    d+=` L${pts[pts.length-1][0]},40`;
+    let x=`<svg class="vo-route" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--joint)" stroke-width="50" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--pave)" stroke-width="44" stroke-linecap="round"/><path d="${d}" fill="none" stroke="var(--joint)" stroke-width="44" stroke-dasharray="2 16" opacity=".8"/><path d="${d}" fill="none" stroke="var(--surface)" stroke-width="2" stroke-dasharray="20 14" opacity=".7"/></svg>`;
+    let actuel=null;const ici=prochaineCase();const kSem=nbSemOk();
+    for(const it of items){const y=H-it.yb;
+      if(it.type==="quartier"){x+=`<div class="vo-quartier" style="top:${y-8}px">Semaine ${it.w} · ${QUARTIERS[(it.w-1)%QUARTIERS.length]}</div>`;
+        for(let k=0;k<4;k++){const side=k%2?W-98:2;x+=`<div class="vo-decor" style="left:${side}px;top:${y-260-k*520}px">${VO_DECOR[(it.w-1)%VO_DECOR.length]}</div>`}}
+      else if(it.type==="case"){const avant=it.d<v.debut,fait=faitLe(it.d,it.id),passe=it.d<t,auj=it.d===t;
+        let st=fait?"fait":avant?"vide":passe?"attente":auj?"":"futur";
+        if(auj&&!fait&&it.id===ici&&!actuel){st="ici";actuel=it}
+        x+=`<button class="vo-case ${st}" type="button" style="left:${it.x}px;top:${y}px" data-d="${it.d}" data-k="${it.k}" aria-label="${nomJeu(it.id)}${fait?" (fait)":""}">${icVoie(it.id,st==="ici"?1.8:1.6)}</button>`;
+        if(auj)x+=`<span class="vo-etiq${st==="ici"?" ici":""}" style="left:${it.x}px;top:${y}px">${nomJeu(it.id)}</span>`;
+        if(it.borne){const gauche=it.x>cx;const bx=gauche?Math.max(4,it.x-210):Math.min(W-136,it.x+78);const att=passe&&!avant&&!jourFini(it.d);
+          x+=`<div class="vo-borne${auj?" auj":""}" style="left:${bx}px;top:${y}px"><b>${JOURS_SEM[it.j]}</b><span>${THEMES_SEM[it.j]}</span><span>${dateCourte(it.d)}</span>${att?"<em>En attente</em>":""}</div>`}}
+      else if(it.type==="coffre"){if(it.d<v.debut)continue;const o=!!v.coffres[it.d];const pret=!o&&jourFini(it.d);
+        x+=`<button class="vo-coffre${o?" ouvert":""}${pret?" pret":""}" type="button" style="left:${it.x}px;top:${y}px" data-c="${it.d}" aria-label="Coffre du ${JOURS_SEM[it.j].toLowerCase()}${o?" (ouvert)":pret?" (prêt à ouvrir)":""}">${VO_COFFRE}</button>`}
+      else if(it.type==="arc"){const ok=v.semOk[it.w];const rangApres=ok?Object.keys(v.semOk).filter(w=>+w<=it.w).length:kSem+1+Math.max(0,it.w-wNow);
+        const txt=ok?`<p>Semaine ${it.w} accomplie</p><small>Tu es devenu·e ${rangVoie(rangApres)}</small>`:it.w<wNow?`<p>Semaine ${it.w}</p><small>L'arc n'a pas été franchi. Ce n'est pas grave : le chemin continue.</small>`:`<p>${besoinSem(it.w)} journées pour le franchir</p><small>Tu deviendras ${rangVoie(rangApres)} · +${GAIN_SEMAINE} plumes</small>`;
+        x+=`<div class="vo-arc${ok?" ok":it.w<wNow?" rate":""}" style="left:${it.x}px;top:${y-150}px">${VO_ARC(rangVoie(rangApres),"SPQR")}${txt}</div>`}}
+    plan.innerHTML=x+`<div class="vo-avatar" aria-hidden="true">${VO_AVATAR}</div>`;
+    const av=plan.querySelector(".vo-avatar");
+    const cible=actuel||items.find(i=>i.type==="coffre"&&i.d===t);
+    if(cible){const dx=cible.type==="coffre"?0:(cible.x>cx?-64:64);av.style.left=(cible.x+dx)+"px";av.style.top=(H-cible.yb-(cible.type==="coffre"?40:0))+"px";avatarY=H-cible.yb}
+    construit=true;
+  };
+  const centrer=lisse=>{if(avatarY==null)return;const top=avatarY-boite.clientHeight*.55;if(lisse&&MOUV())boite.scrollTo({top,behavior:"smooth"});else boite.scrollTop=top};
+  const rebuild=()=>{const avant=plan.offsetHeight,y=boite.scrollTop;construire();boite.scrollTop=y+(plan.offsetHeight-avant)};
+  const toastIci=t=>toast(t);
+  const ferme=()=>fiche.classList.remove("on");
+  const ouvrir=(d,k)=>{const id=casesDu(d)[k];const fait=faitLe(d,id),avant=d<v.debut,passe=d<t,auj=d===t,j=dowL(d);const ici=auj&&prochaineCase()===id;
+    const B=[];const mk=(txt,p,f)=>B.push(h("button",{class:"btn"+(p?" primary":""),type:"button",onclick:f},txt));
+    let texte;
+    if(fait){texte="Déjà fait. Tu peux le rejouer pour le plaisir.";mk(`Rejouer · ${COUT[id]||0} plumes`.replace(" · 0 plumes",""),false,()=>go(id))}
+    else if(avant){texte="Tu n'avais pas encore commencé ton chemin ce jour-là."}
+    else if(passe){const paye=!!v.payes[d];texte=paye?"Ce jour est en train d'être rattrapé : ses cases sont gratuites.":`Ce jour est resté en attente. Rien n'est perdu : rattrape-le quand tu veux pour ${PRIX_RATTRAPE} plumes, et toutes ses cases s'ouvrent.`;
+      mk(paye?"Jouer cette case":`Rattraper ce jour · ${PRIX_RATTRAPE} plumes`,true,()=>{if(!paye){if((S.plumes||0)<PRIX_RATTRAPE){toast(`Il te faut ${PRIX_RATTRAPE} plumes.`);go("boutique");return}S.plumes-=PRIX_RATTRAPE;v.payes[d]=today()}
+        S.rattrape={date:d,id,t:Date.now()};save();renderHeader();if(!COUT[id])entreePayee=id;go(id)})}
+    else if(ici){texte=(COURT[id]||MODULES.find(m=>m.id===id)?.d||"")+" Gratuit : c'est ton chemin du jour.";mk("Jouer",true,()=>go(id))}
+    else if(auj){texte="Elle s'ouvre quand tu as fini la case d'avant."}
+    else texte=`Elle t'attend ${JOURS_SEM[j].toLowerCase()} ${dateCourte(d)}.`;
+    mk("Fermer",false,ferme);
+    fiche.replaceChildren(h("div",{class:"vo-fiche-in"},h("div",{class:"vo-med",style:`background:${fait?"var(--gold)":ici||passe&&!avant?"var(--accent)":"var(--veine)"}`,html:icVoie(id)}),
+      h("div",null,h("span",{class:"vo-eb"},`${JOURS_SEM[j]} · ${THEMES_SEM[j]} · case ${k+1} sur 5`),h("h2",null,nomJeu(id)),h("p",null,texte),h("div",{class:"row"},B))));
+    fiche.classList.add("on")};
+  plan.addEventListener("click",e=>{const c=e.target.closest(".vo-case");if(c){ouvrir(c.dataset.d,+c.dataset.k);return}
+    const co=e.target.closest(".vo-coffre");if(co){const d=co.dataset.c;if(v.coffres[d]){toast("Ce coffre est déjà ouvert.");return}
+      if(!jourFini(d)){toast("Termine les 5 cases du jour pour l'ouvrir.");return}
+      v.coffres[d]=today();S.plumes=(S.plumes||0)+GAIN_COFFRE;save();renderHeader();co.classList.add("ouvert");co.classList.remove("pret");
+      const p=h("span",{class:"vo-plus",style:`left:${parseFloat(co.style.left)-40}px;top:${parseFloat(co.style.top)-60}px`},`+${GAIN_COFFRE} plumes`);plan.append(p);setTimeout(()=>p.remove(),1500);toast(`+${GAIN_COFFRE} plumes dans ta bourse`)}});
+  let charge=false;boite.addEventListener("scroll",()=>{if(charge||!construit||boite.scrollTop>500||wMax>wNow+40)return;charge=true;wMax+=2;rebuild();setTimeout(()=>charge=false,300)},{passive:true});
+  let largeur=0;const ro=window.ResizeObserver?new ResizeObserver(()=>{const w=plan.clientWidth;if(!w||w===largeur)return;const premier=!largeur;largeur=w;construire();centrer(false);if(premier)requestAnimationFrame(()=>centrer(false))}):null;ro?.observe(plan);
+  requestAnimationFrame(()=>{if(!construit&&plan.clientWidth){largeur=plan.clientWidth;construire();centrer(false)}});
+  const vue=h("div",{class:"vo"},teteVoie(),boite,fiche);
+  if(embarque)return h("div",null,h("div",{class:"section-title"},h("h3",null,"Mon chemin"),h("a",{class:"small",href:"#chemin"},"Plein écran")),vue);
+  return h("div",null,head("Mon chemin","Une voie romaine qui monte sans fin. Chaque jour, 5 cases sur le thème du jour ; chaque journée finie ouvre un coffre ; 5 journées dans la semaine franchissent l'arc et te font monter de rang. Un jour manqué reste en attente, sans rien casser."),vue,
+    h("p",{class:"small muted",style:"margin-top:12px"},"Fais défiler vers le haut pour voir les semaines à venir."));
+}
+function blocProgramme(){return teteVoie()}
+function vSemaine(){const t=today();const w=semaineNo(t);
+  return h("div",null,head("Ma semaine",`Chaque jour son thème et ses 5 cases. ${besoinSem(w)} journées accomplies franchissent l'arc de la semaine.`),
+    h("div",{class:"stack"},Array.from({length:7},(_,j)=>{const d=dateCase(w,j);const estAuj=d===t,avant=d<voie().debut;
+      return h("article",{class:"panel stack"+(estAuj?" auj":""),style:"padding:16px"},
+        h("div",{class:"row",style:"justify-content:space-between"},h("strong",null,`${JOURS_SEM[j]} · ${THEMES_SEM[j]}`),estAuj?h("span",{class:"tag"},"Aujourd'hui"):jourFini(d)?h("span",{class:"tag ok"},"Accomplie"):d<t&&!avant?h("span",{class:"small muted"},"En attente"):h("span",{class:"small muted"},dateCourte(d))),
+        h("div",{class:"chips"},casesDu(d).map(id=>{const ok=faitLe(d,id);return h("span",{class:"chip"+(ok?" done":"")},(ok?"✓ ":"")+nomJeu(id))})));
+    })));
+}
+
+/* ---------- Les jeux qui s'ouvrent au fil des semaines ---------- */
+function vVerrou(id){const m=MODULES.find(x=>x.id===id)||{t:id,ic:"",d:""};const root=h("div",{class:"entree"});
+  const draw=()=>{const w=DEBLOC[id];const quand=dateCase(w,0);const assez=(S.plumes||0)>=PRIX_DEBLOC;
+    root.replaceChildren(h("div",{class:"med plein verrou",style:"width:96px;height:96px",html:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:44px;height:44px">${m.ic}</svg>`}),
+      h("span",{class:"eyebrow"},`S'ouvre en semaine ${w}`),h("h2",null,m.t),h("p",{class:"lede"},m.d),
+      h("p",null,`Ce jeu arrivera tout seul sur ton chemin le lundi ${dateCourte(quand)}. Chaque semaine, de nouveaux jeux s'ouvrent.`),
+      h("div",{class:"prix-jeu"},h("span",null,"L'ouvrir dès maintenant, pour toujours"),h("b",null,`${PRIX_DEBLOC} plumes`),h("span",{class:"small muted"},`Tu en as ${S.plumes||0}`)),
+      assez?h("button",{class:"btn primary grosbtn",type:"button",onclick:()=>{S.plumes-=PRIX_DEBLOC;S.debloques=[...(S.debloques||[]),id];save();renderHeader();toast(`${m.t} est débloqué !`);render()}},`Débloquer · ${PRIX_DEBLOC} plumes`)
+        :h("div",{class:"stack",style:"gap:10px;width:100%;align-items:center"},h("p",null,h("strong",null,`Il te manque ${PRIX_DEBLOC-(S.plumes||0)} plumes.`)),h("a",{class:"btn",href:"#boutique"},"Obtenir des plumes")),
+      h("button",{class:"btn ghost",type:"button",onclick:()=>go(origine)},"Plus tard"))};
+  draw();return root}
+
+/* ---------- La boutique ---------- */
+const offreBienvenue=()=>{if(!S.profil||S.bienvenue?.prise)return null;if(!S.bienvenue){S.bienvenue={jusqua:Date.now()+48*36e5};save()}return Date.now()<S.bienvenue.jusqua?S.bienvenue:null};
+function vBoutique(){const root=h("div");let choix=null;
+  const draw=()=>{const ob=offreBienvenue();const verrous=Object.keys(DEBLOC).filter(id=>!debloque(id));
+    const fin=ob?new Date(ob.jusqua).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"}):"";
+    root.replaceChildren(...[head("Mes plumes","Ton chemin du jour est toujours gratuit. Les plumes servent à jouer en plus : rejouer, sortir du programme, défier un ami, rattraper un jour ou débloquer un jeu plus tôt."),
+    h("div",{class:"solde"},h("b",null,S.plumes||0),h("span",null,"plumes"),h("span",{class:"bouclier-solde",title:"Boucliers de série"},`· ${S.boucliers||0} bouclier${(S.boucliers||0)>1?"s":""}`)),
+    ob?h("article",{class:"panel stack offre-bienvenue"},h("span",{class:"eyebrow"},`Offre de bienvenue · jusqu'à ${fin}`),h("h3",null,`${BIENVENUE.plumes} plumes + ${BIENVENUE.boucliers} boucliers`),h("p",{class:"small muted"},"Une seule fois, pour bien démarrer. Trois fois moins cher que le pack de 100."),
+      h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{S.plumes=(S.plumes||0)+BIENVENUE.plumes;S.boucliers=Math.max(S.boucliers||0,BIENVENUE.boucliers);S.bienvenue={...S.bienvenue,prise:today()};save();renderHeader();toast(`+${BIENVENUE.plumes} plumes (démo)`);draw()}},`Prendre l'offre · ${BIENVENUE.prix} (démo)`)):null,
+    h("div",{class:"section-title"},h("h3",null,"Gagner des plumes")),
+    h("article",{class:"panel stack",style:"align-items:flex-start"},
+      h("ul",{class:"gains"},h("li",null,h("b",null,`+${GAIN_COFFRE}`)," le coffre de chaque journée accomplie"),h("li",null,h("b",null,`+${GAIN_SEMAINE}`)," chaque semaine accomplie (5 journées)"),h("li",null,h("b",null,"+10")," chaque duel gagné"),h("li",null,h("b",null,`+${GAIN_PUB}`),` une pub, jusqu'à ${PUBS_JOUR} fois par jour`)),
+      regarderPub(draw)),
+    h("div",{class:"section-title"},h("h3",null,"Le bouclier de série")),
+    h("article",{class:"panel stack",style:"align-items:flex-start"},h("p",null,`Un jour sans jouer ? Un bouclier protège ta série de ${S.streak||0} jour${(S.streak||0)>1?"s":""}, tout seul. Tu peux en garder ${MAX_BOUCLIERS}.`),
+      (S.boucliers||0)>=MAX_BOUCLIERS?h("span",{class:"tag ok"},"Tes boucliers sont au complet"):h("button",{class:"btn",type:"button",disabled:(S.plumes||0)<PRIX_BOUCLIER,onclick:()=>{S.plumes-=PRIX_BOUCLIER;S.boucliers=(S.boucliers||0)+1;save();renderHeader();toast("Bouclier ajouté");draw()}},`Un bouclier · ${PRIX_BOUCLIER} plumes`)),
+    verrous.length?h("div",{class:"section-title"},h("h3",null,"Débloquer plus tôt")):null,
+    verrous.length?h("div",{class:"stack",style:"gap:8px"},verrous.map(id=>h("button",{class:"jour-pas",type:"button",onclick:()=>go(id)},h("span",{class:"med",html:icVoie(id)}),h("span",{class:"jour-txt"},h("strong",null,nomJeu(id)),h("span",{class:"small muted"},`S'ouvre en semaine ${DEBLOC[id]}`)),h("span",{class:"go"},`${PRIX_DEBLOC} plumes`)))):null,
+    h("div",{class:"section-title"},h("h3",null,"Les packs")),
+    h("div",{class:"offres"},PACKS.map((p,k)=>h("button",{type:"button",class:"offre","aria-pressed":choix===k?"true":"false",onclick:()=>{choix=k;draw()}},p.badge?h("span",{class:"badge"},p.badge):null,h("span",{class:"prix"},String(p.n)," ",h("small",null,"plumes")),h("span",{class:"small muted"},p.prix)))),
+    ...(choix==null?[]:[h("article",{class:"panel stack",style:"margin-top:14px"},h("strong",null,`${PACKS[choix].n} plumes pour ${PACKS[choix].prix}`),h("p",{class:"small"},"Ceci est un prototype : aucun paiement n'est demandé. Dans l'application, le paiement passera par l'App Store ou Google Play."),
+      h("div",{class:"row"},h("button",{class:"btn primary",type:"button",onclick:()=>{S.plumes+=PACKS[choix].n;save();renderHeader();toast(`+${PACKS[choix].n} plumes (démo)`);choix=null;draw()}},"Acheter (démo)"),h("button",{class:"btn ghost",type:"button",onclick:()=>{choix=null;draw()}},"Annuler")))]),
+    h("p",{class:"small muted",style:"margin-top:14px"},"Ton chemin du jour, ton carnet, tes progrès et le classement restent toujours gratuits.")].filter(Boolean))};
+  draw();return root}
+
+/* ---------- Le rappel du jour ---------- */
+const HEURES_RAPPEL=[[null,"Pas de rappel"],[8,"8 h"],[12,"12 h"],[18,"18 h"],[20,"20 h"]];
+function choixRappel(){const wrap=h("div",{class:"stack",style:"gap:10px"});
+  const draw=()=>{const r=S.prefs?.rappel??null;wrap.replaceChildren(h("span",{class:"eyebrow"},"Le rappel du jour"),
+    h("div",{class:"chips"},HEURES_RAPPEL.map(([k,l])=>h("button",{type:"button",class:"chip"+(r===k?" on":""),onclick:()=>{S.prefs={...(S.prefs||{}),rappel:k};save();draw();toast(k==null?"Rappel coupé":`Rappel à ${l}`)}},l))),
+    h("p",{class:"small muted"},"Dans l'application, une petite notification t'arrivera à cette heure si ton chemin du jour n'est pas fini. Ici, dans le prototype, un bandeau t'attend sur l'accueil."))};
+  draw();return wrap}
+function vReglages(){
+  return h("div",null,head("Réglages","Choisis le français que tu veux travailler et ton rythme. Une série déjà commencée garde ses mots ; la suivante suivra tes nouveaux choix."),
+    h("article",{class:"panel"},choixPrefs(()=>{toast("Réglages enregistrés");go("home")},"Enregistrer")),
+    h("article",{class:"panel",style:"margin-top:14px"},choixRappel()),
+    h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Refaire le questionnaire")));
+}
+function bandeauRappel(){const t=today();const r=S.prefs?.rappel;const reste=casesDu(t).filter(id=>!faitLe(t,id)).length;if(!reste)return null;
+  const heure=r!=null&&new Date().getHours()>=r;const enDanger=(S.streak||0)>1&&S.last&&S.last<t;
+  if(!heure&&!enDanger)return null;
+  return h("section",{class:"today rappel"},h("div",{class:"seal"},enDanger?"🔥":"⏰"),
+    h("div",null,h("strong",null,heure?"C'est l'heure de ta séance !":"Ta série t'attend"),h("p",{class:"small muted"},`Encore ${reste} case${reste>1?"s":""} sur ton chemin du jour.`+(enDanger?` Ta série de ${S.streak} jours continue si tu joues aujourd'hui${S.boucliers?` (et ${S.boucliers} bouclier${S.boucliers>1?"s":""} veille${S.boucliers>1?"nt":""} sur elle)`:""}.`:""))),
+    h("button",{class:"btn primary",type:"button",onclick:()=>go(prochaineCase()||"home")},"J'y vais"))}
+
+/* ---------- Le classement : tout le monde, ou mes amis ---------- */
+const codeAmi=id=>String(id||"").replace(/[^a-z0-9]/gi,"").slice(0,8).toUpperCase();
+function ajouteAmis(ids){let neuf=false;pClassement.then(c=>{const moi=c?codeAmi(c.id):"";for(const id of ids){const k=codeAmi(id);if(k&&k!==moi&&!(S.amis||[]).includes(k)){S.amis=[...(S.amis||[]),k];neuf=true}}if(neuf)save()}).catch(()=>{})}
+let ongletClassement="tous";
+function vClassement(){
+  const root=h("div");const lede="Chaque semaine, les lauriers gagnés depuis lundi en réussissant tes exercices. Le classement repart de zéro tous les lundis.";
+  const draw=async()=>{
+    const inscrit=!!S.prefs?.classement;const amis=S.amis||[];
+    const toggle=h("button",{class:"btn"+(inscrit?"":" primary"),type:"button",onclick:()=>{S.prefs={...(S.prefs||{}),classement:!inscrit};save();if(!inscrit)majClassement();else pClassement.then(c=>c&&c.col.doc(c.id).delete().catch(()=>{}));draw()}},inscrit?"Ne plus apparaître au classement":"Apparaître au classement");
+    const liste=h("div",{class:"stack"},h("div",{class:"thinking"},h("span",{class:"dots",html:"<i></i><i></i><i></i>"}),"Chargement du classement…"));
+    const zoneAmis=h("div");
+    root.replaceChildren(head("Le classement de la semaine",lede),
+      h("article",{class:"panel stack"},h("p",null,h("strong",null,`Tes lauriers cette semaine : ${plumesSemaine()}`)),
+        h("p",{class:"small muted"},inscrit?"Tu apparais au classement sous ton nom, visible par les personnes avec qui l'appli est partagée.":"Tu n'apparais pas au classement. Ton nom ne sera visible que si tu l'acceptes."),toggle),
+      h("div",{class:"onglets-cl",role:"tablist"},[["tous","Tout le monde"],["amis",`Mes amis${amis.length?` (${amis.length})`:""}`]].map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":ongletClassement===k?"true":"false",class:"chip"+(ongletClassement===k?" on":""),onclick:()=>{ongletClassement=k;draw()}},l))),
+      zoneAmis,h("div",{class:"section-title"},h("h3",null,`Semaine du ${dateFr(lundiDe())}`)),liste);
+    const c=await pClassement;
+    if(ongletClassement==="amis"){const champ=h("input",{class:"recherche",placeholder:"Code ami, ex. 7KQ2M9XA",maxlength:"8",style:"text-transform:uppercase;margin:0"});
+      zoneAmis.replaceChildren(h("article",{class:"panel stack",style:"margin-top:12px"},
+        c?h("div",{class:"duel-code",style:"margin-top:0"},h("span",{class:"small muted"},"Ton code ami"),h("b",null,codeAmi(c.id)),h("button",{class:"btn ghost",type:"button",onclick:()=>{navigator.clipboard?.writeText(codeAmi(c.id)).then(()=>toast("Code copié")).catch(()=>toast("Sélectionne le code pour le copier"))}},"Copier")):null,
+        h("p",{class:"small muted"},"Échange vos codes pour vous retrouver ici. Les amis que tu affrontes en duel s'ajoutent tout seuls."),
+        h("div",{class:"row"},champ,h("button",{class:"btn",type:"button",onclick:()=>{const k=champ.value.trim().toUpperCase();if(k.length<4){toast("Ce code est trop court.");return}if(c&&k===codeAmi(c.id)){toast("C'est ton propre code !");return}if(!amis.includes(k)){S.amis=[...amis,k];save()}toast("Ami ajouté");draw()}},"Ajouter"))))}
+    if(!c){liste.replaceChildren(h("p",{class:"muted"},"Le classement fonctionne quand la page est ouverte dans Claude, avec un compte connecté."));return}
+    try{
+      const snap=await c.col.get();let rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.semaine===lundiDe()&&typeof r.plumes==="number");
+      if(ongletClassement==="amis")rows=rows.filter(r=>r.id===c.id||amis.includes(codeAmi(r.id)));
+      rows=rows.sort((a,b)=>b.plumes-a.plumes).slice(0,50);
+      if(inscrit&&!rows.some(r=>r.id===c.id))rows.push({id:c.id,plumes:plumesSemaine(),rang:etatChemin().rang?.rang||""}),rows.sort((a,b)=>b.plumes-a.plumes);
+      if(!rows.length){liste.replaceChildren(h("p",{class:"muted"},ongletClassement==="amis"?"Aucun ami au classement cette semaine. Ajoute un code, ou lance un duel !":"Personne n'est encore inscrit cette semaine. Sois la première personne au classement !"));return}
+      const prof=await c.user.profiles(rows.map(r=>r.id)).catch(()=>({}));
+      liste.replaceChildren(h("ol",{class:"podium"},rows.map((r,i)=>h("li",{class:r.id===c.id?"moi":""},h("span",{class:"pos"},i+1),h("span",{class:"nom"},(prof[r.id]?.name||"Un orateur anonyme")+(r.id===c.id?" (toi)":"")),h("span",{class:"small muted"},String(r.rang||"")),h("strong",null,`${r.plumes} lauriers`)))));
+    }catch(e){liste.replaceChildren(h("p",{class:"muted"},"Le classement n'a pas pu être chargé. Réessaie plus tard."))}
+  };
+  draw();return root;
+}
+
+const LIEN_ARTEFACT="https://claude.ai/artifact/6VXXHnLkV24WGppnRj5xM9";
+const lienInvitation=k=>(/^https?:$/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname)?location.origin+location.pathname:LIEN_ARTEFACT)+"#duel"+k;
+/* ---------- Le premier jeu : gagné tout de suite, avant le questionnaire ---------- */
+const PREMIER_JEU=[
+ {q:"Tu arrives en retard à une réunion. Quelle phrase choisis-tu ?",o:["Désolé, j'ai galéré avec les transports.","Veuillez excuser mon retard, les transports m'ont joué un tour.","Bon, je suis là, c'est bon."],b:1,e:"« Veuillez excuser » reste poli sans t'aplatir, et l'image du « tour » détend tout le monde."},
+ {q:"Un ami te montre un projet encore fragile. Que lui dis-tu ?",o:["C'est pas terrible, franchement.","Ouais, ça peut le faire, je sais pas.","Ton idée a du potentiel ; je creuserais encore la question du budget."],b:2,e:"Tu commences par ce qui va bien, puis tu proposes une piste précise. C'est ça, une critique élégante."},
+ {q:"Choisis la phrase la plus juste : « Ce film était trop bien. »",o:["Ce film était captivant.","Ce film était grave bien.","Ce film était bien bien."],b:0,e:"« Captivant » dit exactement pourquoi il était bien : il t'a tenu en haleine du début à la fin."}];
+function vPremierJeu(){const root=h("div",{class:"onb premier"});let i=0,rate=null,trouve=false;
+  const draw=()=>{const trait=h("div",{class:"onb-trait"},h("i",{style:`width:${Math.min(i,PREMIER_JEU.length)/PREMIER_JEU.length*100}%`}));
+    if(i>=PREMIER_JEU.length){root.replaceChildren(trait,h("div",{class:"premier-fin"},
+        h("div",{class:"grand-plume",html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 4C10 4 5 10 4 20M20 4c0 8-6 12-12 12"/></svg>'}),
+        h("span",{class:"eyebrow"},"Gagné !"),h("h2",null,`Tes ${PREMIERES_PLUMES} premières plumes`),
+        h("p",{class:"lede"},"Tu viens de choisir trois fois le mot juste. C'est tout l'esprit de Cicéron : parler avec élégance, sans pression."),
+        h("p",{class:"small muted"},"Ton chemin du jour est toujours gratuit. Les plumes servent à jouer en plus, rejouer et défier tes amis."),
+        h("button",{class:"btn primary grosbtn",type:"button",onclick:()=>{S.premier=today();S.plumes=(S.plumes||0)+PREMIERES_PLUMES;save();renderHeader();render()}},"Faisons connaissance")));return}
+    const x=PREMIER_JEU[i];
+    root.replaceChildren(...[trait,h("span",{class:"eyebrow"},i===0?"Ton premier jeu · trois petites questions":`Question ${i+1} sur ${PREMIER_JEU.length}`),h("h2",null,x.q),
+      i===0?h("p",{class:"lede"},"Touche la phrase qui sonne le plus juste. Il n'y a rien à perdre."):null,
+      h("div",{class:"choix"},x.o.map((o,k)=>h("button",{type:"button",class:(trouve&&k===x.b?"bon":rate===k?"faux":""),disabled:trouve,onclick:()=>{if(k===x.b){trouve=true}else rate=k;draw()}},h("span",{class:"case","aria-hidden":"true"},trouve&&k===x.b?"✓":rate===k?"·":""),o))),
+      rate!=null&&!trouve?h("p",{class:"small",style:"margin-top:10px"},"Presque ! Celle-ci se dit, mais une autre est plus élégante. Essaie encore."):null,
+      trouve?h("article",{class:"panel stack",style:"margin-top:14px"},h("strong",null,"Bien vu !"),h("p",{class:"small"},x.e),
+        h("div",{class:"row"},speakBtn(()=>x.o[x.b],"L'écouter",0.9),h("span",{class:"small muted"},"Et si tu veux, dis-la à voix haute.")),
+        h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{i++;rate=null;trouve=false;draw();window.scrollTo(0,0)}},i+1<PREMIER_JEU.length?"Suivante":"Voir mon gain")):null].filter(Boolean))};
+  draw();return root}
+function vOnboarding(){return S.premier||S.prefs?vQuestionnaire():vPremierJeu()}
+
 
 /* ---------- Mes textes ---------- */
 function vTextes(){

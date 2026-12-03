@@ -13,20 +13,19 @@ let html = readFileSync(source, "utf8");
 
 // Chaque retouche doit trouver son texte exactement une fois, sinon on s'arrête :
 // cela évite de casser l'appli en silence quand la maquette change.
+function retoucheToutes(nom, avant, apres, attendu) {
+  const n = html.split(avant).length - 1;
+  if (n !== attendu) throw new Error(`Retouche « ${nom} » : texte trouvé ${n} fois au lieu de ${attendu}.`);
+  html = html.split(avant).join(apres);
+}
 function retouche(nom, avant, apres) {
   const n = html.split(avant).length - 1;
   if (n !== 1) throw new Error(`Retouche « ${nom} » : texte trouvé ${n} fois au lieu d'une.`);
   html = html.replace(avant, apres);
 }
 
-// 0. Grille des plumes du lancement (choisie par Maawa le 2 décembre 2026).
-//    Le serveur applique les mêmes chiffres (serveur/supabase/migrations/0004_grille.sql).
-retouche("grille", `const CADEAU_JOUR=30,GAIN_PUB=15,PUBS_JOUR=5;`, `const CADEAU_JOUR=15,GAIN_PUB=10,PUBS_JOUR=3,BIENVENUE=60;`);
-retouche("packs",
-  `const PACKS=[{n:100,prix:"0,99 €"},{n:350,prix:"2,99 €",badge:"+18 %"},{n:1000,prix:"6,99 €",badge:"Meilleure offre"}];`,
-  `const PACKS=[{n:120,prix:"0,99 €"},{n:400,prix:"2,99 €",badge:"+10 %"},{n:1200,prix:"6,99 €",badge:"Meilleure offre · +42 %"}];`);
-retouche("premier cadeau", `CADEAU_JOUR*(premier?2:1)`, `(premier?BIENVENUE:CADEAU_JOUR)`);
-html = html.split("CADEAU_JOUR*2}").join("BIENVENUE}");
+// Les plumes (prix, gains, packs, offre de bienvenue) sont réglées dans la maquette :
+// l'appli les reprend telles quelles. Le serveur ne fait que vérifier les plafonds.
 
 // 1. Pubs récompensées : la vidéo simulée devient une vraie pub quand l'appli tourne sur téléphone.
 retouche(
@@ -36,14 +35,25 @@ retouche(
 );
 
 // 2. Achat de plumes : passe par l'App Store / Google Play quand c'est branché.
-retouche(
+//    (le même bouton existe à deux endroits de la maquette)
+retoucheToutes(
   "achat de plumes",
-  `onclick:()=>{S.plumes+=PACKS[choix].n;save();renderHeader();toast(\`+\${PACKS[choix].n} plumes (démo)\`);choix=null;draw()}`,
-  `onclick:async()=>{const p=PACKS[choix];const fin=()=>{if(p.bienvenue){S.offreBienvenue=true;PACKS.splice(PACKS.indexOf(p),1)}save();renderHeader();choix=null;draw()};if(window.CiceronNatif?.achatsReels){const ok=await window.CiceronNatif.acheter(p);if(!ok){toast("Achat annulé.");return}S.plumes+=p.n;toast(\`+\${p.n} plumes, merci !\`);fin();return}S.plumes+=p.n;toast(\`+\${p.n} plumes (démo)\`);fin()}`
+  `onclick:()=>{S.plumes+=PACKS[choix].n;save();renderHeader();toast(\`+\${PACKS[choix].n} plumes (démo)\`);`,
+  `onclick:async()=>{if(window.CiceronNatif?.achatsReels){if(!await window.CiceronNatif.acheter(PACKS[choix])){toast("Achat annulé.");return}}S.plumes+=PACKS[choix].n;save();renderHeader();toast(window.CiceronNatif?.achatsReels?\`+\${PACKS[choix].n} plumes, merci !\`:\`+\${PACKS[choix].n} plumes (démo)\`);`,
+  2
+);
+// 2 bis. Offre de bienvenue.
+retouche(
+  "offre de bienvenue",
+  `onclick:()=>{S.plumes=(S.plumes||0)+BIENVENUE.plumes;`,
+  `onclick:async()=>{if(window.CiceronNatif?.achatsReels&&!await window.CiceronNatif.acheter({bienvenue:true})){toast("Achat annulé.");return}S.plumes=(S.plumes||0)+BIENVENUE.plumes;`
 );
 
-// 2 bis. Offre de bienvenue : une seule fois, à partir du 3e jour de jeu.
-retouche("offre de bienvenue", `const pubsDuJour=`, `if(!S.offreBienvenue&&Object.keys(S.days||{}).length>=3)PACKS.unshift({n:300,prix:"0,99 €",badge:"Offre de bienvenue · une seule fois",bienvenue:true});\nconst pubsDuJour=`);
+// 2 ter. Les boutons qui font créer du contenu par l'IA pendant le jeu sont retirés :
+//    le nouveau contenu se crée depuis la page d'administration (admin.html).
+retouche("bouton thème IA", `function themeIA(){`, `function themeIA(){return null;`);
+retouche("bouton mots IA", `function aiSerieBtn(draw){`, `function aiSerieBtn(draw){return null;`);
+retouche("bouton objets IA", `const ia=h("button",{class:"btn ghost",type:"button"},"Nouveaux objets (IA)");`, `const ia=h("span",{hidden:true});`);
 
 // 3. Chaque sauvegarde prévient le compteur de plumes du serveur (s'il est branché).
 retouche(
@@ -53,10 +63,11 @@ retouche(
 );
 
 // 4. Réglages : choix des pubs et suppression du compte (exigés par les stores).
-retouche(
+retoucheToutes(
   "réglages en plus",
   `"Refaire le questionnaire")));`,
-  `"Refaire le questionnaire")),window.CiceronReglagesEnPlus?window.CiceronReglagesEnPlus(h,toast):null);`
+  `"Refaire le questionnaire")),window.CiceronReglagesEnPlus?window.CiceronReglagesEnPlus(h,toast):null);`,
+  2
 );
 
 // 5. Message d'erreur de la correction : on ne parle plus de « Claude » mais de connexion.
