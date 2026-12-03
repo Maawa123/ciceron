@@ -72,5 +72,7 @@
 	<string>Cicéron transforme ta voix en texte pour corriger tes phrases.</string>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-7435062455237610~5752156489</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>
