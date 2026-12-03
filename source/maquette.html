@@ -851,6 +851,12 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
 .silence-ligne .sp.trop{opacity:.55}
 .silence-ligne .sp:disabled{cursor:default}
 .carte-technique{border-color:var(--gold)}
+.plan5{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:14px 0 0;counter-reset:p}
+.plan5 li{counter-increment:p;font-size:.8rem;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:4px 10px;color:var(--muted);background:var(--surface)}
+.plan5 li::before{content:counter(p) ". "}
+.plan5 li.ok{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.plan5 li.ici{background:var(--accent);border-color:var(--accent);color:var(--sur-accent)}
+.aide-partie summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--accent)}
 </style>
 
 <div class="wrap">
@@ -2150,7 +2156,7 @@ Sa reformulation : """${t}"""
 }
 
 /* ---------- La joute ---------- */
-function vDebat(){
+function vDebatBase(){
   const root=h("div");let sujet=null,camp=null,turns=[],ctl=null;
   const tirer=()=>{let n;do{n=pick(DEBATS)}while(DEBATS.length>1&&n===sujet);sujet=n;camp=Math.random()<.5?"pour":"contre";turns=[]};
   const RULES=()=>`${REGLES}
@@ -3724,8 +3730,8 @@ function vSilence(onglets){const root=h("div");let x=pick(SILENCES),mes={},compa
 
 /* Le chemin propose le nouveau mode le jour où le jeu tombe */
 const viaChemin=id=>{try{const t=today();return casesDu(t).includes(id)&&!faitLe(t,id)}catch(e){return false}};
-const modeVoie=(id,d)=>{const w=semaineNo(d||today());return id==="diction"?"silence":id==="ecole"?(w%2?"figures":null):null};
-const NOMS_MODES={silence:"Le silence qui parle",figures:"Le jeu des figures"};
+const modeVoie=(id,d)=>{const w=semaineNo(d||today());return id==="diction"?"silence":id==="ecole"?(w%2?"figures":null):id==="debat"?(w%2?null:"plaidoyer"):null};
+const NOMS_MODES={silence:"Le silence qui parle",figures:"Le jeu des figures",plaidoyer:"Le plaidoyer en 5 temps"};
 let modeDiction=null,modeEcole=null;
 function ongletsMode(liste,actif,choisir){return h("div",{class:"chips onglets-mode",role:"tablist"},liste.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":actif===k?"true":"false",class:"chip"+(actif===k?" on":""),onclick:()=>choisir(k)},l)))}
 function vDiction(){const m=modeDiction||"silence";modeDiction=null;
@@ -3743,6 +3749,63 @@ MODULES.push({id:"accroche",t:"Capter l'attention",d:"Réussir la première phra
 COURT.accroche="Réussir la première phrase.";COUT.accroche=5;
 {const sl=SALONS.find(x=>x[2].includes("debat"));if(sl&&!sl[2].includes("accroche"))sl[2].splice(1,0,"accroche")}
 const nomCase=(id,d)=>{const m=modeVoie(id,d);return nomJeu(id)+(m?" · "+NOMS_MODES[m]:"")};
+
+/* ---------- Les cinq parties du discours (v61) : cinq leçons + le plaidoyer en 5 temps dans La joute ---------- */
+LECONS.push(
+{id:"exorde",reco:["« Il y a dix ans, sur ce même trottoir, il n'y avait pas un arbre. Ce soir, je viens vous parler de ceux qui manquent encore. »","« Bonjour, je vais vous parler des arbres. »","« Désolé, je ne suis pas très bon pour parler en public. »","Une image concrète qui intrigue, puis l'annonce du sujet."],maitre:"Cicéron",titre:"L'exorde : gagner l'écoute",
+ expl:"L'exorde est l'ouverture du discours. Selon la rhétorique de Cicéron, il a trois missions : capter l'attention, rendre l'auditoire bienveillant et annoncer le sujet. Une image, une question ou une anecdote, puis une phrase qui dit où l'on va. On n'y commence jamais par une excuse.",
+ exemple:"« Combien d'entre vous ont déjà regretté d'avoir dit oui trop vite ? Moi, souvent. Ce soir, je vous propose d'apprendre à dire non, sans fâcher personne. »",
+ consigne:"Écris l'exorde d'un discours pour convaincre tes voisins de créer un jardin partagé : accroche, bienveillance, annonce du sujet.",technique:"l'exorde (accroche, bienveillance de l'auditoire, annonce du sujet)"},
+{id:"narration",reco:["« Lundi, la cantine a jeté quarante repas. Mardi, trente-huit. Mercredi, nous avons commencé à compter. »","« Il y a du gaspillage, c'est bien connu. »","« Le gaspillage, c'est mal, tout le monde le sait. »","Des faits précis, dans l'ordre, qui parlent d'eux-mêmes."],maitre:"Cicéron",titre:"La narration : raconter les faits",
+ expl:"La narration expose les faits, avant de les discuter. Pour la rhétorique antique, elle doit être brève, claire et vraisemblable. Quelques faits précis, dans l'ordre, avec un détail concret : l'auditoire comprend la situation et commence déjà à pencher de ton côté.",
+ exemple:"« Il y a deux ans, notre club comptait douze membres. Nous avons changé l'horaire, ouvert les portes le samedi, invité les familles. Aujourd'hui, nous sommes quarante. »",
+ consigne:"Raconte en trois ou quatre phrases les faits d'une situation que tu veux changer (au travail, dans ton quartier, dans ta famille). Brève, claire, avec un détail précis.",technique:"la narration (faits brefs, clairs, ordonnés, avec un détail concret)"},
+{id:"confirmation",reco:["« D'abord, c'est moins cher. Ensuite, c'est plus rapide. Enfin, et surtout, c'est plus agréable pour tous. »","« C'est mieux, voilà tout. »","« C'est plus agréable, et puis moins cher, enfin je crois. »","Trois arguments annoncés, du plus simple au plus fort."],maitre:"Cicéron",titre:"L'argumentation : prouver",
+ expl:"L'argumentation, que Cicéron appelait la confirmation, est le cœur du discours : on y donne ses preuves. Un bon argument s'appuie sur un fait, un exemple ou une raison claire. Range-les du plus faible au plus fort, pour finir sur ton meilleur, et relie-les avec des mots de liaison : d'abord, ensuite, enfin, surtout.",
+ exemple:"« D'abord, la marche réveille le corps. Ensuite, elle libère l'esprit : les meilleures idées viennent en chemin. Enfin, et c'est le plus important, elle est offerte à tous, sans abonnement. »",
+ consigne:"Donne trois arguments pour convaincre un ami d'apprendre une langue étrangère, du plus faible au plus fort, avec des mots de liaison.",technique:"l'argumentation (trois arguments appuyés sur des faits ou des exemples, ordonnés, reliés)"},
+{id:"refutation",reco:["« On me dira que c'est trop cher. C'est vrai, au début. Mais en un an, l'économie rembourse l'achat deux fois. »","« Ceux qui disent que c'est cher ont tort, point. »","« Je sais que vous n'êtes pas d'accord, mais tant pis. »","On annonce l'objection, on lui donne un peu raison, puis on la renverse."],maitre:"Cicéron",titre:"La réfutation : répondre aux objections",
+ expl:"La réfutation devance les objections de l'adversaire et y répond. La formule classique : « On me dira que… » ; tu reconnais ce qui est juste dans l'objection (c'est élégant et rassurant), puis tu montres pourquoi elle ne suffit pas. Une objection traitée d'avance perd tout son poids.",
+ exemple:"« On me dira que nous n'avons pas le temps. C'est vrai : nos journées sont pleines. Mais dix minutes par jour, c'est moins qu'un café en terrasse, et cela change une année. »",
+ consigne:"Tu proposes la semaine de quatre jours au travail. Énonce l'objection la plus forte, reconnais ce qu'elle a de juste, puis réfute-la.",technique:"la réfutation (annonce de l'objection, concession, renversement)"},
+{id:"peroraison",reco:["« Alors, ce soir, je ne vous demande pas de me croire. Je vous demande d'essayer une semaine. Une seule. Et de revenir me dire. »","« Voilà, c'est tout, merci. »","« Bon, je crois que j'ai fini, je ne sais pas trop comment conclure. »","Un résumé implicite, un appel à agir, et une phrase courte qui reste."],maitre:"Cicéron",titre:"La péroraison : conclure en beauté",
+ expl:"La péroraison est la conclusion. Elle rassemble l'essentiel en une phrase, puis touche le cœur et appelle à agir. Cicéron y mettait toute son émotion. Termine par une phrase courte, qu'on retient en sortant : c'est elle qu'on répétera.",
+ exemple:"« Nous avons vu les chiffres, nous avons entendu les doutes. Il reste une seule question : voulons-nous regarder, ou agir ? Moi, j'ai choisi. »",
+ consigne:"Écris la péroraison d'un discours pour encourager ta classe ou ton équipe avant un grand défi : résumé, émotion, appel à agir, phrase finale courte.",technique:"la péroraison (rappel de l'essentiel, émotion, appel à agir, chute courte)"});
+
+const PARTIES_DISCOURS=[
+ {k:"exorde",t:"L'exorde",d:"Capte l'attention et annonce ta position.",ph:"« Imaginez… » ou une question, puis : « Je défendrai ici que… »"},
+ {k:"narration",t:"La narration",d:"Expose brièvement les faits ou la situation.",ph:"Deux ou trois faits précis, dans l'ordre."},
+ {k:"confirmation",t:"L'argumentation",d:"Donne tes arguments, du plus faible au plus fort.",ph:"« D'abord… Ensuite… Enfin, et surtout… »"},
+ {k:"refutation",t:"La réfutation",d:"Annonce l'objection de l'adversaire, puis renverse-la.",ph:"« On me dira que… C'est vrai, mais… »"},
+ {k:"peroraison",t:"La péroraison",d:"Conclus : l'essentiel, l'émotion, une phrase qui reste.",ph:"Une phrase courte pour finir."}];
+let modeDebat=null;
+function vPlaidoyer(){const root=h("div");let sujet=pick(DEBATS),camp=Math.random()<.5?"pour":"contre",k=0,rep={},fini=false;
+  const lede="Construis ton plaidoyer comme les orateurs romains, en cinq temps. Le sort choisit le sujet et ton camp. À la fin, tu peux défendre l'autre camp : c'est le meilleur entraînement.";
+  const draw=()=>{
+    const p=PARTIES_DISCOURS[k];const plan=h("ol",{class:"plan5"},PARTIES_DISCOURS.map((x,j)=>h("li",{class:j<k||fini?"ok":j===k?"ici":""},x.t)));
+    const tete=[h("div",{class:"view-head"},h("button",{class:"back",type:"button",onclick:()=>{modeDebat="joute";render()},html:ICON.back+"La joute"}),h("span",{class:"eyebrow"},"La joute"),h("h2",null,"Le plaidoyer en 5 temps"),h("p",{class:"lede"},lede)),
+      h("article",{class:"panel stack"},h("span",{class:"eyebrow"},"Le sujet"),h("p",{class:"def",style:"font-size:1.3rem"},sujet),h("p",null,h("span",{class:"tag"},`Tu es ${camp.toUpperCase()}`))),plan];
+    if(fini){const texte=PARTIES_DISCOURS.map(x=>`${x.t.toUpperCase()} : ${rep[x.k]}`).join("\n");const out=h("div",{class:"stack"},h("div",{class:"thinking"},h("span",{class:"dots",html:"<i></i><i></i><i></i>"}),"Le juge lit ton plaidoyer…"));
+      root.replaceChildren(...tete,h("article",{class:"panel stack",style:"margin-top:14px"},PARTIES_DISCOURS.map(x=>h("p",{class:"small"},h("b",null,x.t+" · "),rep[x.k]))),out);
+      evaluate(`Exercice « Le plaidoyer en 5 temps » (La joute). Sujet : « ${sujet} ». La personne défend le camp ${camp.toUpperCase()}.\nSon plaidoyer, partie par partie :\n${texte}\nÉvalue si chaque partie joue son rôle : l'exorde capte l'attention et annonce la position ; la narration expose des faits brièvement ; l'argumentation donne des arguments ordonnés et appuyés ; la réfutation annonce une objection et la renverse ; la péroraison conclut avec émotion et une phrase qui reste. Évalue aussi le vocabulaire et l'enchaînement. Dans "conseil", nomme la partie la plus réussie et celle à travailler. Critères : Exorde, Narration, Argumentation, Réfutation, Péroraison.`)
+        .then(r=>{out.replaceChildren(feedback(r,texte,(r,t,win)=>{addPlumes(win?r.note+5:3,"plaidoyer en 5 temps");return null}),
+            h("div",{class:"row",style:"margin-top:12px"},h("button",{class:"btn primary",type:"button",onclick:()=>{camp=camp==="pour"?"contre":"pour";k=0;rep={};fini=false;draw();window.scrollTo(0,0)}},"Défendre l'autre camp"),h("button",{class:"btn ghost",type:"button",onclick:()=>{sujet=pick(DEBATS.filter(x=>x!==sujet));camp=Math.random()<.5?"pour":"contre";k=0;rep={};fini=false;draw();window.scrollTo(0,0)}},"Un autre sujet")));
+          saveTexte({consigne:`Plaidoyer en 5 temps (${camp}) : ${sujet}`,texte,note:r.note,corrige:r.corrige,version:r.version,conseil:r.conseil})})
+        .catch(e=>out.replaceChildren(h("p",{class:"note"},errText(e))));return}
+    const id="pl"+(++uid);const ta=h("textarea",{id,placeholder:p.ph});ta.value=rep[p.k]||"";const partial=h("div",{class:"partial"});const mic=micButton(ta,partial);
+    const lecon=LECONS.find(l=>l.id===p.k);
+    root.replaceChildren(...tete,
+      h("article",{class:"panel stack",style:"margin-top:14px"},h("span",{class:"eyebrow"},`Partie ${k+1} sur 5`),h("h3",null,p.t),h("p",{class:"small"},p.d),
+        lecon?h("details",{class:"aide-partie"},h("summary",null,"Revoir la leçon"),h("p",{class:"small"},lecon.expl),h("p",{class:"ex"},lecon.exemple)):null),
+      h("div",{class:"answer",style:"margin-top:14px"},h("label",{for:id},p.t),ta,partial,
+        h("div",{class:"row"},mic,k?h("button",{class:"btn ghost",type:"button",onclick:()=>{rep[p.k]=ta.value.trim();k--;draw()}},"Partie précédente"):null,
+          h("button",{class:"btn primary",type:"button",onclick:async()=>{const t=ta.value.trim();if(!t){toast("Écris ou dis au moins une phrase.");return}if(DICT?.active())await DICT.stop().catch(()=>{});rep[p.k]=t;if(k<4)k++;else fini=true;draw();window.scrollTo(0,0)}},k<4?"Partie suivante":"Faire juger mon plaidoyer")),
+        h("p",{class:"reassure"},"Prends ton temps : une ou deux phrases par partie suffisent.")))};
+  draw();return root}
+function vDebat(){const m=modeDebat||(viaChemin("debat")&&modeVoie("debat")==="plaidoyer"?"plaidoyer":"joute");modeDebat=null;if(m==="plaidoyer")return vPlaidoyer();
+  const v=vDebatBase();const lien=h("button",{class:"tempo-lien plaidoyer-lien",type:"button",onclick:()=>{modeDebat="plaidoyer";render()}},h("span",{class:"eyebrow"},"Nouveau"),h("strong",null,"Le plaidoyer en 5 temps"),h("span",{class:"small muted"},"Exorde, narration, argumentation, réfutation, péroraison : construis ton discours, puis défends l'autre camp."));
+  const ins=()=>{const hd=v.querySelector(".view-head");if(hd&&!v.querySelector(".plaidoyer-lien")&&!v.querySelector(".chat"))hd.after(lien)};ins();new MutationObserver(ins).observe(v,{childList:true});return v}
 
 /* ---------- Mes textes ---------- */
 function vTextes(){
