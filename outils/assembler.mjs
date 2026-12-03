@@ -27,8 +27,7 @@ function retouche(nom, avant, apres) {
 // Les plumes (prix, gains, packs, offre de bienvenue) sont réglées dans la maquette :
 // l'appli les reprend telles quelles. Le serveur ne fait que vérifier les plafonds.
 
-// 0. Pubs : 3 plumes par pub, jusqu'à 6 par jour (choix de Maawa le 3 décembre ; le serveur applique les mêmes chiffres).
-retouche("réglage des pubs", "GAIN_PUB=5,PUBS_JOUR=3;", "GAIN_PUB=3,PUBS_JOUR=6;");
+// 0. Pubs : 3 plumes par pub, jusqu'à 6 par jour, réglé dans la maquette (le serveur applique les mêmes chiffres).
 
 // 0 bis. Messages des corrections au-delà des gratuites du jour.
 retouche("message plumes manquantes", `cancelled:"Correction annulée."`,

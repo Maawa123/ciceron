@@ -857,6 +857,16 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
 .grand-plume{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);border:2px solid var(--gold)}
 .grand-plume svg{width:54px;height:54px}
 @media (prefers-reduced-motion: no-preference){.grand-plume{animation:vo-respire 2.4s ease-in-out infinite}}
+.onglets-mode{margin:4px 0 14px}
+.silence-ligne{font-family:var(--display);font-size:1.45rem;line-height:2.1;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0}
+.silence-ligne .sm{padding:0 2px}
+.silence-ligne .sp{min-width:30px;height:32px;margin:0 2px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--muted);font:700 .95rem var(--body);padding:0 6px}
+.silence-ligne .sp.v1,.silence-ligne .sp.v2{border-style:solid;border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.silence-ligne .sp.juste,.silence-ligne .sp.proche{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+.silence-ligne .sp.manque{border:1px dashed var(--gold);color:var(--gold);background:none}
+.silence-ligne .sp.trop{opacity:.55}
+.silence-ligne .sp:disabled{cursor:default}
+.carte-technique{border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -894,8 +904,10 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* Un élément absent (null) ne doit jamais s'afficher comme le mot « null ». */
-["replaceChildren","append","prepend"].forEach(n=>{const o=Element.prototype[n];Element.prototype[n]=function(...k){return o.apply(this,k.filter(x=>x!=null&&x!==false))}});
+/* Un élément absent (null) ne doit jamais s'afficher comme le mot « null ».
+   Les boutons « … (IA) » qui créent du contenu sont réservés à l'administration : les joueurs ne les voient pas. */
+const sansIA=x=>!(x&&x.tagName==="BUTTON"&&/\(IA\)$/.test(x.textContent));
+["replaceChildren","append","prepend"].forEach(n=>{const o=Element.prototype[n];Element.prototype[n]=function(...k){return o.apply(this,k.filter(x=>x!=null&&x!==false&&sansIA(x)))}});
 
 /* Écran d'ouverture : le visage de Cicéron se trace d'un seul trait */
 (function(){const sp0=document.getElementById("splash");if(!sp0)return;const modele=sp0.cloneNode(true);let vu=false;try{vu=sessionStorage.getItem("ciceron-splash")==="1";sessionStorage.setItem("ciceron-splash","1")}catch(e){}
@@ -1440,7 +1452,7 @@ function render(){
   const onglet=cle==="chemin"?"home":ONGLETS.includes(cle)&&cle!=="semaine"&&cle!=="classement"?cle:cle==="classement"?"salons":cle==="textes"?"carnet":cle==="semaine"?"home":(cle==="dico"||cle==="reglages")?null:"salons";
   document.querySelectorAll(".tabbar a").forEach(a=>a.classList.toggle("on",a.dataset.tab===onglet));
   if(/^duel[A-Za-z0-9]{6}$/.test(v)){S.invite=v.slice(4).toUpperCase();save();history.replaceState(null,"","#duels");return render()}
-  const f={chemin:vChemin,boutique:vBoutique,interdit:()=>vJeu("interdit"),proces:()=>vJeu("proces"),repartie:()=>vJeu("repartie"),diner:()=>vJeu("diner"),sophismes:()=>vJeu("sophismes"),palais:vPalais,bannis:()=>vJeu("bannis"),histoires:()=>vCartes("histoires"),auteurs:()=>vCartes("auteurs"),quizculture:vQuizCulture,duels:vDuels,mots:vMots,registres:vRegistres,expressions:vExpressions,pitch:vPitch,briques:vBriques,diction:vDiction,voix:vVoix,motjuste:vMotJuste,miroir:vMiroir,debat:vDebat,bienvenue:vOnboarding,salons:vSalons,evolution:vEvolution,situations:vSituations,tempo:vTempo,revision:vRevision,echauffement:vEchauffement,defi:vDefi,ecole:vEcole,classement:vClassement,carnet:()=>vCarnetComplet("mots"),textes:()=>vCarnetComplet("textes"),grandquiz:vGrandQuiz,semaine:vSemaine,reglages:vReglages}[v]||vHome;
+  const f={accroche:vAccroche,chemin:vChemin,boutique:vBoutique,interdit:()=>vJeu("interdit"),proces:()=>vJeu("proces"),repartie:()=>vJeu("repartie"),diner:()=>vJeu("diner"),sophismes:()=>vJeu("sophismes"),palais:vPalais,bannis:()=>vJeu("bannis"),histoires:()=>vCartes("histoires"),auteurs:()=>vCartes("auteurs"),quizculture:vQuizCulture,duels:vDuels,mots:vMots,registres:vRegistres,expressions:vExpressions,pitch:vPitch,briques:vBriques,diction:vDiction,voix:vVoix,motjuste:vMotJuste,miroir:vMiroir,debat:vDebat,bienvenue:vOnboarding,salons:vSalons,evolution:vEvolution,situations:vSituations,tempo:vTempo,revision:vRevision,echauffement:vEchauffement,defi:vDefi,ecole:vEcole,classement:vClassement,carnet:()=>vCarnetComplet("mots"),textes:()=>vCarnetComplet("textes"),grandquiz:vGrandQuiz,semaine:vSemaine,reglages:vReglages}[v]||vHome;
   if(entreePayee!==v)entreePayee=null;cadeauDuJour();
   const vue=(!S.profil&&cle!=="reglages"&&cle!=="bienvenue")?vOnboarding:(DEBLOC[v]&&!debloque(v))?()=>vVerrou(v):(COUT[v]&&entreePayee!==v&&!gratuitVoie(v))?()=>vEntree(v):f;
   document.body.classList.toggle("en-onb",vue===vOnboarding);
@@ -1889,7 +1901,7 @@ Sa réponse : """${t}"""
 }
 
 /* ---------- Diction douce ---------- */
-function vDiction(){
+function vDictionLire(){
   const root=h("div");let i=0;
   const draw=()=>{const p=DICTION[i];
     const parts=p.t.split("/");const phrase=h("p",{class:"phrase"});parts.forEach((x,j)=>{phrase.append(x.trim());if(j<parts.length-1)phrase.append(h("span",{class:"p","aria-label":"pause"},"/"))});
@@ -2507,7 +2519,7 @@ const LECONS=[
  consigne:"On te dit : « Soit tu parles parfaitement, soit tu te tais. » Déjoue ce faux choix avec calme et propose une troisième voie.",technique:"la parade au faux choix (fausse alternative)"},
 ];
 const BIOS={"Jules César":"Jules César (100-44 av. J.-C.), général et homme d'État romain, est célèbre pour ses formules brèves et ses récits de guerre d'une grande clarté.","Schopenhauer":"Arthur Schopenhauer (1788-1860) est un philosophe allemand. Dans L'Art d'avoir toujours raison, il décrit avec ironie les ruses des débatteurs de mauvaise foi, pour apprendre à s'en défendre.","Aristote":"Aristote (384-322 av. J.-C.) est un philosophe grec, élève de Platon. Sa Rhétorique est le premier grand traité sur l'art de convaincre.","Démosthène":"Démosthène (384-322 av. J.-C.) est le plus grand orateur de la Grèce antique. Enfant, il bégayait : il est devenu orateur à force de travail."};
-function vEcole(){
+function vEcoleBase(){
   const root=h("div");let cur=null;if(cibleActive()?.lecon){cur=LECONS.find(l=>l.id===cible.lecon)||null;cible=null}
   const draw=()=>{
     if(!cur){
@@ -3286,7 +3298,7 @@ function aideBriques(){return h("details",{class:"aide-briques"},h("summary",nul
    Chaque jour, 5 cases : l'échauffement, les mots du jour, puis 3 jeux sur le thème du jour.
    Une journée finie ouvre un coffre ; 5 journées dans la semaine franchissent l'arc et font monter de rang.
    Le chemin du jour est gratuit. Les plumes servent aux extras. */
-const PROG_SEM=[["motjuste","bannis","registres"],["diction","voix","miroir"],["interdit","proces","repartie"],["sophismes","debat","pitch"],["expressions","situations","tempo"],["diner","quizculture","ecole"],["grandquiz","palais","defi"]];
+const PROG_SEM=[["motjuste","bannis","registres"],["diction","voix","miroir"],["interdit","proces","repartie"],["sophismes","debat","pitch"],["expressions","accroche","situations"],["diner","quizculture","ecole"],["grandquiz","palais","defi"]];
 const JOURS_SEM=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const THEMES_SEM=["La clarté","La voix","Les jeux","Convaincre","Le style","La culture","Le grand jour"];
 const QUARTIERS=["Le Forum","La Curie du Sénat","Le Colisée","Les jardins de Salluste","L'aqueduc","Le Capitole"];
@@ -3418,7 +3430,7 @@ function vChemin(embarque){
         let st=fait?"fait":avant?"vide":passe?"attente":auj?"":"futur";
         if(auj&&!fait&&it.id===ici&&!actuel){st="ici";actuel=it}
         x+=`<button class="vo-case ${st}" type="button" style="left:${it.x}px;top:${y}px" data-d="${it.d}" data-k="${it.k}" aria-label="${nomJeu(it.id)}${fait?" (fait)":""}">${icVoie(it.id,st==="ici"?1.8:1.6)}</button>`;
-        if(auj)x+=`<span class="vo-etiq${st==="ici"?" ici":""}" style="left:${it.x}px;top:${y}px">${nomJeu(it.id)}</span>`;
+        if(auj)x+=`<span class="vo-etiq${st==="ici"?" ici":""}" style="left:${it.x}px;top:${y}px">${nomCase(it.id,it.d)}</span>`;
         if(it.borne){const gauche=it.x>cx;const bx=gauche?Math.max(4,it.x-210):Math.min(W-136,it.x+78);const att=passe&&!avant&&!jourFini(it.d);
           x+=`<div class="vo-borne${auj?" auj":""}" style="left:${bx}px;top:${y}px"><b>${JOURS_SEM[it.j]}</b><span>${THEMES_SEM[it.j]}</span><span>${dateCourte(it.d)}</span>${att?"<em>En attente</em>":""}</div>`}}
       else if(it.type==="coffre"){if(it.d<v.debut)continue;const o=!!v.coffres[it.d];const pret=!o&&jourFini(it.d);
@@ -3449,7 +3461,7 @@ function vChemin(embarque){
     else texte=`Elle t'attend ${JOURS_SEM[j].toLowerCase()} ${dateCourte(d)}.`;
     mk("Fermer",false,ferme);
     fiche.replaceChildren(h("div",{class:"vo-fiche-in"},h("div",{class:"vo-med",style:`background:${fait?"var(--gold)":ici||passe&&!avant?"var(--accent)":"var(--veine)"}`,html:icVoie(id)}),
-      h("div",null,h("span",{class:"vo-eb"},`${JOURS_SEM[j]} · ${THEMES_SEM[j]} · case ${k+1} sur 5`),h("h2",null,nomJeu(id)),h("p",null,texte),h("div",{class:"row"},B))));
+      h("div",null,h("span",{class:"vo-eb"},`${JOURS_SEM[j]} · ${THEMES_SEM[j]} · case ${k+1} sur 5`),h("h2",null,nomJeu(id)),modeVoie(id,d)?h("span",{class:"tag"},NOMS_MODES[modeVoie(id,d)]):null,h("p",null,texte),h("div",{class:"row"},B))));
     fiche.classList.add("on")};
   plan.addEventListener("click",e=>{const c=e.target.closest(".vo-case");if(c){ouvrir(c.dataset.d,+c.dataset.k);return}
     const co=e.target.closest(".vo-coffre");if(co){const d=co.dataset.c;if(v.coffres[d]){toast("Ce coffre est déjà ouvert.");return}
@@ -3593,6 +3605,162 @@ function vPremierJeu(){const root=h("div",{class:"onb premier"});let i=0,rate=nu
   draw();return root}
 function vOnboarding(){return S.premier||S.prefs?vQuestionnaire():vPremierJeu()}
 
+
+/* ---------- Figures, accroche et silence (v59) : enrichir l'école, les mises en situation et la diction ----------
+   Tous les textes sont originaux. Les seules citations sont des classiques du domaine public, signalées comme telles. */
+LECONS.push(
+{id:"gradation",reco:["« Il a douté, il a hésité, puis il a tout osé. »","« Il a osé, puis il a un peu douté. »","« Il a hésité, et voilà. »","Chaque étape monte d'un cran : douter, hésiter, oser."],maitre:"Charles de Gaulle",titre:"La gradation",
+ expl:"La gradation enchaîne des mots ou des idées de plus en plus forts, comme les marches d'un escalier. L'auditoire monte avec toi jusqu'au sommet. En 1944, de Gaulle salue un « Paris outragé, Paris brisé, Paris martyrisé, mais Paris libéré » : chaque mot pèse plus lourd que le précédent, jusqu'au renversement final.",
+ exemple:"« Ce projet nous a intrigués, puis séduits, et finalement il nous a conquis. »",
+ consigne:"Raconte en une ou deux phrases un moment qui t'a ému, avec au moins trois mots de plus en plus forts.",technique:"la gradation (au moins trois termes d'intensité croissante)"},
+{id:"accumulation",reco:["« Dans son sac : des clés, des tickets, un livre corné, trois stylos, une pomme et tout un été. »","« Dans son sac, il y avait des choses. »","« Son sac était plein. »","L'énumération déborde, et le dernier élément surprend."],maitre:"Victor Hugo",titre:"L'accumulation",
+ expl:"L'accumulation aligne une série de mots ou de détails pour donner une impression d'abondance, d'élan ou de trop-plein. Victor Hugo en raffolait dans ses romans. Astuce d'orateur : garde pour la fin l'élément le plus inattendu, il fera sourire ou frapper.",
+ exemple:"« Le marché du samedi, c'est des cris, des couleurs, des odeurs de fraises, des rires d'enfants et le temps qui s'arrête. »",
+ consigne:"Décris ton lieu préféré en une phrase qui accumule au moins cinq détails, avec une surprise à la fin.",technique:"l'accumulation (au moins cinq éléments, avec une chute)"},
+{id:"metaphore",reco:["« Ce dossier est une montagne : avançons pas à pas jusqu'au sommet. »","« Ce dossier est très gros et difficile. »","« Ce dossier, c'est compliqué. »","L'image de la montagne rend l'idée visible et donne la méthode."],maitre:"Martin Luther King",titre:"La métaphore",
+ expl:"La métaphore dit une chose avec l'image d'une autre, sans « comme ». Une bonne image vaut un long discours : on la voit, on s'en souvient. Martin Luther King parlait d'une promesse restée « chèque sans provision » pour faire sentir une injustice. Choisis une image simple, et file-la sur deux ou trois phrases.",
+ exemple:"« Ton premier discours, c'est un pont suspendu : on a peur de la première planche, puis on traverse en regardant le paysage. »",
+ consigne:"Explique ce qu'est le trac en deux ou trois phrases, avec une seule image que tu prolonges.",technique:"la métaphore (une image sans « comme », si possible filée)"},
+{id:"chiasme",reco:["« Il ne faut pas parler pour briller, il faut briller pour mieux parler. »","« Il faut parler et briller. »","« Briller, c'est bien quand on parle. »","Les mêmes mots reviennent en ordre inversé : parler, briller / briller, parler."],maitre:"Molière",titre:"Le chiasme",
+ expl:"Le chiasme reprend deux idées en inversant leur ordre : A B, puis B A. Ce croisement surprend l'oreille et donne à la phrase l'allure d'une maxime. Chez Molière, un personnage de L'Avare lance : « il faut manger pour vivre et non pas vivre pour manger ».",
+ exemple:"« On ne travaille pas pour se reposer : on se repose pour mieux travailler. »",
+ consigne:"Invente une maxime sur l'amitié ou le travail, construite en chiasme.",technique:"le chiasme (deux termes repris en ordre inversé)"},
+{id:"litote",reco:["« Ce n'est pas la pire idée que j'aie entendue. » (pour dire qu'elle est bonne)","« C'est une très bonne idée, vraiment excellente. »","« Elle est bien, ton idée. »","On dit moins pour faire entendre plus, avec élégance."],maitre:"Pierre Corneille",titre:"La litote",
+ expl:"La litote dit moins pour faire entendre plus. C'est l'arme des gens polis et des timides élégants. Dans Le Cid, Chimène avoue son amour par un simple « Va, je ne te hais point ». Elle permet de complimenter, de critiquer ou d'avouer en douceur.",
+ exemple:"« Ce gâteau n'est pas désagréable du tout » (il est délicieux). « Ce n'était pas ma meilleure présentation » (elle était ratée).",
+ consigne:"Fais un compliment à quelqu'un, puis une petite critique, chaque fois avec une litote.",technique:"la litote (dire moins pour suggérer plus, souvent par une négation)"},
+{id:"hyperbole",reco:["« Je t'ai attendu mille ans devant cette boulangerie ! »","« Je t'ai attendu dix minutes. »","« Je t'ai attendu un moment. »","L'exagération est évidente : elle fait sourire et marque l'esprit."],maitre:"Victor Hugo",titre:"L'hyperbole",
+ expl:"L'hyperbole exagère volontairement pour frapper l'esprit ou faire sourire. Le public sait que ce n'est pas à prendre au pied de la lettre, et c'est ce qui rend la phrase vivante. À doser : une hyperbole bien placée réveille un discours, dix l'épuisent.",
+ exemple:"« Ce dossier, je l'ai relu un million de fois, je pourrais le réciter en dormant. »",
+ consigne:"Raconte en deux phrases une petite galère du quotidien, avec une hyperbole qui fait sourire.",technique:"l'hyperbole (une exagération volontaire et visible)"});
+Object.assign(BIOS,{"Molière":"Molière (1622-1673), auteur et comédien, a fait rire la cour et la ville avec ses comédies, où chaque réplique sonne juste.","Pierre Corneille":"Pierre Corneille (1606-1684), dramaturge, est l'auteur du Cid, dont plusieurs vers sont devenus des proverbes."});
+
+/* Le jeu des figures : reconnaître, puis dire */
+const FIGURES_NOMS={anaphore:"L'anaphore",ternaire:"Le rythme ternaire",antithese:"L'antithèse",question:"La question rhétorique","pretérition":"La prétérition",gradation:"La gradation",accumulation:"L'accumulation",metaphore:"La métaphore",chiasme:"Le chiasme",litote:"La litote",hyperbole:"L'hyperbole"};
+const FIGURES_EX=[
+ {f:"anaphore",p:"« Chaque matin, je me lève. Chaque matin, j'y crois. Chaque matin, j'avance. »"},
+ {f:"anaphore",p:"« Ce quartier, je l'ai aimé enfant. Ce quartier, je l'ai quitté jeune. Ce quartier, je le retrouve aujourd'hui. »"},
+ {f:"ternaire",p:"« Soyez clairs, soyez brefs, soyez sincères. »"},
+ {f:"ternaire",p:"« Elle est arrivée, elle a écouté, elle a convaincu. »"},
+ {f:"antithese",p:"« Ce qui est facile à dire est difficile à faire. »"},
+ {f:"antithese",p:"« Il parle peu, mais il dit beaucoup. »"},
+ {f:"question",p:"« Qui, parmi nous, n'a jamais eu peur de prendre la parole ? »"},
+ {f:"question",p:"« Faut-il vraiment attendre d'être parfait pour commencer ? »"},
+ {f:"pretérition",p:"« Je ne vous parlerai pas de ses retards, ni de ses oublis, ni de ses excuses improbables. »"},
+ {f:"gradation",p:"« Ce livre m'a plu, puis passionné, et finalement bouleversé. »"},
+ {f:"gradation",p:"« Un murmure, puis une rumeur, puis une clameur. »"},
+ {f:"accumulation",p:"« Il a tout apporté : des chaises, des nappes, des bougies, des fleurs, un gâteau et même un accordéon. »"},
+ {f:"accumulation",p:"« La ville au réveil : des klaxons, des cafés, des volets qui claquent, des pigeons et des retardataires. »"},
+ {f:"metaphore",p:"« Cette réunion était un champ de mines. »"},
+ {f:"metaphore",p:"« Sa voix est un fil d'or qui tient toute la salle. »"},
+ {f:"chiasme",p:"« Il faut savoir écouter pour parler, et parler pour qu'on nous écoute. »"},
+ {f:"chiasme",p:"« On ne lit pas pour oublier le monde, on lit pour que le monde ne nous oublie pas. »"},
+ {f:"litote",p:"« Ce n'est pas mal du tout » (pour dire que c'est excellent)."},
+ {f:"litote",p:"« Il n'est pas tout à fait inconnu ici » (tout le monde le connaît)."},
+ {f:"hyperbole",p:"« J'ai une faim de loup, je mangerais un éléphant. »"},
+ {f:"hyperbole",p:"« Il y avait un monde fou, des milliers de gens dans la cuisine. »"}];
+function jeuFigures(onDire){const wrap=h("div",{class:"stack"});const lot=tirage(FIGURES_EX,5);const noms=Object.keys(FIGURES_NOMS);
+  const qs=lot.map(x=>({q:x.p,bonne:FIGURES_NOMS[x.f],autres:shuffle(noms.filter(n=>n!==x.f)).slice(0,3).map(n=>FIGURES_NOMS[n]),aide:`C'est ${FIGURES_NOMS[x.f].toLowerCase()}. ${(LECONS.find(l=>l.id===x.f)?.expl||"").split(". ")[0]}.`}));
+  wrap.append(h("article",{class:"panel stack"},h("span",{class:"eyebrow"},"1. Reconnais la figure"),h("p",{class:"small muted"},"Cinq phrases, touche le nom de la figure. Sans chrono."),
+    quizCompr(qs,b=>{const f=lot[Math.floor(Math.random()*lot.length)].f;const l=LECONS.find(x=>x.id===f);
+      if(b)addPlumes(b,"figures reconnues");
+      wrap.append(h("article",{class:"panel stack",style:"margin-top:14px"},h("span",{class:"eyebrow"},"2. À toi de la dire"),h("h3",null,FIGURES_NOMS[f]),h("p",{class:"small"},l.consigne),
+        h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>onDire(l)},"Je la dis à voix haute")))})));
+  return wrap}
+
+/* Capter l'attention : le jeu des premières phrases */
+const ACCROCHES=[
+ {ctx:"Tu ouvres ton exposé sur le sommeil devant ta classe.",o:["« Cette nuit, pendant que vous dormiez, votre cerveau a fait le ménage. »","« Bonjour, aujourd'hui je vais vous parler du sommeil. »","« Alors, euh, le sommeil, c'est important. »"],b:0,why:"Une image surprenante crée une petite énigme : le public veut savoir la suite."},
+ {ctx:"Tu portes un toast pour les trente ans de ta meilleure amie.",o:["« Bon, je ne suis pas doué pour les discours. »","« Il y a quinze ans, une fille m'a prêté un stylo. Elle ne l'a jamais récupéré, mais elle a gagné une amie pour la vie. »","« Joyeux anniversaire, voilà. »"],b:1,why:"Une anecdote précise et tendre installe tout de suite l'émotion. Et on ne s'excuse jamais en ouverture."},
+ {ctx:"Tu présentes un projet en réunion à une équipe pressée.",o:["« Je vais essayer d'être rapide, désolé de vous prendre du temps. »","« Il y a plusieurs choses à dire, je commence par le contexte. »","« Et si nous pouvions gagner deux heures par semaine, chacun, dès lundi ? »"],b:2,why:"Une question qui promet un bénéfice concret capte une équipe pressée mieux que des excuses."},
+ {ctx:"Tu commences un entretien d'embauche : « Présentez-vous. »",o:["« Depuis toute petite, je démonte les choses pour comprendre comment elles marchent. Aujourd'hui, c'est ce que je fais avec les projets. »","« Alors, je m'appelle… j'ai fait des études de… »","« Tout est dans mon CV, en fait. »"],b:0,why:"Un fil personnel, puis le lien avec le poste : on se souvient de toi, pas d'une liste."},
+ {ctx:"Tu prends la parole au mariage de ton frère.",o:["« Je ne vais pas être long. »","« Mon frère m'a appris trois choses : nager, mentir à nos parents, et aimer sans compter. Ce soir, on parle de la troisième. »","« Bonsoir à tous et merci d'être venus. »"],b:1,why:"Le rythme ternaire et la chute drôle puis tendre donnent le ton de tout le discours."},
+ {ctx:"Tu ouvres une conférence sur l'écologie dans ta ville.",o:["« L'écologie est un sujet très important de nos jours. »","« Regardez l'arbre devant cette salle. Il a cent ans. Il a vu passer trois générations : et nous, que lui laisserons-nous ? »","« Je vais vous présenter quelques chiffres. »"],b:1,why:"Partir d'un objet que tout le monde peut voir rend le sujet concret et proche."},
+ {ctx:"Tu fais une présentation de fin de stage.",o:["« Six mois, quatre projets, et une seule question qui m'a suivie partout : comment faire simple ? »","« Voici ma présentation de stage. »","« Je n'ai pas eu beaucoup de temps pour préparer. »"],b:0,why:"Des chiffres courts puis une question fil rouge : le public sait où tu l'emmènes."},
+ {ctx:"Tu interviens dans une réunion de parents d'élèves.",o:["« Je voulais juste dire un petit truc rapide. »","« Je ne suis pas d'accord avec tout ce qui a été dit. »","« Nous voulons tous la même chose : des enfants qui aiment aller à l'école. Alors parlons de la cantine. »"],b:2,why:"Commencer par ce qui rassemble avant d'aborder ce qui fâche : on t'écoute au lieu de se défendre."}];
+const TECHNIQUES_ACCROCHE=[
+ {k:"question",t:"La question",d:"Une question qui fait réfléchir chacun, en silence, à sa propre réponse.",ex:"« Qui se souvient de son premier jour d'école ? »"},
+ {k:"anecdote",t:"L'anecdote",d:"Un petit moment vrai, précis, avec un lieu ou un détail : on entre dans ton histoire.",ex:"« Mardi dernier, dans le métro, une dame m'a demandé l'heure… »"},
+ {k:"chiffre",t:"Le chiffre surprenant",d:"Un nombre inattendu, puis ce qu'il veut dire pour ton public.",ex:"« Nous passons en moyenne quatre ans de notre vie à chercher nos clés. »"},
+ {k:"image",t:"L'image",d:"Une image ou une comparaison que tout le monde voit dans sa tête.",ex:"« Ce projet, c'est une graine : petite aujourd'hui, forêt demain. »"},
+ {k:"promesse",t:"La promesse",d:"Dire tout de suite ce que le public va gagner à t'écouter.",ex:"« Dans cinq minutes, vous saurez dire non sans vous fâcher avec personne. »"},
+ {k:"silence",t:"Le silence",d:"Avant le premier mot : deux secondes de silence, le regard sur la salle. Puis une phrase courte et forte.",ex:"(silence… on regarde la salle) « Merci. »"}];
+const nomTechnique=k=>TECHNIQUES_ACCROCHE.find(x=>x.k===k)?.t||k;
+function vAccroche(){const root=h("div");const TAILLE=3;let m=null;
+  const nouvelle=()=>{const sits=tirage(ACCROCHES,TAILLE);const techs=shuffle(TECHNIQUES_ACCROCHE).slice(0,TAILLE);m={i:0,sits,techs,choisi:null,notes:Array(TAILLE).fill(null)}};nouvelle();
+  const lede="La première phrase décide si l'on t'écoute. Six portes d'entrée : la question, l'anecdote, le chiffre surprenant, l'image, la promesse et le silence. Jamais d'excuse en ouverture.";
+  const draw=()=>{
+    const points=h("div",{class:"points"},m.sits.map((_,k)=>h("i",{class:k<m.i?(m.notes[k]!=null&&m.notes[k]>=SEUIL?"ok":"vu"):k===m.i?"ici":""})));
+    if(m.i>=TAILLE){const f=m.notes.filter(n=>n!=null);const moy=f.length?Math.round(f.reduce((a,b)=>a+b,0)/f.length*10)/10:0;
+      root.replaceChildren(head("Capter l'attention",lede),h("article",{class:"panel stack"},h("span",{class:"eyebrow"},"Partie terminée"),h("h3",null,f.length?`Moyenne de tes accroches : ${String(moy).replace(".",",")}/10`:"Partie terminée"),
+        h("div",{class:"stack",style:"gap:4px"},m.sits.map((x,k)=>h("p",{class:"small"},h("b",null,nomTechnique(m.techs[k].k))," · ",x.ctx.replace(/\.$/,"")," : ",m.notes[k]==null?"passée":`${m.notes[k]}/10`))),
+        h("p",{class:"small muted"},"Garde tes meilleures accroches en tête : elles servent partout, du toast à l'entretien."),
+        h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{nouvelle();draw();window.scrollTo(0,0)}},"Nouvelle partie")));return}
+    const x=m.sits[m.i],tq=m.techs[m.i],ok=m.choisi===x.b;
+    const suivant=()=>{m.i++;m.choisi=null;draw();window.scrollTo(0,0)};
+    root.replaceChildren(head("Capter l'attention",lede),points,
+      h("article",{class:"panel stack"},h("span",{class:"eyebrow"},`Manche ${m.i+1} sur ${TAILLE} · la situation`),h("p",{class:"def",style:"font-size:1.25rem"},x.ctx),
+        h("span",{class:"eyebrow"},"1. Quelle ouverture capte le mieux l'attention ?"),
+        h("div",{class:"stack",style:"gap:8px"},x.o.map((o,k)=>h("button",{type:"button",class:"btn choix-q"+(m.choisi!=null&&k===x.b&&ok?" bon":m.choisi===k&&!ok?" faux":""),style:"justify-content:flex-start;text-align:left",disabled:ok,onclick:()=>{m.choisi=k;draw()}},o))),
+        m.choisi!=null?h("p",{class:"small"},ok?"Bien vu ! "+x.why:"Pas tout à fait. Relis-les à voix haute : laquelle donne envie d'entendre la suite ?"):null),
+      ok?h("article",{class:"panel stack carte-technique",style:"margin-top:14px"},h("span",{class:"eyebrow"},"2. Ta porte d'entrée"),h("h3",null,tq.t),h("p",{class:"small"},tq.d),h("p",{class:"ex"},tq.ex)):null,
+      ok?h("div",{style:"margin-top:14px"},answerBox({label:`À toi : invente la première phrase de cette prise de parole avec « ${tq.t.toLowerCase()} », puis dis-la à voix haute.`,placeholder:"Ta première phrase…",
+        build:t=>`Jeu « Capter l'attention » : la personne invente la première phrase d'une prise de parole. Situation : ${x.ctx}\nTechnique demandée : ${tq.t} (${tq.d})\nSa première phrase : """${t}"""\nÉvalue uniquement cette ouverture : la technique demandée est-elle bien employée (si elle est absente, la note ne dépasse pas 5) ? Capte-t-elle l'attention ? Est-elle claire, adaptée à la situation, élégante ? Pénalise les excuses et les annonces plates (« je vais vous parler de »). Pour le silence, juge la force de la phrase courte qui suit. Critères : Technique, Accroche, Élégance. Dans "version", propose une autre accroche avec la même technique.`,
+        onResult:(r,t,win)=>{m.notes[m.i]=Math.max(m.notes[m.i]??0,r.note);if(win)addPlumes(r.self?5:r.note,"belle accroche");return h("button",{class:"btn primary",type:"button",onclick:suivant},m.i+1<TAILLE?"Manche suivante":"Voir le bilan")}})):null,
+      !ok?null:h("button",{class:"btn ghost",type:"button",style:"margin-top:10px",onclick:suivant},"Passer cette manche"))};
+  draw();return root}
+
+/* Le silence qui parle : placer ses pauses */
+const SILENCES=[
+ {t:"Mesdames et messieurs, | ce soir, || je ne vais pas vous parler de chiffres. || Je vais vous parler de vous.",c:"Ouvrir un discours"},
+ {t:"J'ai longtemps cru | que parler en public | n'était pas pour moi. || Je me trompais.",c:"Un aveu"},
+ {t:"Il y a trois raisons | de dire oui : | le temps, | l'argent, || et le plaisir.",c:"Une énumération"},
+ {t:"Je ne sais pas | ce que demain nous réserve. || Mais je sais | avec qui | je veux le vivre.",c:"Un toast"},
+ {t:"Vous attendiez | une solution miracle ? || Il n'y en a pas. || Il y a mieux : | une méthode.",c:"Une question, puis la réponse"},
+ {t:"Le plus difficile | n'est pas de commencer. || Le plus difficile, | c'est de continuer | quand personne ne regarde.",c:"Une maxime"},
+ {t:"Merci | pour votre écoute, || pour vos questions, || et surtout | pour votre patience.",c:"Conclure"},
+ {t:"Ce jour-là, | j'ai ouvert la porte, | j'ai vu la salle pleine, || et j'ai souri.",c:"Un récit"}];
+function lireSilence(x){const mots=[],pauses=[];x.t.split(" ").forEach(w=>{if(w==="|"||w==="||"){pauses[mots.length-1]=w.length}else mots.push(w)});return{mots,pauses}}
+function vSilence(onglets){const root=h("div");let x=pick(SILENCES),mes={},compare=false;
+  const draw=()=>{const{mots,pauses}=lireSilence(x);
+    const ligne=h("p",{class:"silence-ligne"});
+    mots.forEach((m,k)=>{ligne.append(h("span",{class:"sm"},m));if(k<mots.length-1){const v=mes[k]||0,p=pauses[k]||0;
+      ligne.append(h("button",{type:"button",class:"sp"+(v?" v"+v:"")+(compare?(p&&v===p?" juste":p&&!v?" manque":!p&&v?" trop":p?" proche":""):""),"aria-label":v===2?"pause longue":v===1?"pause courte":"pas de pause",disabled:compare,onclick:()=>{mes[k]=((mes[k]||0)+1)%3;draw()}},v===2?"//":v===1?"/":compare&&p?(p===2?"//":"/"):"·"))}});
+    const nbJustes=Object.keys(pauses).filter(k=>mes[k]).length,nbProp=Object.keys(pauses).length;
+    const texteLu=mots.map((m,k)=>m+(pauses[k]===2?" … ":pauses[k]===1?", ":" ")).join("").replace(/,\s*([,.;:!?])/g,"$1").replace(/([.;:!?])\s*…/g,"$1 …");
+    root.replaceChildren(head("Diction douce","Le silence est la respiration d'un discours : il laisse le temps de comprendre, donne du poids au mot qui suit, et te laisse respirer. Rien n'est noté ici."),onglets,
+      h("article",{class:"panel stack"},h("span",{class:"eyebrow"},`Le silence qui parle · ${x.c}`),
+        h("p",{class:"small muted"},compare?"En doré, les pauses que je te propose. Il n'y a pas une seule bonne réponse : l'essentiel est de respirer et de laisser vivre les mots importants.":"Touche les petits points entre les mots : une fois pour une pause courte « / », deux fois pour une pause longue « // »."),
+        ligne,
+        compare?h("p",{class:"small"},`Tu as trouvé ${nbJustes} pause${nbJustes>1?"s":""} sur les ${nbProp} que je propose. Une pause longue avant le mot qui compte, c'est le secret des grands orateurs.`):null,
+        compare?null:h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{compare=true;draw()}},"Comparer avec ma proposition"),
+        compare?h("div",{class:"stack",style:"gap:10px"},h("span",{class:"eyebrow"},"Maintenant, lis-la à voix haute avec les pauses"),
+          h("div",{class:"row"},speakBtn(()=>texteLu,"Écouter avec les pauses",0.75)),
+          h("p",{class:"small muted"},"Pendant une pause longue, compte « un, deux » dans ta tête et regarde ton public. Comment ça s'est passé ?"),
+          h("div",{class:"row"},["J'ai osé le silence","Quelques accrocs, et alors ?","J'ai fait de mon mieux"].map(b=>h("button",{class:"btn",type:"button",onclick:()=>{addPlumes(5,"silence apprivoisé");x=pick(SILENCES.filter(y=>y!==x));mes={};compare=false;draw();window.scrollTo(0,0)}},b)))):null))};
+  draw();return root}
+
+/* Le chemin propose le nouveau mode le jour où le jeu tombe */
+const viaChemin=id=>{try{const t=today();return casesDu(t).includes(id)&&!faitLe(t,id)}catch(e){return false}};
+const modeVoie=(id,d)=>{const w=semaineNo(d||today());return id==="diction"?"silence":id==="ecole"?(w%2?"figures":null):null};
+const NOMS_MODES={silence:"Le silence qui parle",figures:"Le jeu des figures"};
+let modeDiction=null,modeEcole=null;
+function ongletsMode(liste,actif,choisir){return h("div",{class:"chips onglets-mode",role:"tablist"},liste.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":actif===k?"true":"false",class:"chip"+(actif===k?" on":""),onclick:()=>choisir(k)},l)))}
+function vDiction(){const m=modeDiction||"silence";modeDiction=null;
+  const on=ongletsMode([["silence","Le silence qui parle"],["lire","Lire en douceur"]],m,k=>{modeDiction=k;render()});
+  if(m==="silence")return vSilence(on);
+  const v=vDictionLire();const ins=()=>{const hd=v.querySelector(".view-head");if(hd&&!v.querySelector(".onglets-mode"))hd.after(on)};ins();new MutationObserver(ins).observe(v,{childList:true});return v}
+function vEcole(){const m=modeEcole||(viaChemin("ecole")&&!cibleActive()?.lecon&&modeVoie("ecole")==="figures"?"figures":"lecons");modeEcole=null;
+  if(m==="figures"){const root=h("div");
+    root.append(h("div",{class:"view-head"},h("button",{class:"back",type:"button",onclick:()=>{modeEcole="lecons";render()},html:ICON.back+"L'école des orateurs"}),h("span",{class:"eyebrow"},"L'école des orateurs"),h("h2",null,"Le jeu des figures"),h("p",{class:"lede"},"Les figures de style sont les outils des grands orateurs. D'abord tu les reconnais, puis tu en dis une à voix haute.")),
+      jeuFigures(l=>{cible={lecon:l.id,t:Date.now()};modeEcole="lecons";render()}));
+    return root}
+  const v=vEcoleBase();const lien=h("button",{class:"tempo-lien figures-lien",type:"button",onclick:()=>{modeEcole="figures";render()}},h("span",{class:"eyebrow"},"Nouveau"),h("strong",null,"Le jeu des figures"),h("span",{class:"small muted"},"Anaphore, gradation, chiasme, litote… Reconnais-les, puis dis-en une."));
+  const ins=()=>{const hd=v.querySelector(".view-head");if(hd&&!v.querySelector(".figures-lien")&&!v.querySelector(".orateur"))hd.after(lien)};ins();new MutationObserver(ins).observe(v,{childList:true});return v}
+MODULES.push({id:"accroche",t:"Capter l'attention",d:"Réussir la première phrase : une question, une anecdote, un chiffre, une image, une promesse ou un silence. Choisis la meilleure ouverture, puis invente la tienne.",tag:"Convaincre",ic:'<circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/>'});
+COURT.accroche="Réussir la première phrase.";COUT.accroche=5;
+{const sl=SALONS.find(x=>x[2].includes("debat"));if(sl&&!sl[2].includes("accroche"))sl[2].splice(1,0,"accroche")}
+const nomCase=(id,d)=>{const m=modeVoie(id,d);return nomJeu(id)+(m?" · "+NOMS_MODES[m]:"")};
 
 /* ---------- Mes textes ---------- */
 function vTextes(){
