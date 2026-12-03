@@ -3284,7 +3284,7 @@ const JOURS_SEM=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanch
 const THEMES_SEM=["La clarté","La voix","Les jeux","Convaincre","Le style","La culture","Le grand jour"];
 const QUARTIERS=["Le Forum","La Curie du Sénat","Le Colisée","Les jardins de Salluste","L'aqueduc","Le Capitole"];
 const RANGS_VOIE=["Citoyen","Questeur","Édile","Préteur","Consul","Père de la patrie"];
-const DEBLOC={miroir:2,proces:2,sophismes:2,pitch:3,situations:3,palais:3,expressions:4,tempo:4};
+const DEBLOC={miroir:2,proces:2,sophismes:2,pitch:3,situations:3,palais:3,expressions:4,tempo:2};
 const REMPLACANTS=["motjuste","bannis","registres","diction","voix","interdit","repartie","debat","diner","quizculture","ecole"];
 const GAIN_COFFRE=10,GAIN_SEMAINE=30,PRIX_DEBLOC=30,PRIX_RATTRAPE=10,PRIX_BOUCLIER=20,MAX_BOUCLIERS=2,JOURS_OK=5,BIENVENUE={plumes:300,boucliers:2,prix:"0,99 €"},PREMIERES_PLUMES=50;
 const romain=n=>{const v=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];let s="";for(const[a,r]of v)while(n>=a){s+=r;n-=a}return s};
@@ -3301,6 +3301,7 @@ const semaineNo=d=>Math.floor(ecartJours(voie().depuis,lundiDe(d))/7)+1;
 const dateCase=(w,j)=>ajouteJours(voie().depuis,(w-1)*7+j);
 const debloque=(id,w)=>!DEBLOC[id]||(w??semaineNo(today()))>=DEBLOC[id]||(S.debloques||[]).includes(id);
 function jeuxDu(d){const v=voie();if(v.jours[d])return v.jours[d];const w=semaineNo(d),j=dowL(d),t=today();const p=PROG_SEM[j].slice();
+  if(j===2&&w%2===0&&debloque("tempo",w))p[2]="tempo"; /* le mercredi, une semaine sur deux : Gagner du temps à la place de Du tac au tac */
   p.forEach((id,k)=>{let ok=debloque(id,w);if(id==="grandquiz"&&d<=t&&!quizPret()&&!faitLe(d,"grandquiz"))ok=false;
     if(!ok){const libres=REMPLACANTS.filter(x=>!p.includes(x));p[k]=libres[(w*7+j*3+k)%libres.length]}});
   if(d<t||(d===t&&p.some(id=>faitLe(d,id))))v.jours[d]=p;
