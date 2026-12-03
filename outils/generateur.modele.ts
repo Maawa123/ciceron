@@ -3,11 +3,17 @@
 // (justesse du français, faits vérifiables, ton bienveillant), et ne publie que ceux qui passent.
 // Appel réservé : en-tête « x-generateur » égal au secret GENERATEUR_SECRET.
 // Corps : { "banque": "EXPR", "nombre": 20 }  ou  { "tout": true, "nombre": 10 } pour toutes les banques.
-// Page d'administration : { "stats": true }, { "liste": "EXPR" }, { "retirer": 123 }.
+// Page d'administration : { "stats": true }, { "liste": "EXPR" }, { "retirer": 123 },
+// { "comparer": { "consigne": "…", "texte": "…" } } (même correction par Haiku et Sonnet, avec le coût de chacune).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Banque = { titre: string; parSemaine: number; desc: string; factuel: boolean; exemples: unknown[]; cles: string[] };
 const BANQUES: Record<string, Banque> = /*BANQUES*/{};
+
+// La consigne de correction utilisée par l'appli, pour comparer les modèles.
+const CORRECTION: { regles: string; format: string } = /*CORRECTION*/{};
+// Prix en dollars par million de jetons (entrée, sortie).
+const PRIX: Record<string, [number, number]> = { "claude-sonnet-5-5": [2, 10], "claude-haiku-5-5": [0.1, 0.5], "claude-opus-5-5": [4, 20] };
 
 const MODELE_CREATION = Deno.env.get("MODELE_CREATION") ?? "claude-sonnet-5-5";
 const MODELE_VERIF = Deno.env.get("MODELE_VERIF") ?? "claude-opus-5-5";
@@ -78,7 +84,7 @@ const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { sta
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.headers.get("x-generateur") !== Deno.env.get("GENERATEUR_SECRET")) return json({ erreur: "code" }, 401);
-  const { banque, tout, nombre = 10, stats, liste, retirer } = await req.json().catch(() => ({}));
+  const { banque, tout, nombre = 10, stats, liste, retirer, comparer } = await req.json().catch(() => ({}));
   const n = Math.max(1, Math.min(40, Number(nombre) || 10));
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
@@ -99,6 +105,27 @@ Deno.serve(async (req) => {
   if (liste) {
     const { data } = await sb.from("contenus").select("id,donnees,statut,raison,cree").eq("banque", liste).order("id", { ascending: false }).limit(60);
     return json(data ?? []);
+  }
+  if (comparer) {
+    const { consigne, texte } = comparer as { consigne: string; texte: string };
+    const prompt = `${CORRECTION.regles}\n- Objectif choisi par la personne : le français SOUTENU, élégant.\n\n${consigne}\nSa réponse : """${texte}"""\n\n${CORRECTION.format}`;
+    const essais = await Promise.all(["claude-haiku-5-5", "claude-sonnet-5-5"].map(async (modele) => {
+      const debut = Date.now();
+      const r = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "x-api-key": Deno.env.get("ANTHROPIC_API_KEY")!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+        body: JSON.stringify({ model: modele, max_tokens: 4000, messages: [{ role: "user", content: prompt }] }),
+      });
+      if (!r.ok) return { modele, erreur: await r.text() };
+      const d = await r.json();
+      const t = (d.content ?? []).filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("");
+      const [pe, ps] = PRIX[modele];
+      const cout = (d.usage.input_tokens * pe + d.usage.output_tokens * ps) / 1e6;
+      let reponse: unknown = t;
+      try { reponse = JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); } catch (_) { /* texte brut */ }
+      return { modele, reponse, entree: d.usage.input_tokens, sortie: d.usage.output_tokens, centimes: Math.round(cout * 100 * 0.93 * 1000) / 1000, secondes: Math.round((Date.now() - debut) / 100) / 10 };
+    }));
+    return json(essais);
   }
   if (retirer) {
     const { error } = await sb.from("contenus").update({ statut: "retire" }).eq("id", retirer);

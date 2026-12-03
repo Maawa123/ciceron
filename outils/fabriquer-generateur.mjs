@@ -31,8 +31,19 @@ for (const [nom, b] of Object.entries(BANQUES)) {
   donnees[nom] = { ...b, exemples: liste.slice(0, 4), cles: liste.map(cle) };
 }
 
+// La consigne de correction de l'appli (pour comparer les modèles dans l'atelier).
+function gabarit(nom) {
+  const debut = html.indexOf(`const ${nom}=\``);
+  if (debut < 0) throw new Error(`${nom} introuvable dans la maquette`);
+  const a = html.indexOf("`", debut) + 1;
+  let i = a;
+  for (; i < html.length; i++) { if (html[i] === "\\") { i++; continue; } if (html[i] === "`") break; }
+  return vm.runInNewContext("`" + html.slice(a, i) + "`", { SEUIL: 7 });
+}
+const CORRECTION = { regles: gabarit("REGLES_BASE"), format: gabarit("FORMAT") };
+
 const modele = readFileSync(join(racine, "outils/generateur.modele.ts"), "utf8");
 const sortie = join(racine, "serveur/supabase/functions/generer-contenu/index.ts");
 mkdirSync(dirname(sortie), { recursive: true });
-writeFileSync(sortie, modele.replace("/*BANQUES*/{}", JSON.stringify(donnees)));
+writeFileSync(sortie, modele.replace("/*BANQUES*/{}", JSON.stringify(donnees)).replace("/*CORRECTION*/{}", JSON.stringify(CORRECTION)));
 console.log("generer-contenu fabriquée : " + Object.keys(donnees).length + " banques.");

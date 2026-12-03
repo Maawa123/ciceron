@@ -35,6 +35,10 @@ td.num{font-variant-numeric:tabular-nums}
 .jeu .nom{font-weight:600}
 .jeu .chiffres{grid-column:1;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .jeu .actions{grid-column:2;grid-row:1 / span 2;display:flex;gap:8px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.carte{background:var(--surface-2);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.carte h3{margin:0;font-size:1rem}
+.note{font-family:Georgia,serif;font-size:1.6rem;color:var(--accent)}
 .champ{font-size:.85rem;color:var(--muted)} .champ b{color:var(--ink);font-weight:600}
 </style>
 </head>
@@ -63,6 +67,21 @@ td.num{font-variant-numeric:tabular-nums}
   </div>
   <div id="lignes" class="jeux"></div>
   <p id="msgStock" class="small"></p>
+</section>
+
+<section class="panel" id="comparer" hidden>
+  <strong>Comparer les modèles de correction</strong>
+  <p class="small muted">La même réponse de joueur est corrigée par Haiku (léger) et par Sonnet (plus fort), avec la consigne de l'appli. Compare la note, le conseil et la correction, et le prix de chacune.</p>
+  <label class="small" for="consigne">Exercice</label>
+  <select id="consigne" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin:4px 0 10px">
+    <option value="Exercice « Mots du jour » : en une minute, la personne raconte un souvenir de vacances en employant les mots « subrepticement » et « s'enquérir ».">Mots du jour : raconter un souvenir</option>
+    <option value="Exercice « Les trois registres » : la personne doit transformer en registre SOUTENU la phrase familière : « J'ai pas capté ce qu'il a dit, il parlait trop vite. »">Les trois registres</option>
+    <option value="Exercice « La joute » : la personne défend en trois ou quatre phrases la position POUR sur le sujet « Le télétravail devrait devenir la norme. »">La joute</option>
+  </select>
+  <label class="small" for="texte">Réponse du joueur (tu peux l'écrire comme tu veux, fautes comprises)</label>
+  <textarea id="texte" rows="5" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;margin-top:4px">Cet été, je suis partie en Bretagne. Euh… le premier soir, je me suis enquis auprès du patron de l'hôtel des meilleurs restaurants, et il m'a conseillé une crêperie. Pendant le dîner, un chat est rentré subrepticement dans la salle et il a volé une galette, c'était trop drôle.</textarea>
+  <div class="row" style="margin-top:10px"><button id="lancer" type="button">Comparer</button><span id="msgComparer" class="small muted"></span></div>
+  <div id="resultats" class="duo"></div>
 </section>
 
 <section class="panel" id="detail" hidden>
@@ -97,7 +116,7 @@ td.num{font-variant-numeric:tabular-nums}
       if (e.message === "code") { $("stock").hidden = true; $("connexion").hidden = false; $("msgConnexion").textContent = "Ce code n'est pas le bon."; return; }
       $("msgStock").textContent = "Le serveur ne répond pas. As-tu bien déployé la fonction generer-contenu ?"; return;
     }
-    $("connexion").hidden = true; $("stock").hidden = false; $("msgStock").textContent = "";
+    $("connexion").hidden = true; $("stock").hidden = false; $("comparer").hidden = false; $("msgStock").textContent = "";
     stats.sort((a, b) => a.semaines - b.semaines);
     $("lignes").replaceChildren(...stats.map((s) => {
       const [cl, lab] = etat(s.semaines);
@@ -145,6 +164,24 @@ td.num{font-variant-numeric:tabular-nums}
     $("detail").scrollIntoView({ behavior: "smooth" });
   }
 
+  $("lancer").onclick = async () => {
+    const b = $("lancer"); b.disabled = true; $("msgComparer").textContent = "Les deux modèles corrigent…"; $("resultats").replaceChildren();
+    let res;
+    try { res = await appel({ comparer: { consigne: $("consigne").value, texte: $("texte").value } }); }
+    catch (e) { $("msgComparer").textContent = "La comparaison n'a pas abouti : vérifie ton crédit Anthropic."; b.disabled = false; return; }
+    b.disabled = false; $("msgComparer").textContent = "";
+    const noms = { "claude-haiku-5-5": "Haiku (léger)", "claude-sonnet-5-5": "Sonnet (plus fort)" };
+    $("resultats").replaceChildren(...res.map((r) => {
+      if (r.erreur) return el("div", { className: "carte" }, el("h3", { textContent: noms[r.modele] }), el("div", { className: "champ", textContent: "Erreur : " + r.erreur.slice(0, 200) }));
+      const x = typeof r.reponse === "object" && r.reponse ? r.reponse : { conseil: String(r.reponse) };
+      const ligne = (titre, v) => v ? el("div", { className: "champ" }, el("b", { textContent: titre + " : " }), String(v)) : null;
+      return el("div", { className: "carte" },
+        el("h3", { textContent: noms[r.modele] || r.modele }),
+        x.note != null ? el("div", { className: "note", textContent: x.note + "/10" }) : null,
+        ligne("Bravo", x.bravo), ligne("Conseil", x.conseil), ligne("Corrigé", x.corrige), ligne("En mieux", x.version),
+        el("div", { className: "small muted", textContent: `≈ ${String(r.centimes).replace(".", ",")} centime · ${r.secondes} s · ${r.entree} + ${r.sortie} jetons` }));
+    }));
+  };
   $("entrer").onclick = () => { code = $("code").value.trim(); try { localStorage.setItem("ciceron-atelier", code); } catch (e) {} charger(); };
   $("fermer").onclick = () => { $("detail").hidden = true; };
   if (code) charger();
