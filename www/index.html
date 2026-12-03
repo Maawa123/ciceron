@@ -1254,7 +1254,7 @@ async function evaluate(prompt){
   try{S.histo=(S.histo||[]).concat({d:today(),n:r.note,m:(location.hash||"").slice(1),c:Array.isArray(r.criteres)?r.criteres.slice(0,5).map(c=>[String(c.nom||"").slice(0,40),Math.round(+c.note||0)]):[]}).slice(-400);save()}catch(e){}
   return r;
 }
-function errText(e){return({absent:"La correction n'est pas disponible pour le moment. Vérifie ta connexion internet, puis renvoie ta réponse.",not_granted:"Tu as refusé l'accès à Claude pour cette page : la correction est désactivée.",rate_limited:"Beaucoup de demandes d'un coup. Patiente un petit moment puis renvoie.",cancelled:"Correction annulée."})[e?.code]||"La correction n'a pas abouti. Tu peux renvoyer ta réponse."}
+function errText(e){return({absent:"La correction n'est pas disponible pour le moment. Vérifie ta connexion internet, puis renvoie ta réponse.",not_granted:"Tu as refusé l'accès à Claude pour cette page : la correction est désactivée.",rate_limited:"Beaucoup de demandes d'un coup. Patiente un petit moment puis renvoie.",cancelled:"Correction annulée.",refuse:"Pas de correction cette fois : tes corrections gratuites reviennent demain.",plumes:"Il te faut 1 plume pour cette correction. Regarde une pub ou passe à la boutique.",limite:"Tu as beaucoup écrit aujourd'hui ! Les corrections reviennent demain."})[e?.code]||"La correction n'a pas abouti. Tu peux renvoyer ta réponse."}
 
 /* Zone de réponse commune : écrire ou dicter, puis faire corriger */
 let uid=0;

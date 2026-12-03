@@ -4,9 +4,11 @@
 // SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
+// Correction du quotidien : rapide et peu chère. Correction fine : seulement pour les grands jeux à 8 plumes.
 const MODELE_COMPLET = Deno.env.get("MODELE_COMPLET") ?? "claude-sonnet-5-5";
 const MODELE_RAPIDE = Deno.env.get("MODELE_RAPIDE") ?? "claude-haiku-5-5";
-const MAX_PAR_JOUR = Number(Deno.env.get("CORRECTIONS_MAX_PAR_JOUR") ?? "80");
+// Corrections gratuites par personne et par jour ; au-delà, 1 plume par correction (si la personne accepte).
+const GRATUITES = Number(Deno.env.get("CORRECTIONS_GRATUITES") ?? "30");
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -27,13 +29,24 @@ Deno.serve(async (req) => {
   const { data: qui } = await admin.auth.getUser(jeton);
   if (!qui?.user) return reponse({ erreur: "compte" }, 401);
 
-  // 2. Garde-fou : pas plus de MAX_PAR_JOUR corrections par personne et par jour.
-  const { data: permis } = await admin.rpc("compter_correction", { p_personne: qui.user.id, p_max: MAX_PAR_JOUR });
-  if (permis === false) return reponse({ erreur: "limite" }, 429);
+  // 2. La consigne : un texte (prompt) ou une conversation (messages).
+  const { prompt, messages, payant, grand, plume } = await req.json().catch(() => ({}));
+  let contenu: { role: string; content: string }[];
+  if (typeof prompt === "string") contenu = [{ role: "user", content: prompt }];
+  else if (Array.isArray(messages)) {
+    contenu = messages.slice(-30).filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .map((m) => ({ role: m.role, content: m.content }));
+    while (contenu.length && contenu[0].role !== "user") contenu.shift();
+  } else contenu = [];
+  const taille = contenu.reduce((n, m) => n + m.content.length, 0);
+  if (!contenu.length || !contenu.some((m) => m.content.trim()) || taille > 30000) return reponse({ erreur: "consigne" }, 400);
 
-  // 3. La consigne.
-  const { prompt, rapide } = await req.json().catch(() => ({}));
-  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 30000) return reponse({ erreur: "consigne" }, 400);
+  // 3. A-t-elle droit à cette correction ? (gratuites du jour, partie payée, ou 1 plume)
+  const { data: droit, error: refus } = await admin.rpc("autoriser_correction", {
+    p_personne: qui.user.id, p_payant: !!payant, p_grand: !!grand, p_plume: !!plume, p_gratuites: GRATUITES,
+  });
+  if (refus || !droit) return reponse({ erreur: "serveur" }, 500);
+  if (!droit.ok) return reponse({ erreur: droit.raison, gratuites: GRATUITES }, 402);
 
   // 4. L'IA.
   const ia = await fetch("https://api.anthropic.com/v1/messages", {
@@ -44,14 +57,18 @@ Deno.serve(async (req) => {
       "content-type": "application/json",
     },
     body: JSON.stringify({
-      model: rapide ? MODELE_RAPIDE : MODELE_COMPLET,
+      model: droit.modele === "complet" ? MODELE_COMPLET : MODELE_RAPIDE,
       max_tokens: 2000,
-      messages: [{ role: "user", content: prompt }],
+      messages: contenu,
     }),
   });
-  if (ia.status === 429) return reponse({ erreur: "occupé" }, 429);
-  if (!ia.ok) return reponse({ erreur: "ia", detail: await ia.text() }, 502);
+  if (!ia.ok) {
+    // La plume payée pour cette correction est rendue.
+    if (typeof droit.solde === "number") await admin.rpc("rendre_plume_correction", { p_personne: qui.user.id });
+    if (ia.status === 429) return reponse({ erreur: "occupé" }, 429);
+    return reponse({ erreur: "ia", detail: await ia.text() }, 502);
+  }
   const donnees = await ia.json();
   const texte = (donnees.content ?? []).filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("");
-  return reponse({ texte });
+  return reponse({ texte, solde: droit.solde });
 });

@@ -179,6 +179,8 @@
 
   window.CiceronCompte = {
     db, user,
+    // Solde renvoyé par le serveur après une dépense faite par lui (correction payée en plume).
+    soldeServeur(solde) { file = file.then(() => appliquer(solde)); },
     async jeton() { const s = await pret; return s ? s.access_token : ""; },
     // Efface le compte et toutes ses données sur le serveur (plumes, textes, classement…).
     async supprimer() {

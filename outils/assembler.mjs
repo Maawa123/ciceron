@@ -30,6 +30,10 @@ function retouche(nom, avant, apres) {
 // 0. Pubs : 3 plumes par pub, jusqu'à 6 par jour (choix de Maawa le 3 décembre ; le serveur applique les mêmes chiffres).
 retouche("réglage des pubs", "GAIN_PUB=5,PUBS_JOUR=3;", "GAIN_PUB=3,PUBS_JOUR=6;");
 
+// 0 bis. Messages des corrections au-delà des gratuites du jour.
+retouche("message plumes manquantes", `cancelled:"Correction annulée."`,
+  `cancelled:"Correction annulée.",refuse:"Pas de correction cette fois : tes corrections gratuites reviennent demain.",plumes:"Il te faut 1 plume pour cette correction. Regarde une pub ou passe à la boutique.",limite:"Tu as beaucoup écrit aujourd'hui ! Les corrections reviennent demain."`);
+
 // 1. Pubs récompensées : la vidéo simulée devient une vraie pub quand l'appli tourne sur téléphone.
 retouche(
   "pub récompensée",

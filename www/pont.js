@@ -37,25 +37,78 @@
   async function jetonSession() {
     try { return (await window.CiceronCompte?.jeton?.()) || ""; } catch (e) { return ""; }
   }
-  const sample = CFG.serveur ? {
-    async json(prompt, options = {}) {
-      const entetes = { "Content-Type": "application/json" };
-      if (CFG.supabaseCle) entetes.apikey = CFG.supabaseCle;
-      const jeton = await jetonSession();
-      entetes.Authorization = "Bearer " + (jeton || CFG.supabaseCle || "");
-      let rep;
+  // Ce que la maquette sait de la partie en cours : payée en plumes ? grand jeu (8 plumes) ?
+  function partieEnCours() {
+    try {
+      const id = new Function("return typeof entreePayee !== 'undefined' ? entreePayee : null")();
+      const cout = id ? new Function("i", "return typeof COUT !== 'undefined' ? COUT[i] : 0")(id) : 0;
+      return { payant: !!id, grand: (cout || 0) >= 8 };
+    } catch (e) { return { payant: false, grand: false }; }
+  }
+  // Au-delà des corrections gratuites du jour : on propose de corriger pour 1 plume.
+  const CLE_ACCORD = "ciceron-corriger-en-plumes";
+  const accordDuJour = () => { try { return localStorage.getItem(CLE_ACCORD) === new Date().toDateString(); } catch (e) { return false; } };
+  function demanderPlume(gratuites) {
+    if (accordDuJour()) return Promise.resolve(true);
+    return new Promise((ok) => {
+      const fond = document.createElement("div");
+      fond.style.cssText = "position:fixed;inset:0;z-index:9999;background:rgba(20,18,30,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px";
+      const carte = document.createElement("div");
+      carte.style.cssText = "max-width:420px;width:100%;margin-bottom:24px;display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:20px;background:var(--surface,#F7F4EF);color:var(--ink,#1c1a24);box-shadow:0 18px 50px rgba(0,0,0,.25)";
+      const titre = document.createElement("h3"); titre.textContent = "Tes corrections gratuites du jour sont utilisées";
+      const texte = document.createElement("p"); texte.className = "small";
+      texte.textContent = "Tu en as eu " + gratuites + " aujourd'hui, elles reviennent demain. Les jeux payés en plumes restent toujours corrigés. Tu peux aussi faire corriger cette réponse pour 1 plume.";
+      const etiquette = document.createElement("label"); etiquette.className = "small muted";
+      etiquette.style.cssText = "display:flex;gap:8px;align-items:center";
+      const coche = document.createElement("input"); coche.type = "checkbox";
+      etiquette.append(coche, "Ne plus me demander aujourd'hui");
+      const oui = document.createElement("button"); oui.type = "button"; oui.className = "btn primary"; oui.textContent = "Corriger pour 1 plume";
+      const non = document.createElement("button"); non.type = "button"; non.className = "btn ghost"; non.textContent = "Pas maintenant";
+      const fermer = (r) => { fond.remove(); ok(r); };
+      oui.onclick = () => { if (coche.checked) { try { localStorage.setItem(CLE_ACCORD, new Date().toDateString()); } catch (e) {} } fermer(true); };
+      non.onclick = () => fermer(false);
+      carte.append(titre, texte, etiquette, oui, non);
+      fond.append(carte);
+      document.body.append(fond);
+    });
+  }
+  async function appelServeur(corps, signal) {
+    const entetes = { "Content-Type": "application/json" };
+    if (CFG.supabaseCle) entetes.apikey = CFG.supabaseCle;
+    const jeton = await jetonSession();
+    entetes.Authorization = "Bearer " + (jeton || CFG.supabaseCle || "");
+    const envoyer = async (plume) => {
       try {
-        rep = await fetch(CFG.serveur.replace(/\/$/, "") + "/corriger", {
-          method: "POST", headers: entetes,
-          body: JSON.stringify({ prompt, rapide: options.modelTier === "quick" }),
+        return await fetch(CFG.serveur.replace(/\/$/, "") + "/corriger", {
+          method: "POST", headers: entetes, signal, body: JSON.stringify({ ...corps, ...partieEnCours(), plume }),
         });
-      } catch (e) { throw erreur("absent"); }
-      if (rep.status === 429) throw erreur("rate_limited");
-      if (!rep.ok) throw erreur("serveur", "Erreur " + rep.status);
-      const { texte } = await rep.json();
-      return extraireJson(texte);
-    },
-  } : null;
+      } catch (e) { throw erreur(e && e.name === "AbortError" ? "cancelled" : "absent"); }
+    };
+    let rep = await envoyer(false);
+    if (rep.status === 402) {
+      const { erreur: raison, gratuites } = await rep.json().catch(() => ({}));
+      if (raison === "plumes") throw erreur("plumes");
+      if (!(await demanderPlume(gratuites || 30))) throw erreur("refuse");
+      rep = await envoyer(true);
+      if (rep.status === 402) throw erreur((await rep.json().catch(() => ({}))).erreur === "plumes" ? "plumes" : "limite");
+    }
+    if (rep.status === 429) throw erreur("rate_limited");
+    if (!rep.ok) throw erreur("serveur", "Erreur " + rep.status);
+    const { texte, solde } = await rep.json();
+    if (typeof solde === "number" && window.CiceronCompte?.soldeServeur) window.CiceronCompte.soldeServeur(solde);
+    return texte || "";
+  }
+  // La maquette appelle sample(messages, options) pour les conversations (débat, dîner…)
+  // et sample.json(consigne, options) pour les corrections.
+  let sample = null;
+  if (CFG.serveur) {
+    sample = async function (messages, options = {}) {
+      const text = await appelServeur({ messages }, options.signal);
+      if (options.onText) { try { options.onText({ text }); } catch (e) {} }
+      return { text };
+    };
+    sample.json = async (prompt, options = {}) => extraireJson(await appelServeur({ prompt }, options.signal));
+  }
 
   /* ---------- Lecture à voix haute ---------- */
   function ttsWeb() {
