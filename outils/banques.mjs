@@ -1,11 +1,14 @@
 // Les banques de contenu de la maquette qui peuvent grandir avec de nouveaux éléments.
 // « factuel » : l'élément contient des faits (auteurs, origines…) qui doivent être vérifiés avant publication.
 // titre : nom affiché dans la page d'administration.
+// famille : banques qui ne doivent pas se répéter entre elles (les trois niveaux des mots du jour).
 // parSemaine : combien d'éléments une personne qui joue chaque jour utilise environ par semaine
 // (sert à estimer dans combien de temps le contenu se répète).
 export const BANQUES = {
-  MOTS: { titre: "Mots du jour · soutenu", parSemaine: 25, desc: "Mots du français SOUTENU, rares mais utiles, avec nature (n), définition (d) et deux exemples (e).", factuel: true },
-  MOTS_COURANT: { titre: "Mots du jour · courant", parSemaine: 25, desc: "Mots du français COURANT soigné, précis et utiles au travail comme au quotidien, avec nature (n), définition (d) et deux exemples (e).", factuel: true },
+  MOTS_APPRENTI: { titre: "Mots du jour · Apprenti", famille: "mots", parSemaine: 25, desc: "Niveau Apprenti : mots du français courant soigné, faciles à retenir et à placer, un cran au-dessus du langage de tous les jours. Reprends exactement tous les champs des exemples.", factuel: true },
+  MOTS_COURANT: { titre: "Mots du jour · courant (Apprenti)", famille: "mots", parSemaine: 25, desc: "Mots du français COURANT soigné, précis et utiles au travail comme au quotidien, avec nature (n), définition (d) et deux exemples (e).", factuel: true },
+  MOTS: { titre: "Mots du jour · Orateur", famille: "mots", parSemaine: 25, desc: "Niveau Orateur : mots du français SOUTENU, rares mais utiles, avec nature (n), définition (d) et deux exemples (e).", factuel: true },
+  MOTS_CONSUL: { titre: "Mots du jour · Consul", famille: "mots", parSemaine: 25, desc: "Niveau Consul : mots du français soutenu les plus rares et raffinés, littéraires mais encore employables à l'oral. Reprends exactement tous les champs des exemples.", factuel: true },
   REGISTRES: { titre: "Les trois registres", parSemaine: 5, desc: "Une même phrase en registre familier (f), courant (c) et soutenu (s). Le sens doit rester identique.", factuel: false },
   EXPR: { titre: "Expressions", parSemaine: 5, desc: "Expressions françaises idiomatiques (x), leur sens exact (s) et un exemple d'emploi (e).", factuel: true },
   HISTOIRES: { titre: "Histoires d'expressions", parSemaine: 3, desc: "Expressions françaises avec leur origine historique ou littéraire vérifiable : époque (ep), œuvre ou source d'origine (or) et la petite histoire (hi). Reprends exactement tous les champs des exemples.", factuel: true },

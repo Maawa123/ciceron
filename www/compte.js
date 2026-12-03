@@ -136,7 +136,7 @@
   /* ---------- Contenu qui se renouvelle ----------
    * Les nouveaux éléments relus et validés sur le serveur sont ajoutés aux listes des jeux.
    * Une copie est gardée sur le téléphone pour le prochain lancement, même hors connexion. */
-  const BANQUES = ["MOTS", "MOTS_COURANT", "REGISTRES", "EXPR", "HISTOIRES", "AUTEURS", "MOTJUSTE", "DEBATS", "SUJETS", "THEMES",
+  const BANQUES = ["MOTS", "MOTS_COURANT", "MOTS_APPRENTI", "MOTS_CONSUL", "REGISTRES", "EXPR", "HISTOIRES", "AUTEURS", "MOTJUSTE", "DEBATS", "SUJETS", "THEMES",
     "PRODUITS", "CLIENTS", "INVITES", "LIVRESQUES", "QUESTIONS_DIFF", "PIQUES", "ACCUSES", "INTERDITS", "VIRELANGUES"];
   const CACHE = "ciceron-contenus";
   const cleDe = (x) => {

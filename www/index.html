@@ -873,6 +873,13 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
 .plan5 li.ok{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
 .plan5 li.ici{background:var(--accent);border-color:var(--accent);color:var(--sur-accent)}
 .aide-partie summary{cursor:pointer;font-weight:700;font-size:.88rem;color:var(--accent)}
+.view-head.avec-med>.niv-ligne{grid-column:1/-1}
+.niv-ligne{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.chip.niv:disabled{opacity:.55;cursor:default}
+.niv-badge{display:inline-block;font:600 .68rem var(--grave);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted);background:var(--surface);align-self:flex-start}
+.niv-badge.n1{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
+.niv-badge.n2{border-color:var(--accent);color:var(--sur-accent);background:var(--accent)}
+.ex-cache summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--accent);margin:6px 0}
 </style>
 </head>
 <body>
@@ -1156,7 +1163,7 @@ function renderHeader(){
   $("#rankNext").textContent=c.fini?"Père de la patrie : le chemin est accompli":c.suivant?`${c.rang.etapes.length-c.dansRang} étape${c.rang.etapes.length-c.dansRang>1?"s":""} avant « ${c.suivant.rang} »`:`${c.rang.etapes.length-c.dansRang} étape${c.rang.etapes.length-c.dansRang>1?"s":""} avant la fin du chemin`;
 }
 const parJour=()=>S.prefs?.parJour||10;
-const banque=()=>S.prefs?.registre==="courant"?MOTS_COURANT:MOTS;
+const banque=()=>banqueNiveau();
 const ajouteJours=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const dateFr=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 function motsSemaine(){return S.semaine?S.carnet.filter(c=>c.type==="mot"&&c.semaine===S.semaine.debut):[]}
@@ -1259,7 +1266,7 @@ Règles impératives :
 - Ton chaleureux, précis, jamais condescendant. Tutoie la personne. Une seule correction principale à la fois.
 - Réponds en français.`;
 let REGLES="";
-function majRegles(){REGLES=REGLES_BASE+"\n"+(S.prefs?.registre==="courant"?"- Objectif choisi par la personne : un français COURANT soigné, clair et précis. N'exige pas de registre soutenu ; valorise la précision, la clarté et la correction.":"- Objectif choisi par la personne : le français SOUTENU, élégant.")}
+function majRegles(){REGLES=REGLES_BASE+"\n"+(S.prefs?.registre==="courant"?"- Objectif choisi par la personne : un français COURANT soigné, clair et précis. N'exige pas de registre soutenu ; valorise la précision, la clarté et la correction.":"- Objectif choisi par la personne : le français SOUTENU, élégant.")+(typeof clauseNiveau==="function"?clauseNiveau():"")}
 majRegles();
 const FORMAT=`Réponds uniquement avec un objet JSON de cette forme :
 {"note": entier de 0 à 10, "bravo": "une phrase sur ce qui est réussi", "conseil": "une ou deux phrases : la correction ou l'amélioration la plus utile", "corrige": "son texte EN ENTIER, simplement corrigé : fautes, mots mal employés et tournures incorrectes rectifiés, sans rien retirer ni réécrire le reste", "version": "son texte réécrit en mieux, plus élégant, en gardant ses idées et ses mots quand ils sont bons", "criteres": [{"nom": "…", "note": entier 0-10}]}
@@ -1428,7 +1435,7 @@ const TEINTES=["var(--accent)","var(--gold)","var(--ok)","var(--warm)","#4A4250"
 function afficheJeu(id,si){const m=MODULES.find(x=>x.id===id);if(!m)return null;const ok=faitLe(today(),id);
   const c=h("button",{class:"affiche",type:"button",style:`--c:${TEINTES[si%TEINTES.length]}`,onclick:()=>go(id)},
     h("span",{class:"couv"},h("span",{class:"motif","aria-hidden":"true"}),h("span",{class:"icone-flotte",html:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${m.ic}</svg>`}),ok?h("span",{class:"fait-badge"},"✓ fait"):null),
-    h("span",{class:"pied"},h("strong",null,m.t),h("span",{class:"small muted"},COURT[id]||""),h("span",{class:"cout"+(gratuitVoie(id)?" libre":!debloque(id)?" verrou":"")},prixAffiche(id))));
+    h("span",{class:"pied"},h("strong",null,m.t),S.profil&&NIVEAUX_JEUX.includes(id)?h("span",{class:"niv-badge n"+nivDe(id).n},NIVEAUX[nivDe(id).n]):null,h("span",{class:"small muted"},COURT[id]||""),h("span",{class:"cout"+(gratuitVoie(id)?" libre":!debloque(id)?" verrou":"")},prixAffiche(id))));
   inclinable(c);return c}
 function inclinable(el){if(!MOUV())return;el.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=el.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(600px) rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`});el.addEventListener("pointerleave",()=>{el.style.transform=""})}
 function vSalons(){
@@ -1448,7 +1455,7 @@ function head(t,lede){const o=origine;const ici=(location.hash||"").slice(1)||"h
   const salon=m?(SALONS.find(sl=>sl[2].includes(m.id))||[])[0]:null;
   return h("div",{class:"view-head"+(m?" avec-med":"")},ici===o?null:h("button",{class:"back",type:"button",onclick:()=>go(o),html:ICON.back+NOM_ORIGINE[o]}),
     m?h("div",{class:"med plein",html:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${m.ic}</svg>`}):null,
-    m&&salon?h("span",{class:"eyebrow"},salon):null,h("h2",null,t),lede?h("p",{class:"lede"},lede):null)}
+    m&&salon?h("span",{class:"eyebrow"},salon):null,h("h2",null,t),lede?h("p",{class:"lede"},lede):null,m&&NIVEAUX_JEUX.includes(m.id)?choixNiveau(m.id):null)}
 function render(){
   fermeFiche();
   if(DICT?.active())DICT.stop().catch(()=>{});
@@ -1459,7 +1466,7 @@ function render(){
   document.querySelectorAll(".tabbar a").forEach(a=>a.classList.toggle("on",a.dataset.tab===onglet));
   if(/^duel[A-Za-z0-9]{6}$/.test(v)){S.invite=v.slice(4).toUpperCase();save();history.replaceState(null,"","#duels");return render()}
   const f={accroche:vAccroche,chemin:vChemin,boutique:vBoutique,interdit:()=>vJeu("interdit"),proces:()=>vJeu("proces"),repartie:()=>vJeu("repartie"),diner:()=>vJeu("diner"),sophismes:()=>vJeu("sophismes"),palais:vPalais,bannis:()=>vJeu("bannis"),histoires:()=>vCartes("histoires"),auteurs:()=>vCartes("auteurs"),quizculture:vQuizCulture,duels:vDuels,mots:vMots,registres:vRegistres,expressions:vExpressions,pitch:vPitch,briques:vBriques,diction:vDiction,voix:vVoix,motjuste:vMotJuste,miroir:vMiroir,debat:vDebat,bienvenue:vOnboarding,salons:vSalons,evolution:vEvolution,situations:vSituations,tempo:vTempo,revision:vRevision,echauffement:vEchauffement,defi:vDefi,ecole:vEcole,classement:vClassement,carnet:()=>vCarnetComplet("mots"),textes:()=>vCarnetComplet("textes"),grandquiz:vGrandQuiz,semaine:vSemaine,reglages:vReglages}[v]||vHome;
-  if(entreePayee!==v)entreePayee=null;cadeauDuJour();
+  if(entreePayee!==v)entreePayee=null;cadeauDuJour();majNiveauVue(v);
   const vue=(!S.profil&&cle!=="reglages"&&cle!=="bienvenue")?vOnboarding:(DEBLOC[v]&&!debloque(v))?()=>vVerrou(v):(COUT[v]&&entreePayee!==v&&!gratuitVoie(v))?()=>vEntree(v):f;
   document.body.classList.toggle("en-onb",vue===vOnboarding);
   app.append(vue());window.scrollTo(0,0);animeVue(app,cle);const pi=app.querySelector(".piste");if(pi)revele(pi);
@@ -1549,7 +1556,7 @@ function vMots(){
         nomsRev.length?h("p",{class:"small muted"},`↺ ${nomsRev.length===1?"Ce mot revient":"Ces mots reviennent"} parce qu'${nomsRev.length===1?"il était":"ils étaient"} à revoir : ${nomsRev.join(", ")}.`):null,
         h("article",{class:"panel stack"},
           h("div",{class:"row",style:"justify-content:space-between;align-items:flex-end"},h("div",null,h("div",{class:"word"},w.m),h("div",{class:"nature"},w.n)),speakBtn(()=>`${w.m}. ${w.d} Par exemple : ${w.e.join(" ")}`,"Écouter",0.85)),
-          h("p",{class:"def"},w.d),...w.e.map(x=>h("p",{class:"ex"},x)),
+          h("p",{class:"def"},w.d),...exemplesNiveau(w),
           h("div",{class:"row"},ok)),
         n===N?h("div",{class:"answer"},h("strong",null,`Les ${N} mots sont étudiés.`),h("p",{class:"small"},"Petit quiz de mémoire : on te donne une définition, tu retrouves le mot. Aucune pression, tu peux revenir aux fiches à tout moment."),h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{s.phase="quiz";s.q=null;save();draw()}},"Passer au quiz de mémoire")):null));
   }
@@ -3388,7 +3395,8 @@ function addPlumes(n,why){
   n=Math.max(0,Math.round(n)); if(!n)return;
   S.gloire=(S.gloire||0)+n; const d=today(); S.days[d]=(S.days[d]||0)+n;
   const vue=(location.hash||"").slice(1);if(vue&&vue!=="mots")marquerFait(vue);
-  majSerie(d);save(); renderHeader(); majClassement();
+  majSerie(d);verifNiveau(vue);if(nivCourant&&nivCourant.id===vue&&nivCourant.n===2&&n>=SEUIL){S.plumes=(S.plumes||0)+BONUS_CONSUL;setTimeout(()=>toast(`+${BONUS_CONSUL} plumes · niveau Consul`),2600)}
+  save(); renderHeader(); majClassement();
   if(!enAvance)toast(`+${n} lauriers · ${why}`);
 }
 function cadeauDuJour(){}
@@ -3463,7 +3471,7 @@ function vChemin(embarque){
     else if(passe){const paye=!!v.payes[d];texte=paye?"Ce jour est en train d'être rattrapé : ses cases sont gratuites.":`Ce jour est resté en attente. Rien n'est perdu : rattrape-le quand tu veux pour ${PRIX_RATTRAPE} plumes, et toutes ses cases s'ouvrent.`;
       mk(paye?"Jouer cette case":`Rattraper ce jour · ${PRIX_RATTRAPE} plumes`,true,()=>{if(!paye){if((S.plumes||0)<PRIX_RATTRAPE){toast(`Il te faut ${PRIX_RATTRAPE} plumes.`);go("boutique");return}S.plumes-=PRIX_RATTRAPE;v.payes[d]=today()}
         S.rattrape={date:d,id,t:Date.now()};save();renderHeader();if(!COUT[id])entreePayee=id;go(id)})}
-    else if(ici){texte=(COURT[id]||MODULES.find(m=>m.id===id)?.d||"")+" Gratuit : c'est ton chemin du jour.";mk("Jouer",true,()=>go(id))}
+    else if(ici){texte=(COURT[id]||MODULES.find(m=>m.id===id)?.d||"")+" Gratuit : c'est ton chemin du jour."+(NIVEAUX_JEUX.includes(id)?` Niveau ${NIVEAUX[nivRang()]}, selon ton rang.`:"");mk("Jouer",true,()=>go(id))}
     else if(auj){texte="Elle s'ouvre quand tu as fini la case d'avant."}
     else texte=`Elle t'attend ${JOURS_SEM[j].toLowerCase()} ${dateCourte(d)}.`;
     mk("Fermer",false,ferme);
@@ -3749,7 +3757,7 @@ function vSilence(onglets){const root=h("div");let x=pick(SILENCES),mes={},compa
 
 /* Le chemin propose le nouveau mode le jour où le jeu tombe */
 const viaChemin=id=>{try{const t=today();return casesDu(t).includes(id)&&!faitLe(t,id)}catch(e){return false}};
-const modeVoie=(id,d)=>{const w=semaineNo(d||today());return id==="diction"?"silence":id==="ecole"?(w%2?"figures":null):id==="debat"?(w%2?null:"plaidoyer"):null};
+const modeVoie=(id,d)=>{const w=semaineNo(d||today());return id==="diction"?"silence":id==="ecole"?(w%2?"figures":null):id==="debat"?"plaidoyer":null};
 const NOMS_MODES={silence:"Le silence qui parle",figures:"Le jeu des figures",plaidoyer:"Le plaidoyer en 5 temps"};
 let modeDiction=null,modeEcole=null;
 function ongletsMode(liste,actif,choisir){return h("div",{class:"chips onglets-mode",role:"tablist"},liste.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":actif===k?"true":"false",class:"chip"+(actif===k?" on":""),onclick:()=>choisir(k)},l)))}
@@ -3825,6 +3833,78 @@ function vPlaidoyer(){const root=h("div");let sujet=pick(DEBATS),camp=Math.rando
 function vDebat(){const m=modeDebat||(viaChemin("debat")&&modeVoie("debat")==="plaidoyer"?"plaidoyer":"joute");modeDebat=null;if(m==="plaidoyer")return vPlaidoyer();
   const v=vDebatBase();const lien=h("button",{class:"tempo-lien plaidoyer-lien",type:"button",onclick:()=>{modeDebat="plaidoyer";render()}},h("span",{class:"eyebrow"},"Nouveau"),h("strong",null,"Le plaidoyer en 5 temps"),h("span",{class:"small muted"},"Exorde, narration, argumentation, réfutation, péroraison : construis ton discours, puis défends l'autre camp."));
   const ins=()=>{const hd=v.querySelector(".view-head");if(hd&&!v.querySelector(".plaidoyer-lien")&&!v.querySelector(".chat"))hd.after(lien)};ins();new MutationObserver(ins).observe(v,{childList:true});return v}
+
+/* ---------- Les niveaux par jeu (v63) : Apprenti, Orateur, Consul ---------- */
+const MOTS_APPRENTI=[
+{m:"Néanmoins",n:"adverbe",d:"Pourtant, malgré cela.",e:["Le trajet était long ; néanmoins, nous sommes arrivés à l'heure.","Il hésitait, néanmoins il a accepté."]},
+{m:"Désormais",n:"adverbe",d:"À partir de maintenant.",e:["Désormais, la réunion aura lieu le lundi.","Elle prend désormais le vélo pour aller travailler."]},
+{m:"D'emblée",n:"locution adverbiale",d:"Tout de suite, dès le premier instant.",e:["Je l'ai trouvé sympathique d'emblée.","Disons-le d'emblée : le projet est ambitieux."]},
+{m:"En outre",n:"locution adverbiale",d:"De plus, en plus de cela.",e:["Ce logement est lumineux ; en outre, il est calme.","En outre, le prix comprend le petit-déjeuner."]},
+{m:"S'avérer",n:"verbe",d:"Se révéler, se montrer finalement.",e:["Cette solution s'est avérée efficace.","Le chemin s'avéra plus court que prévu."]},
+{m:"Susciter",n:"verbe",d:"Faire naître (un sentiment, une réaction).",e:["Sa proposition a suscité beaucoup d'enthousiasme.","Ce film suscite des débats passionnés."]},
+{m:"Favoriser",n:"verbe",d:"Aider au développement de quelque chose.",e:["Le calme favorise la concentration.","Ces mesures favorisent l'emploi local."]},
+{m:"Entraver",n:"verbe",d:"Gêner, empêcher d'avancer.",e:["La pluie a entravé les travaux.","Rien ne doit entraver ta liberté de parole."]},
+{m:"Éphémère",n:"adjectif",d:"Qui ne dure que très peu de temps.",e:["Ce succès fut éphémère.","Une exposition éphémère s'installe sur la place."]},
+{m:"Flagrant",n:"adjectif",d:"Évident, qui saute aux yeux.",e:["L'erreur est flagrante.","Il y a une différence flagrante entre les deux offres."]},
+{m:"Minutieux",n:"adjectif",d:"Qui fait attention aux moindres détails.",e:["C'est un travail minutieux.","Elle a fait un examen minutieux du contrat."]},
+{m:"Perspicace",n:"adjectif",d:"Qui comprend vite et finement ce qui n'est pas évident.",e:["Ta question est perspicace.","Un lecteur perspicace aura deviné la fin."]},
+{m:"Réticent",n:"adjectif",d:"Qui hésite, qui n'est pas très d'accord.",e:["Il était réticent à l'idée de déménager.","Je suis un peu réticente à signer si vite."]},
+{m:"Néfaste",n:"adjectif",d:"Qui a des effets mauvais, nuisibles.",e:["Le manque de sommeil est néfaste à la santé.","Cette décision pourrait être néfaste pour l'équipe."]},
+{m:"Primordial",n:"adjectif",d:"Le plus important, essentiel.",e:["La confiance est primordiale dans une équipe.","Il est primordial de bien dormir avant un examen."]},
+{m:"Notoire",n:"adjectif",d:"Connu de tout le monde.",e:["Son retard est notoire.","C'est un fait notoire dans le quartier."]},
+{m:"Engendrer",n:"verbe",d:"Produire, causer, faire naître.",e:["La fatigue engendre des erreurs.","Ce changement a engendré de nouvelles idées."]},
+{m:"Assidu",n:"adjectif",d:"Qui est régulier, présent avec constance.",e:["C'est un élève assidu.","Elle fréquente la bibliothèque de façon assidue."]},
+{m:"Clémence",n:"nom féminin",d:"Indulgence, douceur dans le jugement.",e:["Le juge a fait preuve de clémence.","La clémence du temps nous a permis de pique-niquer."]},
+{m:"Escompter",n:"verbe",d:"Compter sur, espérer.",e:["Nous escomptons une réponse rapide.","Le succès fut plus grand qu'escompté."]}];
+const MOTS_CONSUL=[
+{m:"Prolégomènes",n:"nom masculin pluriel",d:"Longue introduction qui expose les notions préalables à un sujet.",e:["Épargnons-nous les prolégomènes et entrons dans le vif du sujet.","Ses prolégomènes durèrent plus que le discours lui-même."]},
+{m:"Thuriféraire",n:"nom masculin",d:"Flatteur, admirateur excessif de quelqu'un.",e:["Entouré de thuriféraires, il n'entendait plus aucune critique.","Je ne serai pas le thuriféraire de ce projet : je veux en voir les limites."]},
+{m:"Palinodie",n:"nom féminin",d:"Changement complet d'opinion, revirement.",e:["Après tant de promesses, cette palinodie a déçu ses électeurs.","Ses palinodies successives ont lassé l'auditoire."]},
+{m:"Captieux",n:"adjectif",d:"Qui cherche à tromper par une apparence de vérité.",e:["Méfie-toi de ce raisonnement captieux.","Il posa une question captieuse pour la piéger."]},
+{m:"Pusillanime",n:"adjectif",d:"Qui manque de courage, d'audace.",e:["Une réponse pusillanime ne réglera rien.","Ne soyons pas pusillanimes face à ce défi."]},
+{m:"Impéritie",n:"nom féminin",d:"Incompétence, manque d'habileté dans sa fonction.",e:["Le fiasco tient moins au hasard qu'à l'impéritie des organisateurs.","On lui reprocha son impéritie."]},
+{m:"Logorrhée",n:"nom féminin",d:"Flot de paroles intarissable et souvent vide.",e:["Sa logorrhée a épuisé l'assistance.","Évite la logorrhée : trois idées suffisent."]},
+{m:"Philippique",n:"nom féminin",d:"Discours violent contre quelqu'un.",e:["Elle prononça une philippique contre la réforme.","Sa philippique fut applaudie à tout rompre."]},
+{m:"Amphigourique",n:"adjectif",d:"Obscur et embrouillé, difficile à comprendre.",e:["Ce rapport amphigourique n'a convaincu personne.","Évite les phrases amphigouriques : vise la clarté."]},
+{m:"Atrabilaire",n:"adjectif",d:"D'humeur sombre, irritable.",e:["Un voisin atrabilaire se plaignait de tout.","Ne te laisse pas abattre par ce critique atrabilaire."]},
+{m:"Mansuétude",n:"nom féminin",d:"Grande indulgence, bonté qui pardonne.",e:["Il a jugé ses élèves avec mansuétude.","Je compte sur votre mansuétude pour ce retard."]},
+{m:"Incurie",n:"nom féminin",d:"Négligence, manque de soin.",e:["Ce bâtiment s'effondre par incurie.","L'incurie des responsables a aggravé la crise."]},
+{m:"Sinécure",n:"nom féminin",d:"Situation où l'on est payé sans grand travail.",e:["Ce poste n'est pas une sinécure.","Organiser ce mariage ne fut pas une sinécure."]},
+{m:"Faconde",n:"nom féminin",d:"Facilité à parler, abondance de paroles.",e:["Sa faconde charmait toute la tablée.","Il compense par sa faconde un dossier un peu léger."]},
+{m:"Comminatoire",n:"adjectif",d:"Qui contient une menace.",e:["Elle reçut une lettre au ton comminatoire.","Évite le ton comminatoire : propose plutôt."]},
+{m:"Superfétatoire",n:"adjectif",d:"Qui s'ajoute inutilement, superflu.",e:["Cette précision est superfétatoire.","Supprimons les mots superfétatoires de ce texte."]},
+{m:"Rasséréner",n:"verbe",d:"Rendre le calme, la sérénité.",e:["Ses paroles m'ont rasséréné.","Un sourire suffit à rasséréner l'assistance."]},
+{m:"Alacrité",n:"nom féminin",d:"Vivacité joyeuse, entrain.",e:["Elle répondit avec alacrité.","Il travaille avec une alacrité communicative."]},
+{m:"Épigone",n:"nom masculin",d:"Imitateur sans originalité d'un maître.",e:["Il n'est qu'un épigone de son professeur.","Ce mouvement a eu de nombreux épigones."]},
+{m:"Sardonique",n:"adjectif",d:"D'une moquerie méchante et amère.",e:["Il eut un rire sardonique.","Évite l'ironie sardonique : elle braque ton public."]},
+{m:"Obvier",n:"verbe (obvier à)",d:"Prendre des mesures pour éviter un mal.",e:["Pour obvier à ce risque, prévoyons un plan B.","Ces règles visent à obvier aux abus."]},
+{m:"Sycophante",n:"nom masculin",d:"Délateur, dénonciateur hypocrite.",e:["Il craignait les sycophantes de la cour.","Ne te fais pas le sycophante de tes collègues."]},
+{m:"Coruscant",n:"adjectif",d:"Qui brille d'un vif éclat (au propre ou au figuré).",e:["Un style coruscant, plein d'images.","La salle était coruscante de lumières."]},
+{m:"Irénique",n:"adjectif",d:"Qui cherche la paix et la conciliation, parfois naïvement.",e:["Son discours irénique a apaisé les esprits.","Une vision un peu irénique du conflit."]}];
+const NIVEAUX=["Apprenti","Orateur","Consul"];
+const NIVEAUX_JEUX=["mots","motjuste","bannis","registres","expressions","miroir","interdit","proces","repartie","sophismes","debat","pitch","situations","tempo","diner","ecole","accroche","defi"];
+const BONUS_CONSUL=3;
+let nivCourant=null;
+function nivDe(id){S.niv=S.niv||{};if(!S.niv[id]){const n=id==="mots"&&S.prefs?.registre==="soutenu"?1:0;S.niv[id]={n,max:n,h:(S.histo||[]).length}}return S.niv[id]}
+const nivRang=()=>{const k=nbSemOk();return k>=4?2:k>=2?1:0};
+function majNiveauVue(v){if(!NIVEAUX_JEUX.includes(v)||!S.profil){nivCourant=null;majRegles();return}
+  if(nivCourant&&nivCourant.id===v){majRegles();return}
+  const ch=viaChemin(v);nivCourant={id:v,n:ch?Math.max(nivRang(),nivDe(v).n):nivDe(v).n,chemin:ch};majRegles()}
+function niveauJeu(id){return nivCourant&&nivCourant.id===id?nivCourant.n:NIVEAUX_JEUX.includes(id)?nivDe(id).n:0}
+function clauseNiveau(){try{const c=nivCourant;if(!c)return"";return["\n- Niveau de la personne pour ce jeu : APPRENTI. Sois encourageant et valorise l'effort : une réponse simple, juste et claire peut mériter 8.",
+  "\n- Niveau de la personne pour ce jeu : ORATEUR. Sois plus exigeant : attends un vocabulaire précis et varié et une construction soignée ; une réponse seulement correcte vaut 6 ou 7. Si tu joues un adversaire, argumente solidement.",
+  "\n- Niveau de la personne pour ce jeu : CONSUL. Sois très exigeant, comme un jury de concours d'éloquence : juge aussi la justesse du registre, la nuance, le rythme et l'élégance ; réserve 9 et 10 aux réponses remarquables. Si tu joues un adversaire, sois coriace, précis et pose des objections difficiles."][c.n]||""}catch(e){return""}}
+function banqueNiveau(){const n=niveauJeu("mots");return n>=2?MOTS_CONSUL:n===1?MOTS:MOTS_COURANT.concat(MOTS_APPRENTI)}
+function exemplesNiveau(w){const ex=w.e.map(x=>h("p",{class:"ex"},x));if(niveauJeu("mots")<1)return ex;
+  return[h("details",{class:"ex-cache"},h("summary",null,"Voir les exemples (essaie d'abord d'imaginer une phrase)"),...ex)]}
+function verifNiveau(id){if(!nivCourant||nivCourant.id!==id||nivCourant.chemin)return;const nv=nivDe(id);if(nv.n<nv.max||nv.max>=2)return;
+  const notes=(S.histo||[]).slice(nv.h).filter(x=>x.m===id).map(x=>x.n).slice(-3);
+  if(notes.length===3&&notes.every(n=>n>=8)){nv.max++;nv.n=nv.max;nv.h=(S.histo||[]).length;nivCourant.n=nv.n;save();majRegles();
+    setTimeout(()=>toast(`Niveau ${NIVEAUX[nv.n]} débloqué pour « ${nomJeu(id)} » !`),2800)}}
+function choixNiveau(id){if(!S.profil)return null;const nv=nivDe(id);const c=nivCourant&&nivCourant.id===id?nivCourant:null;
+  if(c&&c.chemin)return h("div",{class:"niv-ligne"},h("span",{class:"niv-badge n"+c.n},NIVEAUX[c.n]),h("span",{class:"small muted"},"Sur le chemin, le niveau suit ton rang (et jamais en dessous de ton niveau dans ce jeu)."+(c.n===2?` Réussite au niveau Consul : +${BONUS_CONSUL} plumes.`:"")));
+  return h("div",{class:"niv-ligne"},h("div",{class:"chips"},NIVEAUX.map((l,k)=>h("button",{type:"button",class:"chip niv"+(nv.n===k?" on":""),disabled:k>nv.max,"aria-pressed":nv.n===k?"true":"false",onclick:()=>{nv.n=k;nv.h=(S.histo||[]).length;if(id==="mots"&&S.serie&&!Object.keys(S.serie.compris||{}).length)S.serie=null;save();nivCourant=null;render()}},(k>nv.max?"🔒 ":"")+l))),
+    h("span",{class:"small muted"},nv.max<2?`3 réussites d'affilée (8/10 ou plus) pour passer ${NIVEAUX[nv.max+1]}.`:`Au niveau Consul, chaque réussite rapporte +${BONUS_CONSUL} plumes.`))}
 
 /* ---------- Mes textes ---------- */
 function vTextes(){

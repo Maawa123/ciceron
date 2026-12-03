@@ -30,6 +30,10 @@ for (const [nom, b] of Object.entries(BANQUES)) {
   const liste = extraire(nom);
   donnees[nom] = { ...b, exemples: liste.slice(0, 4), cles: liste.map(cle) };
 }
+// Une même famille (les trois niveaux des mots) : on évite aussi ce qui existe dans les autres banques.
+for (const [nom, d] of Object.entries(donnees)) {
+  d.evite = d.famille ? Object.entries(donnees).filter(([n, x]) => n !== nom && x.famille === d.famille).flatMap(([, x]) => x.cles) : [];
+}
 
 // La consigne de correction de l'appli (pour comparer les modèles dans l'atelier).
 function gabarit(nom) {

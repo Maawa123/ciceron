@@ -7,7 +7,7 @@
 // { "comparer": { "consigne": "…", "texte": "…" } } (même correction par Haiku et Sonnet, avec le coût de chacune).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-type Banque = { titre: string; parSemaine: number; desc: string; factuel: boolean; exemples: unknown[]; cles: string[] };
+type Banque = { titre: string; famille?: string; parSemaine: number; desc: string; factuel: boolean; exemples: unknown[]; cles: string[]; evite: string[] };
 const BANQUES: Record<string, Banque> = /*BANQUES*/{};
 
 // La consigne de correction utilisée par l'appli, pour comparer les modèles.
@@ -42,8 +42,9 @@ async function ia(modele: string, consigne: string): Promise<unknown> {
 // deno-lint-ignore no-explicit-any
 async function remplir(sb: any, nom: string, nombre: number) {
   const b = BANQUES[nom];
-  const { data: deja } = await sb.from("contenus").select("cle").eq("banque", nom);
-  const connues = new Set([...b.cles, ...(deja ?? []).map((d: { cle: string }) => d.cle)]);
+  const famille = b.famille ? Object.keys(BANQUES).filter((n) => BANQUES[n].famille === b.famille) : [nom];
+  const { data: deja } = await sb.from("contenus").select("cle").in("banque", famille);
+  const connues = new Set([...b.cles, ...b.evite, ...(deja ?? []).map((d: { cle: string }) => d.cle)]);
 
   const propositions = await ia(MODELE_CREATION, `Tu enrichis le contenu de Cicéron, une appli bienveillante pour apprendre à parler avec éloquence en français.
 Banque : ${nom}. ${b.desc}
