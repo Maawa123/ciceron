@@ -34,9 +34,16 @@ workflows:
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $(date +%y%m%d%H%M);/" ios/App/App.xcodeproj/project.pbxproj
       - name: Fabriquer
         script: |
-          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+          if ! xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App; then
+            echo ""
+            echo "================ ERREURS (à copier pour Claude) ================"
+            grep -h -E "error:|error -|FAILED|No profile|Signing|requires a provisioning|Package|resolve" /tmp/xcodebuild_logs/*.log 2>/dev/null | grep -v -i "warning" | sort -u | head -40
+            echo "================================================================"
+            exit 1
+          fi
     artifacts:
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
         api_key: $APP_STORE_CONNECT_PRIVATE_KEY
