@@ -1,0 +1,92 @@
+# Fabrication de Cicéron dans le cloud (Codemagic), sans Xcode ni Android Studio sur le Mac.
+# - « Cicéron iPhone » : fabrique l'appli et l'envoie dans TestFlight.
+# - « Cicéron Android » : fabrique le fichier .aab à télécharger, puis à envoyer dans Google Play Console.
+# Réglages à faire une fois dans Codemagic (voir le guide) :
+#   groupe de variables « apple » : APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
+#     APP_STORE_CONNECT_PRIVATE_KEY (contenu du fichier .p8), CERTIFICATE_PRIVATE_KEY (clé du certificat)
+#   clé Android (« Code signing identities » > Android keystores) nommée « ciceron ».
+workflows:
+  ios:
+    name: Cicéron iPhone
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      groups:
+        - apple
+      vars:
+        BUNDLE_ID: app.ciceron.eloquence
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Préparer l'appli
+        script: |
+          npm ci
+          npm run assembler
+          npx cap sync ios
+      - name: Signature (certificat et profil créés automatiquement)
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Numéro de version
+        script: |
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $(date +%y%m%d%H%M);/" ios/App/App.xcodeproj/project.pbxproj
+      - name: Fabriquer
+        script: |
+          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: true
+
+  android:
+    name: Cicéron Android
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      android_signing:
+        - ciceron
+      node: 22
+      java: 21
+    scripts:
+      - name: Préparer l'appli
+        script: |
+          npm ci
+          npm run assembler
+          npx cap sync android
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > android/local.properties
+      - name: Fabriquer le .aab
+        script: |
+          cd android
+          bash ./gradlew bundleRelease -PciceronVersionCode=$(date +%y%m%d%H) \
+            -Pandroid.injected.signing.store.file="$CM_KEYSTORE_PATH" \
+            -Pandroid.injected.signing.store.password="$CM_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$CM_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$CM_KEY_PASSWORD"
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+
+  # À lancer UNE SEULE FOIS : fabrique ta clé de signature Android (ciceron.keystore) à télécharger.
+  # Avant : crée un groupe de variables « android-cle » avec CLE_ANDROID_MDP = un mot de passe que tu choisis.
+  # Ensuite : télécharge ciceron.keystore, garde-le précieusement, et ajoute-le dans
+  # Codemagic > Code signing identities > Android keystores (nom « ciceron », alias « ciceron », même mot de passe).
+  cle-android:
+    name: Créer ma clé Android (une seule fois)
+    instance_type: linux_x2
+    max_build_duration: 10
+    environment:
+      groups:
+        - android-cle
+      java: 21
+    scripts:
+      - name: Créer la clé
+        script: |
+          keytool -genkeypair -keystore ciceron.keystore -alias ciceron -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$CLE_ANDROID_MDP" -keypass "$CLE_ANDROID_MDP" -dname "CN=Ciceron, O=Ciceron, C=FR"
+    artifacts:
+      - ciceron.keystore
