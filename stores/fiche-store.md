@@ -12,16 +12,16 @@ Parle avec élégance : mots rares, bonnes tournures, voix qui porte. En jouant.
 ## Description
 Trouver le mot juste, être clair et concis, oser prendre la parole : avec Cicéron, ça devient un jeu.
 
-Chaque jour, quelques minutes suffisent :
+Chaque jour, ton chemin te propose quelques minutes de jeu :
 • un échauffement doux pour la voix et la diction ;
 • les mots du jour, à découvrir puis à placer dans une petite prise de parole ;
-• des jeux qui changent chaque jour : les trois registres, le mot juste, les expressions, la joute, le dîner en ville, le quiz des curieux…
+• des jeux qui changent chaque jour : les trois registres, le mot juste, les expressions, la joute, le plaidoyer, le dîner en ville, le quiz des curieux, capter l'attention…
 
-Tu parles ou tu écris, et ton coach te corrige avec bienveillance : vocabulaire, construction, registre. Jamais de chrono, jamais de jugement sur ton débit. Hésiter, bégayer ou recommencer, c'est permis.
+Tu parles ou tu écris, et ton coach te corrige avec bienveillance : vocabulaire, construction, registre. Jamais de chrono imposé, jamais de jugement sur ton débit. Hésiter, bégayer ou recommencer, c'est permis.
 
-Monte les rangs du cursus honorum, de citoyen à consul, garde tes mots dans ton carnet et retrouve tous tes textes corrigés.
+Chaque jeu grandit avec toi, d'Apprenti à Orateur puis Consul. Ouvre ton coffre chaque soir, garde tes mots dans ton carnet, défie tes amis en duel et retrouve tous tes textes corrigés.
 
-Cicéron est gratuit : tu reçois des plumes chaque jour pour jouer. Pour jouer plus, regarde une courte pub ou prends un pack de plumes.
+Le chemin du jour est gratuit. Pour rejouer un jeu, débloquer un jeu en avance ou défier un ami, utilise tes plumes : tu en gagnes en jouant, en regardant une courte pub si tu le souhaites, ou avec un pack.
 
 ## Mots-clés (App Store, 100 caractères max)
 éloquence,vocabulaire,français,diction,oral,prise de parole,expression,orthographe,culture,jeu
@@ -34,6 +34,20 @@ Cicéron est gratuit : tu reçois des plumes chaque jour pour jouer. Pour jouer 
 
 ## Adresse de confidentialité
 https://ciceron-one.vercel.app/confidentialite.html
+
+## Notes pour la vérification Apple (App Review)
+Aucun identifiant n'est nécessaire : l'appli crée un compte anonyme au premier lancement.
+Les corrections sont faites par une IA (Anthropic) via notre serveur. Le microphone sert uniquement à la dictée (reconnaissance vocale du téléphone) ; la voix n'est pas enregistrée.
+Les plumes sont une monnaie du jeu (achats consommables). Les publicités sont uniquement récompensées et facultatives.
+Suppression du compte : Réglages > Supprimer mon compte.
+
+## Achats intégrés (consommables)
+| Identifiant | Nom | Prix |
+|---|---|---|
+| plumes_100 | 100 plumes | 0,99 € |
+| plumes_350 | 350 plumes | 2,99 € |
+| plumes_1000 | 1000 plumes | 6,99 € |
+| plumes_bienvenue_300 | Offre de bienvenue : 300 plumes et 2 boucliers | 0,99 € |
 
 ## Avant l'envoi aux stores (à faire dans l'appli)
 - ✓ Demande de consentement aux pubs personnalisées (formulaire « UMP » de Google, à activer dans AdMob > Confidentialité et messages > RGPD).

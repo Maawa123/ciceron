@@ -45,14 +45,22 @@ retouche(
 retoucheToutes(
   "achat de plumes",
   `onclick:()=>{S.plumes+=PACKS[choix].n;save();renderHeader();toast(\`+\${PACKS[choix].n} plumes (démo)\`);`,
-  `onclick:async()=>{if(window.CiceronNatif?.achatsReels){if(!await window.CiceronNatif.acheter(PACKS[choix])){toast("Achat annulé.");return}}S.plumes+=PACKS[choix].n;save();renderHeader();toast(window.CiceronNatif?.achatsReels?\`+\${PACKS[choix].n} plumes, merci !\`:\`+\${PACKS[choix].n} plumes (démo)\`);`,
+  `onclick:async()=>{if(!window.CiceronNatif?.achatsReels){toast("Les plumes s'achètent dans l'appli Cicéron, sur iPhone ou Android.");return}if(!await window.CiceronNatif.acheter(PACKS[choix])){toast("Achat annulé.");return}S.plumes+=PACKS[choix].n;save();renderHeader();toast(window.CiceronNatif?.achatsReels?\`+\${PACKS[choix].n} plumes, merci !\`:\`+\${PACKS[choix].n} plumes (démo)\`);`,
   2
 );
+// 2 a. Dans les stores, plus de « démo » : on paie vraiment. Sur le site web, pas d'achat (il se fait dans l'appli).
+retoucheToutes("textes prototype achat",
+  `"Ceci est un prototype : aucun paiement n'est demandé. Dans l'application, le paiement passera par l'App Store ou Google Play."`,
+  `(window.CiceronNatif?.achatsReels?"Paiement sécurisé par l'App Store ou Google Play. Les plumes arrivent tout de suite dans ta bourse.":"Les plumes s'achètent dans l'appli Cicéron, sur iPhone ou Android.")`, 3);
+retoucheToutes("bouton acheter", `},"Acheter (démo)")`, `},window.CiceronNatif?.achatsReels?"Acheter":"Disponible dans l'appli")`, 2);
+retouche("bouton offre de bienvenue", "`Prendre l'offre · ${BIENVENUE.prix} (démo)`", "`Prendre l'offre · ${BIENVENUE.prix}`");
+retouche("message offre de bienvenue", "toast(`+${BIENVENUE.plumes} plumes (démo)`)", "toast(`+${BIENVENUE.plumes} plumes, merci !`)");
+
 // 2 bis. Offre de bienvenue.
 retouche(
   "offre de bienvenue",
   `onclick:()=>{S.plumes=(S.plumes||0)+BIENVENUE.plumes;`,
-  `onclick:async()=>{if(window.CiceronNatif?.achatsReels&&!await window.CiceronNatif.acheter({bienvenue:true})){toast("Achat annulé.");return}S.plumes=(S.plumes||0)+BIENVENUE.plumes;`
+  `onclick:async()=>{if(!window.CiceronNatif?.achatsReels){toast("L'offre se prend dans l'appli Cicéron, sur iPhone ou Android.");return}if(!await window.CiceronNatif.acheter({bienvenue:true})){toast("Achat annulé.");return}S.plumes=(S.plumes||0)+BIENVENUE.plumes;`
 );
 
 // 2 ter. Les boutons qui font créer du contenu par l'IA pendant le jeu sont retirés :
@@ -65,7 +73,7 @@ retouche("bouton objets IA", `const ia=h("button",{class:"btn ghost",type:"butto
 retouche(
   "plumes serveur",
   `function save(){S.maj=Date.now();`,
-  `function save(){try{window.CiceronPlumes&&window.CiceronPlumes(S)}catch(e){}S.maj=Date.now();`
+  `function save(){try{window.CiceronPlumes&&window.CiceronPlumes(S)}catch(e){}try{window.CiceronRappel&&window.CiceronRappel(S)}catch(e){}S.maj=Date.now();`
 );
 
 // 4. Réglages : choix des pubs et suppression du compte (exigés par les stores).

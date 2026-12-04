@@ -276,6 +276,36 @@
     },
   };
 
+  /* ---------- Rappel du jour (vraie notification sur le téléphone) ----------
+   * La maquette garde l'heure choisie dans S.prefs.rappel. On prévoit une notification
+   * pour chacun des 7 prochains jours à cette heure, sauf aujourd'hui si le chemin est déjà fait. */
+  const Notifs = plugin("LocalNotifications");
+  let dernierRappel = "";
+  window.CiceronRappel = async function (S) {
+    if (!Notifs) return;
+    try {
+      const heure = S && S.prefs ? S.prefs.rappel : null;
+      let fini = false;
+      try { fini = new Function("try{const t=today();return casesDu(t).every(id=>faitLe(t,id))}catch(e){return false}")(); } catch (e) {}
+      const cle = heure + "|" + fini + "|" + new Date().toDateString();
+      if (cle === dernierRappel) return;
+      dernierRappel = cle;
+      const prevues = await Notifs.getPending().catch(() => ({ notifications: [] }));
+      if (prevues.notifications && prevues.notifications.length) await Notifs.cancel({ notifications: prevues.notifications.map((n) => ({ id: n.id })) });
+      if (heure == null) return;
+      const perm = await Notifs.checkPermissions();
+      if (perm.display !== "granted" && (await Notifs.requestPermissions()).display !== "granted") return;
+      const textes = ["Quelques minutes pour parler avec élégance ?", "Tes mots du jour t'attendent.", "Un petit pas sur ton chemin aujourd'hui ?"];
+      const liste = [];
+      for (let j = 0; j < 7; j++) {
+        const quand = new Date(); quand.setDate(quand.getDate() + j); quand.setHours(heure, 0, 0, 0);
+        if (quand <= new Date() || (j === 0 && fini)) continue;
+        liste.push({ id: 100 + j, title: "Cicéron", body: textes[j % textes.length], schedule: { at: quand, allowWhileIdle: true } });
+      }
+      if (liste.length) await Notifs.schedule({ notifications: liste });
+    } catch (e) { /* le rappel est un plus : jamais bloquant */ }
+  };
+
   /* ---------- Réglages ajoutés : pubs et compte ---------- */
   window.CiceronReglagesEnPlus = function (h, toast) {
     const boutons = [];
