@@ -34,7 +34,7 @@ echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
 echo "2/3 Fabrication (quelques minutes la première fois)…"
 cd android
-./gradlew -q bundleRelease -PciceronVersionCode="$VERSION" \
+bash ./gradlew -q bundleRelease -PciceronVersionCode="$VERSION" \
   -Pandroid.injected.signing.store.file="$CLES/ciceron.keystore" \
   -Pandroid.injected.signing.store.password="$MDP" \
   -Pandroid.injected.signing.key.alias=ciceron \
