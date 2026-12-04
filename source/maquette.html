@@ -777,6 +777,7 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
 .vo-case{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle at 35% 30%,var(--surface),var(--surface-2) 70%);display:grid;place-items:center;color:var(--muted);box-shadow:0 5px 0 var(--joint);padding:0;transition:transform .2s;z-index:2}
 .vo-case svg{width:28px;height:28px}
 .vo-case:active{transform:translateY(3px);box-shadow:0 2px 0 var(--joint)}
+.vo-case.bonus{border:2px dashed var(--gold)}.vo-case.bonus:not(.fait)::after{content:"+";position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#fff;font:700 14px/20px system-ui;text-align:center}.chip.bonus{border-style:dashed}
 .vo-case.fait{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gold) 55%,#fff),var(--gold) 75%);border-color:var(--gold);color:#fff}
 .vo-case.ici{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent) 75%);border-color:var(--accent);color:var(--sur-accent);width:78px;height:78px;margin:-39px 0 0 -39px}
 .vo-case.ici svg{width:34px;height:34px}
@@ -1973,8 +1974,8 @@ function vQuestionnaire(){
         choixPrefs(()=>{etape++;draw();window.scrollTo(0,0)},"Continuer"),etape?h("button",{class:"btn ghost",type:"button",style:"align-self:flex-start",onclick:()=>{etape--;draw()}},"Retour"):null],
       ()=>{const r=recommandes(4);const nom=id=>(MODULES.find(m=>m.id===id)||{t:id}).t;
         return[h("span",{class:"eyebrow"},"C'est prêt"),h("h2",null,"Ton programme sur mesure"),
-        h("p",{class:"lede"},`Chaque jour, 5 cases sur ton chemin : l'échauffement, tes ${parJour()} mots du jour, puis 3 jeux sur le thème du jour. De nouveaux jeux s'ouvrent chaque semaine.`),
-        h("div",null,h("span",{class:"eyebrow"},"Ta semaine type"),h("ol",{class:"ordre-chemin"},JOURS_SEM.map((j,k)=>h("li",null,h("b",null,j)," · "+THEMES_SEM[k])))),
+        h("p",{class:"lede"},`Chaque jour, 5 cases sur ton chemin : l'échauffement, tes ${parJour()} mots du jour, puis 3 jeux sur le thème du jour, et souvent une case bonus. Ta première semaine te fait découvrir tous les jeux ; ensuite, ils reviennent chaque semaine dans un autre ordre.`),
+        h("div",null,h("span",{class:"eyebrow"},"Ta première semaine"),h("ol",{class:"ordre-chemin"},ORDRES_SEM[0].map((b,k)=>h("li",null,h("b",null,`Jour ${k+1}`)," · "+THEMES_SEM[b])))),
         h("article",{class:"panel stack"},h("strong",null,"Cicéron est gratuit"),h("p",{class:"small muted"},"Ton chemin du jour est toujours gratuit. Les plumes servent à jouer en plus, rejouer, défier tes amis ou débloquer un jeu plus tôt. Tu en gagnes en ouvrant le coffre de chaque journée accomplie."),
           h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{S.profil={...P,date:today()};if(!S.abo)S.abo={essai:today(),plan:null};save();go("home");render()}},"Commencer"))]}];
     root.replaceChildren(trait,...E[etape]());
@@ -2883,7 +2884,7 @@ function vDuels(){const root=h("div");let ouvert=S.invite||null;if(S.invite){S.d
     root.replaceChildren(head("Les duels",lede),
       h("div",{class:"section-title",style:"margin-top:0"},h("h3",null,"Lancer un défi")),
       h("div",{class:"grid court"},Object.keys(JEUX).map(j=>{const m=MODULES.find(x=>x.id===j);return h("button",{class:"mod court",type:"button",onclick:async()=>{
-        if(S.plumes<COUT_DUEL){toast(`Il te faut ${COUT_DUEL} plumes.`);go("boutique");return}
+        if(S.plumes<COUT_DUEL&&!gratuitVoie("duels")){toast(`Il te faut ${COUT_DUEL} plumes.`);go("boutique");return}
         const id=codeDuel();const d={jeu:j,sujet:JEUX[j].tirer(),auteur:c.id,cree:Date.now(),reponses:{}};
         try{await c.col.doc(id).set(d);S.duels=[id,...(S.duels||[])].slice(0,30);save();ouvert=id;draw()}catch(e){toast("Le duel n'a pas pu être créé.")}}},
         h("span",{class:"med",html:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${m.ic}</svg>`}),h("h3",null,m.t),h("span",{class:"cout"},`${COUT_DUEL} plumes`))})),
@@ -2915,9 +2916,9 @@ function vDuels(){const root=h("div");let ouvert=S.invite||null;if(S.invite){S.d
           navigator.share?h("button",{class:"btn",type:"button",onclick:()=>{navigator.share({title:"Un duel sur Cicéron",text:texteInv}).catch(()=>{})}},"Partager"):null)));
     const zone=h("div",{style:"margin-top:14px"});
     if(!moi&&!d.verdict){
-      if(S.plumes<COUT_DUEL)zone.append(h("article",{class:"panel stack"},h("p",null,`Il te faut ${COUT_DUEL} plumes pour jouer ce duel.`),h("a",{class:"btn primary",href:"#boutique"},"Obtenir des plumes")));
-      else zone.append(answerBox({label:J.label(d.sujet),submitLabel:`Envoyer ma réponse · ${COUT_DUEL} plumes`,build:t=>J.prompt(d.sujet,t),onResult:(r,t)=>{
-        S.plumes-=COUT_DUEL;save();renderHeader();
+      if(S.plumes<COUT_DUEL&&!gratuitVoie("duels"))zone.append(h("article",{class:"panel stack"},h("p",null,`Il te faut ${COUT_DUEL} plumes pour jouer ce duel.`),h("a",{class:"btn primary",href:"#boutique"},"Obtenir des plumes")));
+      else zone.append(answerBox({label:J.label(d.sujet),submitLabel:gratuitVoie("duels")?"Envoyer ma réponse · case bonus, gratuit":`Envoyer ma réponse · ${COUT_DUEL} plumes`,build:t=>J.prompt(d.sujet,t),onResult:(r,t)=>{
+        if(gratuitVoie("duels"))marquerFait("duels");else S.plumes-=COUT_DUEL;save();renderHeader();
         c.col.doc(k).update({reponses:{[c.id]:{texte:t,note:r.note,date:Date.now()}}}).then(()=>setTimeout(()=>drawDuel(c,k),1500)).catch(()=>toast("Ta réponse n'a pas pu être envoyée au duel."));
         return h("p",{class:"verdict"},"Réponse envoyée au duel !")}}));
     }
@@ -3081,9 +3082,9 @@ function vCartes(deck){const m=MODULES.find(x=>x.id===deck);const L=deck==="hist
   const compteur=h("span",{class:"small muted"});const pos=h("b",{class:"cc-pos"},"1 / "+L.length);
   const majC=()=>{compteur.textContent=`${nb()} carte${nb()>1?"s":""} découverte${nb()>1?"s":""} sur ${L.length}`};majC();
   const pile=h("div",{class:"pile"},L.map((c,i)=>fab(c,i)));
-  let courant=0;
+  let courant=0,vuesIci=0;
   const aller=i=>{i=Math.max(0,Math.min(L.length-1,i));const el=pile.children[i];pile.scrollTo({left:el.offsetLeft-pile.offsetLeft-(pile.clientWidth-el.clientWidth)/2,behavior:MOUV()?"smooth":"auto"})};
-  const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){const i=+e.target.dataset.i;courant=i;pos.textContent=`${i+1} / ${L.length}`;e.target.classList.add("vue");vueCarte(e.target.dataset.cle);majC()}}},{root:pile,threshold:.6});
+  const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting){const i=+e.target.dataset.i;courant=i;pos.textContent=`${i+1} / ${L.length}`;e.target.classList.add("vue");vueCarte(e.target.dataset.cle);majC();if(++vuesIci===5&&(location.hash||"").slice(1)===deck)marquerFait(deck)}}},{root:pile,threshold:.6});
   [...pile.children].forEach(el=>io.observe(el));
   let depart=0;if(carteCulture&&carteCulture.deck===deck){depart=carteCulture.i;carteCulture=null}
   if(depart)setTimeout(()=>aller(depart),60);
@@ -3293,6 +3294,9 @@ function aideBriques(){return h("details",{class:"aide-briques"},h("summary",nul
    Une journée finie ouvre un coffre ; 5 journées dans la semaine franchissent l'arc et font monter de rang.
    Le chemin du jour est gratuit. Les plumes servent aux extras. */
 const PROG_SEM=[["motjuste","bannis","registres"],["diction","voix","miroir"],["interdit","proces","repartie"],["sophismes","debat","pitch"],["expressions","accroche","situations"],["diner","quizculture","ecole"],["grandquiz","palais","defi"]];
+const BONUS_SEM=["histoires","revision","duels",null,"tempo","auteurs",null]; /* la case bonus, facultative, de chaque thème */
+const ORDRES_SEM=[[0,1,2,3,4,5,6],[2,5,0,4,6,1,3],[4,0,6,2,1,3,5],[1,6,3,5,0,2,4]]; /* semaine 1 : l'ordre de découverte ; ensuite, 3 ordres qui tournent */
+const GAIN_BONUS=5;
 const JOURS_SEM=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const THEMES_SEM=["La clarté","La voix","Les jeux","Convaincre","Le style","La culture","Le grand jour"];
 const QUARTIERS=["Le Forum","La Curie du Sénat","Le Colisée","Les jardins de Salluste","L'aqueduc","Le Capitole"];
@@ -3312,11 +3316,17 @@ function voie(){
   const v=S.voie;for(const k of["coffres","semOk","jours","finis","payes"])v[k]=v[k]||{};return v}
 const semaineNo=d=>Math.floor(ecartJours(voie().depuis,lundiDe(d))/7)+1;
 const dateCase=(w,j)=>ajouteJours(voie().depuis,(w-1)*7+j);
-const debloque=(id,w)=>!DEBLOC[id]||(w??semaineNo(today()))>=DEBLOC[id]||(S.debloques||[]).includes(id);
-function jeuxDu(d){const v=voie();if(v.jours[d])return v.jours[d];const w=semaineNo(d),j=dowL(d),t=today();const p=PROG_SEM[j].slice();
-  if(j===2&&w%2===0&&debloque("tempo",w))p[2]="tempo"; /* le mercredi, une semaine sur deux : Gagner du temps à la place de Du tac au tac */
-  p.forEach((id,k)=>{let ok=debloque(id,w);if(id==="grandquiz"&&d<=t&&!quizPret()&&!faitLe(d,"grandquiz"))ok=false;
-    if(!ok){const libres=REMPLACANTS.filter(x=>!p.includes(x));p[k]=libres[(w*7+j*3+k)%libres.length]}});
+/* Le programme suit le jour de parcours : la 1re semaine commence le jour de l'installation et fait découvrir tous les jeux */
+const jourParcours=d=>ecartJours(voie().debut,d);
+const semParcours=d=>Math.floor(Math.max(0,jourParcours(d))/7)+1;
+const blocDu=d=>{const n=jourParcours(d);if(n<0)return dowL(d);const w=Math.floor(n/7)+1;const o=w===1?ORDRES_SEM[0]:ORDRES_SEM[1+(w-2)%3];return o[n%7]};
+const themeDu=d=>THEMES_SEM[blocDu(d)];
+const bonusDu=d=>jourParcours(d)<0?null:BONUS_SEM[blocDu(d)];
+const casesPlan=d=>{const b=bonusDu(d);return b?[...casesDu(d),b]:casesDu(d)};
+const premierJour=id=>{for(let n=0;n<7;n++){const d=ajouteJours(voie().debut,n);if(casesPlan(d).includes(id))return d}return ajouteJours(voie().debut,6)};
+const debloque=id=>!DEBLOC[id]||(S.debloques||[]).includes(id)||premierJour(id)<=today();
+function bonusGagne(id,d){const v=voie();v.bonus=v.bonus||{};if(bonusDu(d)!==id||v.bonus[d])return;v.bonus[d]=today();S.plumes=(S.plumes||0)+GAIN_BONUS;save();renderHeader();setTimeout(()=>toast(`Case bonus · +${GAIN_BONUS} plumes`),1800)}
+function jeuxDu(d){const v=voie();if(v.jours[d])return v.jours[d];const t=today();const r=(semParcours(d)-1)%3;const base=PROG_SEM[blocDu(d)];const p=[...base.slice(r),...base.slice(0,r)];
   if(d<t||(d===t&&p.some(id=>faitLe(d,id))))v.jours[d]=p;
   return p}
 const casesDu=d=>["echauffement","mots",...jeuxDu(d)];
@@ -3333,20 +3343,20 @@ function allerA(id){go(id)}
 function marquerFait(id){if(!id||id==="home")return;const d=today();S.fait=S.fait||{};
   const aj=x=>{S.fait[x]=S.fait[x]||[];if(!S.fait[x].includes(id))S.fait[x].push(id)};
   const r=S.rattrape;const dates=[];
-  if(r&&r.id===id&&r.date<d&&Date.now()-r.t<2*36e5){aj(r.date);dates.push(r.date)}else{aj(d);dates.push(d)}
+  if(r&&r.id===id&&r.date<d&&Date.now()-r.t<2*36e5){aj(r.date);dates.push(r.date)}else{aj(d);dates.push(d);bonusGagne(id,d)}
   save();verifieVoie(dates)}
 function verifieVoie(dates){const v=voie();let cel=null;
   for(const d of dates){if(d<v.debut||!jourFini(d)||v.finis[d])continue;v.finis[d]=today();
     const w=semaineNo(d);
     if(!v.semOk[w]&&joursFinisSem(w)>=besoinSem(w)){v.semOk[w]=today();S.plumes=(S.plumes||0)+GAIN_SEMAINE;const k=nbSemOk();const tr=TROPHEES[Math.min(k-1,TROPHEES.length-1)];
       cel={trophee:tr,sur:`Semaine ${w} accomplie · l'arc est franchi`,titre:`Te voilà ${rangVoie(k)} !`,texte:`${tr.t} rejoint tes trophées. N'oublie pas d'ouvrir ton coffre du jour.`,cadeau:GAIN_SEMAINE,bouton:"Voir mon chemin"}}
-    else if(!cel)cel={etoiles:3,sur:`${JOURS_SEM[dowL(d)]} · ${THEMES_SEM[dowL(d)]}`,titre:"Journée accomplie !",texte:`Ton coffre t'attend sur le chemin : +${GAIN_COFFRE} plumes.`,bouton:"Ouvrir mon coffre"}}
+    else if(!cel)cel={etoiles:3,sur:`${JOURS_SEM[dowL(d)]} · ${themeDu(d)}`,titre:"Journée accomplie !",texte:`Ton coffre t'attend sur le chemin : +${GAIN_COFFRE} plumes.`,bouton:"Ouvrir mon coffre"}}
   save();renderHeader();if(cel)setTimeout(()=>celebrer(cel),1400)}
 /* les jeux du chemin du jour sont gratuits ; un jour rattrapé aussi, une fois payé */
 function gratuitVoie(id){if(!S.profil||!id)return false;const t=today();
-  if(casesDu(t).includes(id)&&!faitLe(t,id))return true;
+  if(casesPlan(t).includes(id)&&!faitLe(t,id))return true;
   const r=S.rattrape;return!!(r&&r.id===id&&voie().payes[r.date]&&Date.now()-r.t<2*36e5)}
-const prixAffiche=id=>gratuitVoie(id)?"Au chemin du jour · gratuit":!debloque(id)?`S'ouvre en semaine ${DEBLOC[id]}`:COUT[id]?`${COUT[id]} plumes`:"Gratuit";
+const prixAffiche=id=>gratuitVoie(id)?"Au chemin du jour · gratuit":!debloque(id)?`S'ouvre le ${dateCourte(premierJour(id))}`:COUT[id]?`${COUT[id]} plumes`:"Gratuit";
 
 /* compatibilité : ce que les autres écrans lisent du chemin */
 function etatChemin(){const k=nbSemOk();return{i:nbJoursFinis(),fini:false,ri:Math.min(k,TROPHEES.length),total:0,dansRang:0,rang:{n:romain(k+1),rang:rangVoie(k),etapes:[]},suivant:{rang:rangVoie(k+1)}}}
@@ -3359,7 +3369,7 @@ function renderHeader(){
   $("#rankNext").textContent=ok?`Semaine ${w} accomplie ! « ${rangVoie(k+1)} » t'attend la semaine prochaine`:`${b-n} journée${b-n>1?"s":""} cette semaine avant « ${rangVoie(k+1)} »`;
 }
 function mascotte(){const t=today();const c=prochaineCase();const j=dowL(t);const nb=casesDu(t).filter(id=>faitLe(t,id)).length;
-  const debut=!c?(voie().coffres[t]?"Journée accomplie, bravo ! Demain, le chemin continue. Les salons restent ouverts si tu as envie de jouer.":"Journée accomplie ! Ton coffre t'attend sur le chemin, ouvre-le."):nb===0?`Salve ! Aujourd'hui, ${THEMES_SEM[j].toLowerCase()}. On commence par l'échauffement, je t'accompagne.`:`Prochaine case : « ${nomJeu(c)} ». Tu peux le faire.`;
+  const debut=!c?(voie().coffres[t]?"Journée accomplie, bravo ! Demain, le chemin continue. Les salons restent ouverts si tu as envie de jouer.":"Journée accomplie ! Ton coffre t'attend sur le chemin, ouvre-le."):nb===0?`Salve ! Aujourd'hui, ${themeDu(t).toLowerCase()}. On commence par l'échauffement, je t'accompagne.`:`Prochaine case : « ${nomJeu(c)} ». Tu peux le faire.`;
   let k=-1;const p=h("p");const lab=h("span",{class:"eyebrow"},"Cicéron te dit");
   const ecrit=x=>{p.replaceChildren(...x.split(" ").map((w,i)=>{const s=h("span",{class:"mot",style:`animation-delay:${i*45}ms`},w);return[s," "]}).flat())};
   const b=h("button",{type:"button",class:"mascotte","aria-label":"Cicéron te donne un conseil. Touche pour un autre.",onclick:()=>{k=(k+1)%CONSEILS.length;lab.textContent="Le conseil de Cicéron";ecrit(CONSEILS[(k+new Date().getDate())%CONSEILS.length])}},
@@ -3396,7 +3406,7 @@ const VO_ARC=(r,haut)=>`<svg viewBox="0 0 250 170"><rect x="10" y="150" width="2
 const icVoie=(id,sw=1.6)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${ICON_ETAPE[id]||(MODULES.find(m=>m.id===id)||{}).ic||""}</svg>`;
 function teteVoie(){const t=today(),j=dowL(t),cs=casesDu(t),nb=cs.filter(id=>faitLe(t,id)).length,c=prochaineCase(),w=semaineNo(t);
   return h("div",{class:"vo-tete"},
-    h("div",{class:"vo-tete-txt"},h("span",{class:"eyebrow"},`Semaine ${w} · ${QUARTIERS[(w-1)%QUARTIERS.length]}`),h("strong",null,`${JOURS_SEM[j]} · ${THEMES_SEM[j]}`),
+    h("div",{class:"vo-tete-txt"},h("span",{class:"eyebrow"},`Semaine ${w} · ${QUARTIERS[(w-1)%QUARTIERS.length]}`),h("strong",null,`${JOURS_SEM[j]} · ${themeDu(t)}`),
       h("span",{class:"vo-points","aria-label":`${nb} cases sur 5`},cs.map(id=>h("i",{class:faitLe(t,id)?"ok":id===c?"ici":""})))),
     c?h("button",{class:"btn primary",type:"button",onclick:()=>go(c)},nb?"Continuer":"Commencer"):voie().coffres[t]?h("span",{class:"tag ok"},"Journée accomplie"):h("span",{class:"tag"},"Ouvre ton coffre !"))}
 function vChemin(embarque){
@@ -3408,7 +3418,7 @@ function vChemin(embarque){
     const W=plan.clientWidth||360;const cx=W/2,A=Math.min(W*.27,135);const items=[];let yb=60,tt=(wMin-1)*49;
     for(let w=wMin;w<=wMax;w++){items.push({type:"quartier",w,yb:yb-30});
       for(let j=0;j<7;j++){const d=dateCase(w,j);yb+=30;
-        casesDu(d).forEach((id,k)=>{items.push({type:"case",w,j,d,k,id,x:cx+A*Math.sin(tt*.62),yb,borne:k===0});tt++;yb+=96});
+        casesPlan(d).forEach((id,k)=>{items.push({type:"case",w,j,d,k,id,x:cx+A*Math.sin(tt*.62),yb,borne:k===0});tt++;yb+=96});
         items.push({type:"coffre",w,j,d,x:cx+A*Math.sin(tt*.62),yb});tt++;yb+=92}
       yb+=40;items.push({type:"arc",w,x:cx,yb});yb+=230}
     const H=yb+40;plan.style.height=H+"px";
@@ -3423,12 +3433,12 @@ function vChemin(embarque){
       if(it.type==="quartier"){x+=`<div class="vo-quartier" style="top:${y-8}px">Semaine ${it.w} · ${QUARTIERS[(it.w-1)%QUARTIERS.length]}</div>`;
         for(let k=0;k<4;k++){const side=k%2?W-98:2;x+=`<div class="vo-decor" style="left:${side}px;top:${y-260-k*520}px">${VO_DECOR[(it.w-1)%VO_DECOR.length]}</div>`}}
       else if(it.type==="case"){const avant=it.d<v.debut,fait=faitLe(it.d,it.id),passe=it.d<t,auj=it.d===t;
-        let st=fait?"fait":avant?"vide":passe?"attente":auj?"":"futur";
+        const bo=it.k===5;let st=fait?"fait":avant?"vide":passe?(bo?"vide":"attente"):auj?"":"futur";
         if(auj&&!fait&&it.id===ici&&!actuel){st="ici";actuel=it}
-        x+=`<button class="vo-case ${st}" type="button" style="left:${it.x}px;top:${y}px" data-d="${it.d}" data-k="${it.k}" aria-label="${nomJeu(it.id)}${fait?" (fait)":""}">${icVoie(it.id,st==="ici"?1.8:1.6)}</button>`;
-        if(auj)x+=`<span class="vo-etiq${st==="ici"?" ici":""}" style="left:${it.x}px;top:${y}px">${nomCase(it.id,it.d)}</span>`;
+        x+=`<button class="vo-case ${st}${bo?" bonus":""}" type="button" style="left:${it.x}px;top:${y}px" data-d="${it.d}" data-k="${it.k}" aria-label="${nomJeu(it.id)}${bo?" (case bonus)":""}${fait?" (fait)":""}">${icVoie(it.id,st==="ici"?1.8:1.6)}</button>`;
+        if(auj)x+=`<span class="vo-etiq${st==="ici"?" ici":""}" style="left:${it.x}px;top:${y}px">${nomCase(it.id,it.d)}${bo?" · bonus":""}</span>`;
         if(it.borne){const gauche=it.x>cx;const bx=gauche?Math.max(4,it.x-210):Math.min(W-136,it.x+78);const att=passe&&!avant&&!jourFini(it.d);
-          x+=`<div class="vo-borne${auj?" auj":""}" style="left:${bx}px;top:${y}px"><b>${JOURS_SEM[it.j]}</b><span>${THEMES_SEM[it.j]}</span><span>${dateCourte(it.d)}</span>${att?"<em>En attente</em>":""}</div>`}}
+          x+=`<div class="vo-borne${auj?" auj":""}" style="left:${bx}px;top:${y}px"><b>${JOURS_SEM[it.j]}</b><span>${themeDu(it.d)}</span><span>${dateCourte(it.d)}</span>${att?"<em>En attente</em>":""}</div>`}}
       else if(it.type==="coffre"){if(it.d<v.debut)continue;const o=!!v.coffres[it.d];const pret=!o&&jourFini(it.d);
         x+=`<button class="vo-coffre${o?" ouvert":""}${pret?" pret":""}" type="button" style="left:${it.x}px;top:${y}px" data-c="${it.d}" aria-label="Coffre du ${JOURS_SEM[it.j].toLowerCase()}${o?" (ouvert)":pret?" (prêt à ouvrir)":""}">${VO_COFFRE}</button>`}
       else if(it.type==="arc"){const ok=v.semOk[it.w];const rangApres=ok?Object.keys(v.semOk).filter(w=>+w<=it.w).length:kSem+1+Math.max(0,it.w-wNow);
@@ -3444,10 +3454,13 @@ function vChemin(embarque){
   const rebuild=()=>{const avant=plan.offsetHeight,y=boite.scrollTop;construire();boite.scrollTop=y+(plan.offsetHeight-avant)};
   const toastIci=t=>toast(t);
   const ferme=()=>fiche.classList.remove("on");
-  const ouvrir=(d,k)=>{const id=casesDu(d)[k];const fait=faitLe(d,id),avant=d<v.debut,passe=d<t,auj=d===t,j=dowL(d);const ici=auj&&prochaineCase()===id;
+  const ouvrir=(d,k)=>{const id=casesPlan(d)[k];const bo=k===5;const fait=faitLe(d,id),avant=d<v.debut,passe=d<t,auj=d===t,j=dowL(d);const ici=auj&&prochaineCase()===id;
     const B=[];const mk=(txt,p,f)=>B.push(h("button",{class:"btn"+(p?" primary":""),type:"button",onclick:f},txt));
     let texte;
-    if(fait){texte="Déjà fait. Tu peux le rejouer pour le plaisir.";mk(`Rejouer · ${COUT[id]||0} plumes`.replace(" · 0 plumes",""),false,()=>go(id))}
+    if(bo&&!fait){if(auj){texte=`Case bonus, facultative : ${COURT[id]||MODULES.find(m=>m.id===id)?.d||""} Gratuite, et +${GAIN_BONUS} plumes la première fois. Ton coffre ne l'attend pas.`;mk("Jouer",true,()=>go(id))}
+      else if(passe||avant)texte="Case bonus : elle était facultative, rien n'est perdu.";
+      else texte=`Case bonus, facultative. Elle t'attend ${JOURS_SEM[j].toLowerCase()} ${dateCourte(d)}.`}
+    else if(fait){texte="Déjà fait. Tu peux le rejouer pour le plaisir.";mk(`Rejouer · ${COUT[id]||0} plumes`.replace(" · 0 plumes",""),false,()=>go(id))}
     else if(avant){texte="Tu n'avais pas encore commencé ton chemin ce jour-là."}
     else if(passe){const paye=!!v.payes[d];texte=paye?"Ce jour est en train d'être rattrapé : ses cases sont gratuites.":`Ce jour est resté en attente. Rien n'est perdu : rattrape-le quand tu veux pour ${PRIX_RATTRAPE} plumes, et toutes ses cases s'ouvrent.`;
       mk(paye?"Jouer cette case":`Rattraper ce jour · ${PRIX_RATTRAPE} plumes`,true,()=>{if(!paye){if((S.plumes||0)<PRIX_RATTRAPE){toast(`Il te faut ${PRIX_RATTRAPE} plumes.`);go("boutique");return}S.plumes-=PRIX_RATTRAPE;v.payes[d]=today()}
@@ -3457,7 +3470,7 @@ function vChemin(embarque){
     else texte=`Elle t'attend ${JOURS_SEM[j].toLowerCase()} ${dateCourte(d)}.`;
     mk("Fermer",false,ferme);
     fiche.replaceChildren(h("div",{class:"vo-fiche-in"},h("div",{class:"vo-med",style:`background:${fait?"var(--gold)":ici||passe&&!avant?"var(--accent)":"var(--veine)"}`,html:icVoie(id)}),
-      h("div",null,h("span",{class:"vo-eb"},`${JOURS_SEM[j]} · ${THEMES_SEM[j]} · case ${k+1} sur 5`),h("h2",null,nomJeu(id)),modeVoie(id,d)?h("span",{class:"tag"},NOMS_MODES[modeVoie(id,d)]):null,h("p",null,texte),h("div",{class:"row"},B))));
+      h("div",null,h("span",{class:"vo-eb"},`${JOURS_SEM[j]} · ${themeDu(d)} · ${bo?"case bonus":`case ${k+1} sur 5`}`),h("h2",null,nomJeu(id)),modeVoie(id,d)?h("span",{class:"tag"},NOMS_MODES[modeVoie(id,d)]):null,h("p",null,texte),h("div",{class:"row"},B))));
     fiche.classList.add("on")};
   plan.addEventListener("click",e=>{const c=e.target.closest(".vo-case");if(c){ouvrir(c.dataset.d,+c.dataset.k);return}
     const co=e.target.closest(".vo-coffre");if(co){const d=co.dataset.c;if(v.coffres[d]){toast("Ce coffre est déjà ouvert.");return}
@@ -3469,25 +3482,25 @@ function vChemin(embarque){
   requestAnimationFrame(()=>{if(!construit&&plan.clientWidth){largeur=plan.clientWidth;construire();centrer(false)}});
   const vue=h("div",{class:"vo"},teteVoie(),boite,fiche);
   if(embarque)return h("div",null,h("div",{class:"section-title"},h("h3",null,"Mon chemin"),h("a",{class:"small",href:"#chemin"},"Plein écran")),vue);
-  return h("div",null,head("Mon chemin","Une voie romaine qui monte sans fin. Chaque jour, 5 cases sur le thème du jour ; chaque journée finie ouvre un coffre ; 5 journées dans la semaine franchissent l'arc et te font monter de rang. Un jour manqué reste en attente, sans rien casser."),vue,
+  return h("div",null,head("Mon chemin","Une voie romaine qui monte sans fin. Chaque jour, 5 cases sur le thème du jour, et souvent une case bonus facultative ; chaque journée finie ouvre un coffre ; 5 journées dans la semaine franchissent l'arc et te font monter de rang. Un jour manqué reste en attente, sans rien casser."),vue,
     h("p",{class:"small muted",style:"margin-top:12px"},"Fais défiler vers le haut pour voir les semaines à venir."));
 }
 function blocProgramme(){return teteVoie()}
 function vSemaine(){const t=today();const w=semaineNo(t);
-  return h("div",null,head("Ma semaine",`Chaque jour son thème et ses 5 cases. ${besoinSem(w)} journées accomplies franchissent l'arc de la semaine.`),
+  return h("div",null,head("Ma semaine",`Chaque jour son thème, ses 5 cases et parfois une case bonus. ${besoinSem(w)} journées accomplies franchissent l'arc de la semaine.`),
     h("div",{class:"stack"},Array.from({length:7},(_,j)=>{const d=dateCase(w,j);const estAuj=d===t,avant=d<voie().debut;
       return h("article",{class:"panel stack"+(estAuj?" auj":""),style:"padding:16px"},
-        h("div",{class:"row",style:"justify-content:space-between"},h("strong",null,`${JOURS_SEM[j]} · ${THEMES_SEM[j]}`),estAuj?h("span",{class:"tag"},"Aujourd'hui"):jourFini(d)?h("span",{class:"tag ok"},"Accomplie"):d<t&&!avant?h("span",{class:"small muted"},"En attente"):h("span",{class:"small muted"},dateCourte(d))),
-        h("div",{class:"chips"},casesDu(d).map(id=>{const ok=faitLe(d,id);return h("span",{class:"chip"+(ok?" done":"")},(ok?"✓ ":"")+nomJeu(id))})));
+        h("div",{class:"row",style:"justify-content:space-between"},h("strong",null,`${JOURS_SEM[j]} · ${themeDu(d)}`),estAuj?h("span",{class:"tag"},"Aujourd'hui"):jourFini(d)?h("span",{class:"tag ok"},"Accomplie"):d<t&&!avant?h("span",{class:"small muted"},"En attente"):h("span",{class:"small muted"},dateCourte(d))),
+        h("div",{class:"chips"},casesPlan(d).map((id,k)=>{const ok=faitLe(d,id);return h("span",{class:"chip"+(ok?" done":"")+(k===5?" bonus":"")},(ok?"✓ ":"")+nomJeu(id)+(k===5?" · bonus":""))})));
     })));
 }
 
 /* ---------- Les jeux qui s'ouvrent au fil des semaines ---------- */
 function vVerrou(id){const m=MODULES.find(x=>x.id===id)||{t:id,ic:"",d:""};const root=h("div",{class:"entree"});
-  const draw=()=>{const w=DEBLOC[id];const quand=dateCase(w,0);const assez=(S.plumes||0)>=PRIX_DEBLOC;
+  const draw=()=>{const quand=premierJour(id);const assez=(S.plumes||0)>=PRIX_DEBLOC;
     root.replaceChildren(h("div",{class:"med plein verrou",style:"width:96px;height:96px",html:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:44px;height:44px">${m.ic}</svg>`}),
-      h("span",{class:"eyebrow"},`S'ouvre en semaine ${w}`),h("h2",null,m.t),h("p",{class:"lede"},m.d),
-      h("p",null,`Ce jeu arrivera tout seul sur ton chemin le lundi ${dateCourte(quand)}. Chaque semaine, de nouveaux jeux s'ouvrent.`),
+      h("span",{class:"eyebrow"},`S'ouvre le ${dateCourte(quand)}`),h("h2",null,m.t),h("p",{class:"lede"},m.d),
+      h("p",null,`Ce jeu arrivera tout seul sur ton chemin le ${dateCourte(quand)} : ta première semaine te fait découvrir tous les jeux.`),
       h("div",{class:"prix-jeu"},h("span",null,"L'ouvrir dès maintenant, pour toujours"),h("b",null,`${PRIX_DEBLOC} plumes`),h("span",{class:"small muted"},`Tu en as ${S.plumes||0}`)),
       assez?h("button",{class:"btn primary grosbtn",type:"button",onclick:()=>{S.plumes-=PRIX_DEBLOC;S.debloques=[...(S.debloques||[]),id];save();renderHeader();toast(`${m.t} est débloqué !`);render()}},`Débloquer · ${PRIX_DEBLOC} plumes`)
         :h("div",{class:"stack",style:"gap:10px;width:100%;align-items:center"},h("p",null,h("strong",null,`Il te manque ${PRIX_DEBLOC-(S.plumes||0)} plumes.`)),h("a",{class:"btn",href:"#boutique"},"Obtenir des plumes")),
@@ -3511,7 +3524,7 @@ function vBoutique(){const root=h("div");let choix=null;
     h("article",{class:"panel stack",style:"align-items:flex-start"},h("p",null,`Un jour sans jouer ? Un bouclier protège ta série de ${S.streak||0} jour${(S.streak||0)>1?"s":""}, tout seul. Tu peux en garder ${MAX_BOUCLIERS}.`),
       (S.boucliers||0)>=MAX_BOUCLIERS?h("span",{class:"tag ok"},"Tes boucliers sont au complet"):h("button",{class:"btn",type:"button",disabled:(S.plumes||0)<PRIX_BOUCLIER,onclick:()=>{S.plumes-=PRIX_BOUCLIER;S.boucliers=(S.boucliers||0)+1;save();renderHeader();toast("Bouclier ajouté");draw()}},`Un bouclier · ${PRIX_BOUCLIER} plumes`)),
     verrous.length?h("div",{class:"section-title"},h("h3",null,"Débloquer plus tôt")):null,
-    verrous.length?h("div",{class:"stack",style:"gap:8px"},verrous.map(id=>h("button",{class:"jour-pas",type:"button",onclick:()=>go(id)},h("span",{class:"med",html:icVoie(id)}),h("span",{class:"jour-txt"},h("strong",null,nomJeu(id)),h("span",{class:"small muted"},`S'ouvre en semaine ${DEBLOC[id]}`)),h("span",{class:"go"},`${PRIX_DEBLOC} plumes`)))):null,
+    verrous.length?h("div",{class:"stack",style:"gap:8px"},verrous.map(id=>h("button",{class:"jour-pas",type:"button",onclick:()=>go(id)},h("span",{class:"med",html:icVoie(id)}),h("span",{class:"jour-txt"},h("strong",null,nomJeu(id)),h("span",{class:"small muted"},`S'ouvre le ${dateCourte(premierJour(id))}`)),h("span",{class:"go"},`${PRIX_DEBLOC} plumes`)))):null,
     h("div",{class:"section-title"},h("h3",null,"Les packs")),
     h("div",{class:"offres"},PACKS.map((p,k)=>h("button",{type:"button",class:"offre","aria-pressed":choix===k?"true":"false",onclick:()=>{choix=k;draw()}},p.badge?h("span",{class:"badge"},p.badge):null,h("span",{class:"prix"},String(p.n)," ",h("small",null,"plumes")),h("span",{class:"small muted"},p.prix)))),
     ...(choix==null?[]:[h("article",{class:"panel stack",style:"margin-top:14px"},h("strong",null,`${PACKS[choix].n} plumes pour ${PACKS[choix].prix}`),h("p",{class:"small"},"Ceci est un prototype : aucun paiement n'est demandé. Dans l'application, le paiement passera par l'App Store ou Google Play."),
@@ -3738,11 +3751,11 @@ function vSilence(onglets){const root=h("div");let x=pick(SILENCES),mes={},compa
 
 /* Le chemin propose le nouveau mode le jour où le jeu tombe */
 const viaChemin=id=>{try{const t=today();return casesDu(t).includes(id)&&!faitLe(t,id)}catch(e){return false}};
-const modeVoie=(id,d)=>{const w=semaineNo(d||today());return id==="diction"?"silence":id==="ecole"?(w%2?"figures":null):id==="debat"?"plaidoyer":null};
-const NOMS_MODES={silence:"Le silence qui parle",figures:"Le jeu des figures",plaidoyer:"Le plaidoyer en 5 temps"};
+const modeVoie=(id,d)=>{const w=semParcours(d||today());return id==="diction"?(w%2?"silence":"lire"):id==="ecole"?(w%2?null:"figures"):id==="debat"?"plaidoyer":null};
+const NOMS_MODES={lire:"Lire en douceur",silence:"Le silence qui parle",figures:"Le jeu des figures",plaidoyer:"Le plaidoyer en 5 temps"};
 let modeDiction=null,modeEcole=null;
 function ongletsMode(liste,actif,choisir){return h("div",{class:"chips onglets-mode",role:"tablist"},liste.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":actif===k?"true":"false",class:"chip"+(actif===k?" on":""),onclick:()=>choisir(k)},l)))}
-function vDiction(){const m=modeDiction||"silence";modeDiction=null;
+function vDiction(){const m=modeDiction||(viaChemin("diction")?modeVoie("diction"):"silence");modeDiction=null;
   const on=ongletsMode([["silence","Le silence qui parle"],["lire","Lire en douceur"]],m,k=>{modeDiction=k;render()});
   if(m==="silence")return vSilence(on);
   const v=vDictionLire();const ins=()=>{const hd=v.querySelector(".view-head");if(hd&&!v.querySelector(".onglets-mode"))hd.after(on)};ins();new MutationObserver(ins).observe(v,{childList:true});return v}
