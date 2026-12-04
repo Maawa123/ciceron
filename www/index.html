@@ -881,6 +881,17 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
 .niv-badge.n1{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}
 .niv-badge.n2{border-color:var(--accent);color:var(--sur-accent);background:var(--accent)}
 .ex-cache summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--accent);margin:6px 0}
+.avatar{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,var(--surface),var(--surface-2) 75%);border:2px solid var(--gold);color:var(--ink);box-shadow:0 3px 0 var(--joint)}
+.avatar svg{width:64%;height:64%}.avatar.grand{width:96px;height:96px;border-width:3px}.avatar.petit{width:30px;height:30px;border-width:1.5px;box-shadow:none}
+.nom-apercu{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:14px;text-align:center}.nom-apercu strong{font-family:Cinzel,serif;font-size:1.2rem}
+.nom-apercu.petit{flex-direction:row;margin:0;text-align:left}.nom-apercu.petit strong{flex:1;min-width:0;font-size:1rem}
+.grille-avatars{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:8px}
+.choix-avatar{background:none;border:2px solid transparent;border-radius:16px;padding:6px;display:grid;place-items:center;cursor:pointer}
+.choix-avatar .avatar{width:52px;height:52px}.choix-avatar.on{border-color:var(--accent);background:var(--accent-soft)}
+.place-semaine{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit}.place-semaine>div{flex:1;min-width:0;display:flex;flex-direction:column}.place-semaine .go{color:var(--accent);font-weight:600;white-space:nowrap}
+.garde-compte>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.btn.lier.apple{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.podium .avatar.petit{margin-right:4px}
 </style>
 </head>
 <body>
@@ -1466,7 +1477,7 @@ function render(){
   const onglet=cle==="chemin"?"home":ONGLETS.includes(cle)&&cle!=="semaine"&&cle!=="classement"?cle:cle==="classement"?"salons":cle==="textes"?"carnet":cle==="semaine"?"home":(cle==="dico"||cle==="reglages")?null:"salons";
   document.querySelectorAll(".tabbar a").forEach(a=>a.classList.toggle("on",a.dataset.tab===onglet));
   if(/^duel[A-Za-z0-9]{6}$/.test(v)){S.invite=v.slice(4).toUpperCase();save();history.replaceState(null,"","#duels");return render()}
-  const f={accroche:vAccroche,chemin:vChemin,boutique:vBoutique,interdit:()=>vJeu("interdit"),proces:()=>vJeu("proces"),repartie:()=>vJeu("repartie"),diner:()=>vJeu("diner"),sophismes:()=>vJeu("sophismes"),palais:vPalais,bannis:()=>vJeu("bannis"),histoires:()=>vCartes("histoires"),auteurs:()=>vCartes("auteurs"),quizculture:vQuizCulture,duels:vDuels,mots:vMots,registres:vRegistres,expressions:vExpressions,pitch:vPitch,briques:vBriques,diction:vDiction,voix:vVoix,motjuste:vMotJuste,miroir:vMiroir,debat:vDebat,bienvenue:vOnboarding,salons:vSalons,evolution:vEvolution,situations:vSituations,tempo:vTempo,revision:vRevision,echauffement:vEchauffement,defi:vDefi,ecole:vEcole,classement:vClassement,carnet:()=>vCarnetComplet("mots"),textes:()=>vCarnetComplet("textes"),grandquiz:vGrandQuiz,semaine:vSemaine,reglages:vReglages}[v]||vHome;
+  const f={profil:()=>vNomOrateur(false),accroche:vAccroche,chemin:vChemin,boutique:vBoutique,interdit:()=>vJeu("interdit"),proces:()=>vJeu("proces"),repartie:()=>vJeu("repartie"),diner:()=>vJeu("diner"),sophismes:()=>vJeu("sophismes"),palais:vPalais,bannis:()=>vJeu("bannis"),histoires:()=>vCartes("histoires"),auteurs:()=>vCartes("auteurs"),quizculture:vQuizCulture,duels:vDuels,mots:vMots,registres:vRegistres,expressions:vExpressions,pitch:vPitch,briques:vBriques,diction:vDiction,voix:vVoix,motjuste:vMotJuste,miroir:vMiroir,debat:vDebat,bienvenue:vOnboarding,salons:vSalons,evolution:vEvolution,situations:vSituations,tempo:vTempo,revision:vRevision,echauffement:vEchauffement,defi:vDefi,ecole:vEcole,classement:vClassement,carnet:()=>vCarnetComplet("mots"),textes:()=>vCarnetComplet("textes"),grandquiz:vGrandQuiz,semaine:vSemaine,reglages:vReglages}[v]||vHome;
   if(entreePayee!==v)entreePayee=null;cadeauDuJour();majNiveauVue(v);
   const vue=(!S.profil&&cle!=="reglages"&&cle!=="bienvenue")?vOnboarding:(DEBLOC[v]&&!debloque(v))?()=>vVerrou(v):(COUT[v]&&entreePayee!==v&&!gratuitVoie(v))?()=>vEntree(v):f;
   document.body.classList.toggle("en-onb",vue===vOnboarding);
@@ -1496,6 +1507,7 @@ function choixPrefs(onDone,label){
 }
 function vReglages(){
   return h("div",null,head("Réglages","Choisis le français que tu veux travailler et ton rythme. Une série déjà commencée garde ses mots ; la suivante suivra tes nouveaux choix."),
+    blocProfil(),
     h("article",{class:"panel"},choixPrefs(()=>{toast("Réglages enregistrés");go("home")},"Enregistrer")),
     h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Refaire le questionnaire")),window.CiceronReglagesEnPlus?window.CiceronReglagesEnPlus(h,toast):null);
 }
@@ -1506,6 +1518,7 @@ function vHome(){
   return h("div",null,
     h("div",{class:"bonjour"},h("span",{class:"eyebrow"},dateFr(today()).replace(/^./,c=>c.toUpperCase())),h("h2",null,heure<18?"Bonjour !":"Bonsoir !")),
     mascotte(),
+    blocOrateur(),
     S.invite?h("section",{class:"today rappel"},h("div",{class:"seal"},"⚔"),h("div",null,h("strong",null,"Un ami te défie en duel !"),h("p",{class:"small muted"},"Réponds de ton côté, puis l'IA désigne le gagnant.")),h("button",{class:"btn primary",type:"button",onclick:()=>go("duels")},"Relever le défi")):null,
     bandeauRappel(),
     vChemin(true),
@@ -2565,17 +2578,17 @@ const pClassement=Promise.all([pDb,pUser]).then(async([db,user])=>{try{const id=
 const lundiDe=d=>{const x=new Date((d||today())+"T12:00:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
 function plumesSemaine(){const l=lundiDe();return Object.entries(S.days||{}).filter(([d])=>d>=l).reduce((a,[,n])=>a+n,0)}
 let envoiClassement=null,envoiEnCours=false;
-function majClassement(){if(!S.prefs?.classement)return;clearTimeout(envoiClassement);envoiClassement=setTimeout(async()=>{if(envoiEnCours)return;envoiEnCours=true;
-  try{const c=await pClassement;if(c)await c.col.doc(c.id).set({semaine:lundiDe(),plumes:plumesSemaine(),rang:etatChemin().rang?.rang||""})}catch(e){}finally{envoiEnCours=false}},4000)}
+function majClassement(){if(!inscritCl())return;clearTimeout(envoiClassement);envoiClassement=setTimeout(async()=>{if(envoiEnCours)return;envoiEnCours=true;
+  try{const c=await pClassement;if(c)await c.col.doc(c.id).set({semaine:lundiDe(),plumes:plumesSemaine(),rang:etatChemin().rang?.rang||"",pseudo:S.orateur?.pseudo||null,avatar:S.orateur?.avatar||null})}catch(e){}finally{envoiEnCours=false}},4000)}
 function vClassement(){
   const root=h("div");const lede="Chaque semaine, les lauriers gagnés depuis lundi en réussissant tes exercices. Le classement repart de zéro tous les lundis.";
   const draw=async()=>{
-    const inscrit=!!S.prefs?.classement;
+    const inscrit=inscritCl();
     const toggle=h("button",{class:"btn"+(inscrit?"":" primary"),type:"button",onclick:()=>{S.prefs={...(S.prefs||{}),classement:!inscrit};save();if(!inscrit)majClassement();else pClassement.then(c=>c&&c.col.doc(c.id).delete().catch(()=>{}));draw()}},inscrit?"Ne plus apparaître au classement":"Apparaître au classement");
     const liste=h("div",{class:"stack"},h("div",{class:"thinking"},h("span",{class:"dots",html:"<i></i><i></i><i></i>"}),"Chargement du classement…"));
     root.replaceChildren(head("Le classement de la semaine",lede),
       h("article",{class:"panel stack"},h("p",null,h("strong",null,`Tes lauriers cette semaine : ${plumesSemaine()}`)),
-        h("p",{class:"small muted"},inscrit?"Tu apparais au classement sous ton nom, visible par les personnes avec qui l'appli est partagée.":"Tu n'apparais pas au classement. Ton nom ne sera visible que si tu l'acceptes."),toggle),
+        h("p",{class:"small muted"},inscrit?"Tu apparais au classement sous ton nom d'orateur, visible par les personnes avec qui l'appli est partagée.":"Tu n'apparais pas au classement. Ton nom ne sera visible que si tu l'acceptes."),toggle),
       h("div",{class:"section-title"},h("h3",null,`Semaine du ${dateFr(lundiDe())}`)),liste);
     const c=await pClassement;
     if(!c){liste.replaceChildren(h("p",{class:"muted"},"Le classement fonctionne quand la page est ouverte dans Claude, avec un compte connecté."));return}
@@ -2584,7 +2597,7 @@ function vClassement(){
       if(inscrit&&!rows.some(r=>r.id===c.id))rows.push({id:c.id,plumes:plumesSemaine(),rang:etatChemin().rang?.rang||""}),rows.sort((a,b)=>b.plumes-a.plumes);
       if(!rows.length){liste.replaceChildren(h("p",{class:"muted"},"Personne n'est encore inscrit cette semaine. Sois la première personne au classement !"));return}
       const prof=await c.user.profiles(rows.map(r=>r.id)).catch(()=>({}));
-      liste.replaceChildren(h("ol",{class:"podium"},rows.map((r,i)=>h("li",{class:r.id===c.id?"moi":""},h("span",{class:"pos"},i+1),h("span",{class:"nom"},(prof[r.id]?.name||"Un orateur anonyme")+(r.id===c.id?" (toi)":"")),h("span",{class:"small muted"},String(r.rang||"")),h("strong",null,`${r.plumes} lauriers`)))));
+      liste.replaceChildren(h("ol",{class:"podium"},rows.map((r,i)=>h("li",{class:r.id===c.id?"moi":""},h("span",{class:"pos"},i+1),medaillon(r.id===c.id?S.orateur?.avatar||r.avatar:r.avatar,"petit"),h("span",{class:"nom"},((r.id===c.id?S.orateur?.pseudo:null)||r.pseudo||prof[r.id]?.name||"Un orateur anonyme")+(r.id===c.id?" (toi)":"")),h("span",{class:"small muted"},String(r.rang||"")),h("strong",null,`${r.plumes} lauriers`)))));
     }catch(e){liste.replaceChildren(h("p",{class:"muted"},"Le classement n'a pas pu être chargé. Réessaie plus tard."))}
   };
   draw();return root;
@@ -3560,6 +3573,7 @@ function choixRappel(){const wrap=h("div",{class:"stack",style:"gap:10px"});
   draw();return wrap}
 function vReglages(){
   return h("div",null,head("Réglages","Choisis le français que tu veux travailler et ton rythme. Une série déjà commencée garde ses mots ; la suivante suivra tes nouveaux choix."),
+    blocProfil(),
     h("article",{class:"panel"},choixPrefs(()=>{toast("Réglages enregistrés");go("home")},"Enregistrer")),
     h("article",{class:"panel",style:"margin-top:14px"},choixRappel()),
     h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Refaire le questionnaire")),window.CiceronReglagesEnPlus?window.CiceronReglagesEnPlus(h,toast):null);
@@ -3578,13 +3592,13 @@ let ongletClassement="tous";
 function vClassement(){
   const root=h("div");const lede="Chaque semaine, les lauriers gagnés depuis lundi en réussissant tes exercices. Le classement repart de zéro tous les lundis.";
   const draw=async()=>{
-    const inscrit=!!S.prefs?.classement;const amis=S.amis||[];
+    const inscrit=inscritCl();const amis=S.amis||[];
     const toggle=h("button",{class:"btn"+(inscrit?"":" primary"),type:"button",onclick:()=>{S.prefs={...(S.prefs||{}),classement:!inscrit};save();if(!inscrit)majClassement();else pClassement.then(c=>c&&c.col.doc(c.id).delete().catch(()=>{}));draw()}},inscrit?"Ne plus apparaître au classement":"Apparaître au classement");
     const liste=h("div",{class:"stack"},h("div",{class:"thinking"},h("span",{class:"dots",html:"<i></i><i></i><i></i>"}),"Chargement du classement…"));
     const zoneAmis=h("div");
     root.replaceChildren(head("Le classement de la semaine",lede),
       h("article",{class:"panel stack"},h("p",null,h("strong",null,`Tes lauriers cette semaine : ${plumesSemaine()}`)),
-        h("p",{class:"small muted"},inscrit?"Tu apparais au classement sous ton nom, visible par les personnes avec qui l'appli est partagée.":"Tu n'apparais pas au classement. Ton nom ne sera visible que si tu l'acceptes."),toggle),
+        h("p",{class:"small muted"},inscrit?"Tu apparais au classement sous ton nom d'orateur, visible par les personnes avec qui l'appli est partagée.":"Tu n'apparais pas au classement. Ton nom ne sera visible que si tu l'acceptes."),toggle),
       h("div",{class:"onglets-cl",role:"tablist"},[["tous","Tout le monde"],["amis",`Mes amis${amis.length?` (${amis.length})`:""}`]].map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":ongletClassement===k?"true":"false",class:"chip"+(ongletClassement===k?" on":""),onclick:()=>{ongletClassement=k;draw()}},l))),
       zoneAmis,h("div",{class:"section-title"},h("h3",null,`Semaine du ${dateFr(lundiDe())}`)),liste);
     const c=await pClassement;
@@ -3601,7 +3615,7 @@ function vClassement(){
       if(inscrit&&!rows.some(r=>r.id===c.id))rows.push({id:c.id,plumes:plumesSemaine(),rang:etatChemin().rang?.rang||""}),rows.sort((a,b)=>b.plumes-a.plumes);
       if(!rows.length){liste.replaceChildren(h("p",{class:"muted"},ongletClassement==="amis"?"Aucun ami au classement cette semaine. Ajoute un code, ou lance un duel !":"Personne n'est encore inscrit cette semaine. Sois la première personne au classement !"));return}
       const prof=await c.user.profiles(rows.map(r=>r.id)).catch(()=>({}));
-      liste.replaceChildren(h("ol",{class:"podium"},rows.map((r,i)=>h("li",{class:r.id===c.id?"moi":""},h("span",{class:"pos"},i+1),h("span",{class:"nom"},(prof[r.id]?.name||"Un orateur anonyme")+(r.id===c.id?" (toi)":"")),h("span",{class:"small muted"},String(r.rang||"")),h("strong",null,`${r.plumes} lauriers`)))));
+      liste.replaceChildren(h("ol",{class:"podium"},rows.map((r,i)=>h("li",{class:r.id===c.id?"moi":""},h("span",{class:"pos"},i+1),medaillon(r.id===c.id?S.orateur?.avatar||r.avatar:r.avatar,"petit"),h("span",{class:"nom"},((r.id===c.id?S.orateur?.pseudo:null)||r.pseudo||prof[r.id]?.name||"Un orateur anonyme")+(r.id===c.id?" (toi)":"")),h("span",{class:"small muted"},String(r.rang||"")),h("strong",null,`${r.plumes} lauriers`)))));
     }catch(e){liste.replaceChildren(h("p",{class:"muted"},"Le classement n'a pas pu être chargé. Réessaie plus tard."))}
   };
   draw();return root;
@@ -3631,7 +3645,7 @@ function vPremierJeu(){const root=h("div",{class:"onb premier"});let i=0,rate=nu
         h("div",{class:"row"},speakBtn(()=>x.o[x.b],"L'écouter",0.9),h("span",{class:"small muted"},"Et si tu veux, dis-la à voix haute.")),
         h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{i++;rate=null;trouve=false;draw();window.scrollTo(0,0)}},i+1<PREMIER_JEU.length?"Suivante":"Voir mon gain")):null].filter(Boolean))};
   draw();return root}
-function vOnboarding(){return S.premier||S.prefs?vQuestionnaire():vPremierJeu()}
+function vOnboarding(){return!(S.premier||S.prefs)?vPremierJeu():!S.orateur?vNomOrateur(true):vQuestionnaire()}
 
 
 /* ---------- Figures, accroche et silence (v59) : enrichir l'école, les mises en situation et la diction ----------
@@ -3918,6 +3932,70 @@ function choixNiveau(id){if(!S.profil)return null;const nv=nivDe(id);const c=niv
   if(c&&c.chemin)return h("div",{class:"niv-ligne"},h("span",{class:"niv-badge n"+c.n},NIVEAUX[c.n]),h("span",{class:"small muted"},"Sur le chemin, le niveau suit ton rang (et jamais en dessous de ton niveau dans ce jeu)."+(c.n===2?` Réussite au niveau Consul : +${BONUS_CONSUL} plumes.`:"")));
   return h("div",{class:"niv-ligne"},h("div",{class:"chips"},NIVEAUX.map((l,k)=>h("button",{type:"button",class:"chip niv"+(nv.n===k?" on":""),disabled:k>nv.max,"aria-pressed":nv.n===k?"true":"false",onclick:()=>{nv.n=k;nv.h=(S.histo||[]).length;if(id==="mots"&&S.serie&&!Object.keys(S.serie.compris||{}).length)S.serie=null;save();nivCourant=null;render()}},(k>nv.max?"🔒 ":"")+l))),
     h("span",{class:"small muted"},nv.max<2?`3 réussites d'affilée (8/10 ou plus) pour passer ${NIVEAUX[nv.max+1]}.`:`Au niveau Consul, chaque réussite rapporte +${BONUS_CONSUL} plumes.`))}
+
+/* ---------- Le profil d'orateur (v66) : pseudo, avatar, compte anonyme, classement dès le premier jour ---------- */
+const AVATARS=[
+ ["buste","Le buste",'<circle cx="24" cy="17" r="8"/><path d="M10 42c1-10 7-14 14-14s13 4 14 14"/><path d="M15 15c3-6 15-6 18 0"/>'],
+ ["chouette","La chouette",'<path d="M14 12l5 5M34 12l-5 5"/><ellipse cx="24" cy="28" rx="12" ry="14"/><circle cx="19" cy="24" r="3.5"/><circle cx="29" cy="24" r="3.5"/><path d="M22.5 29l1.5 2.5 1.5-2.5"/>'],
+ ["lyre","La lyre",'<path d="M16 9c-6 8-4 21 4 25M32 9c6 8 4 21-4 25"/><path d="M15 12h18M20 34h8v6h-8z"/><path d="M21 13v21M24 13v21M27 13v21"/>'],
+ ["colonne","La colonne",'<path d="M12 9h24M15 13h18M18 13v25M24 13v25M30 13v25M15 38h18M11 42h26"/>'],
+ ["laurier","Le laurier",'<path d="M24 41c-10-4-14-14-12-27M24 41c10-4 14-14 12-27"/><path d="M13 21c-4-1-5-4-4-6 3 0 5 2 4 6zM14 30c-4 0-6-3-5-5 3-1 5 1 5 5zM35 21c4-1 5-4 4-6-3 0-5 2-4 6zM34 30c4 0 6-3 5-5-3-1-5 1-5 5z"/>'],
+ ["plume","La plume",'<path d="M38 8C22 8 13 18 11 40M38 8c0 13-10 20-20 20"/><path d="M19 27l-5 5"/>'],
+ ["amphore","L'amphore",'<path d="M19 7h10M20 7v5c-6 3-9 10-7 18 2 6 5 10 11 12 6-2 9-6 11-12 2-8-1-15-7-18V7"/><path d="M20 13c-5-1-7 2-6 6M28 13c5-1 7 2 6 6"/>'],
+ ["lampe","La lampe",'<path d="M6 30c5-7 25-7 31-3l5-3"/><path d="M6 30c2 5 9 7 17 7s14-3 17-8"/><path d="M42 19c-2-3-1-6 1-9 2 3 2 6-1 9z"/>'],
+ ["parchemin","Le parchemin",'<path d="M14 9h22v27a4 4 0 0 1-4 4H12a4 4 0 0 0 4-4V13a4 4 0 0 0-4-4z"/><path d="M20 18h10M20 24h10M20 30h6"/>'],
+ ["casque","Le casque",'<path d="M12 35V24a12 12 0 0 1 24 0v11"/><path d="M12 35h7v-9h10v9h7"/><path d="M24 12V6c6 0 12 2 14 7"/>'],
+ ["colombe","La colombe",'<path d="M7 25c6 0 11-4 13-10 4 6 10 8 16 6l5 4c-4 0-7 2-9 6-4 6-14 8-21 4"/><path d="M20 15c2 6 0 11-4 14"/>'],
+ ["balance","La balance",'<path d="M24 8v32M15 40h18M10 14h28"/><path d="M10 14l-5 12h10zM38 14l-5 12h10z"/>']];
+const svgAvatar=k=>{const a=AVATARS.find(x=>x[0]===k)||AVATARS[0];return`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${a[2]}</svg>`};
+const medaillon=(k,cl)=>h("span",{class:"avatar"+(cl?" "+cl:""),"aria-hidden":"true",html:svgAvatar(k)});
+const NOMS_A=["Plume","Voix","Tribun","Lyre","Laurier","Orateur","Muse","Écho"],LIEUX_A=["du Forum","du Capitole","du Sénat","du Palatin","de l'Agora","des Rostres"];
+const pseudoAuHasard=()=>`${NOMS_A[Math.floor(Math.random()*NOMS_A.length)]} ${LIEUX_A[Math.floor(Math.random()*LIEUX_A.length)]} ${10+Math.floor(Math.random()*90)}`;
+const MOTS_REFUSES=["con","conne","connard","connasse","pute","putain","salope","salaud","encule","enculer","merde","nique","niquer","batard","pd","fdp","ntm","bite","couille","nazi","hitler","negre","bougnoule","pede","tapette","catin","chier"];
+function pseudoInvalide(p){p=String(p||"").trim();if(p.length<3)return"Au moins 3 lettres.";if(p.length>24)return"24 caractères au plus.";
+  if(!/^[\p{L}\p{N} '’.-]+$/u.test(p))return"Lettres, chiffres, espaces et tirets seulement.";
+  const n=p.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");const mots=n.split(/[^a-z0-9]+/);const colle=n.replace(/[^a-z0-9]/g,"");
+  if(MOTS_REFUSES.some(m=>mots.includes(m)||(m.length>4&&colle.includes(m))))return"Choisis un nom plus élégant.";return null}
+const inscritCl=()=>S.prefs?.classement??!!S.orateur;
+function vNomOrateur(premier){const root=h("div",{class:premier?"onb nom-orateur":"nom-orateur"});
+  let pseudo=S.orateur?.pseudo||pseudoAuHasard(),av=S.orateur?.avatar||AVATARS[Math.floor(Math.random()*AVATARS.length)][0];
+  const champ=h("input",{class:"recherche",value:pseudo,maxlength:"24","aria-label":"Ton nom d'orateur",style:"margin:0"});const err=h("p",{class:"small",style:"min-height:1.2em;margin:6px 0 0;color:var(--accent)"});
+  const apercu=h("div",{class:"nom-apercu"});const majA=()=>apercu.replaceChildren(medaillon(av,"grand"),h("strong",null,champ.value.trim()||"…"));
+  champ.addEventListener("input",()=>{err.textContent="";majA()});
+  const grille=h("div",{class:"grille-avatars",role:"radiogroup","aria-label":"Ton avatar"});
+  const majG=()=>grille.replaceChildren(...AVATARS.map(([k,l])=>h("button",{type:"button",role:"radio","aria-checked":av===k?"true":"false","aria-label":l,class:"choix-avatar"+(av===k?" on":""),onclick:()=>{av=k;majG();majA()}},medaillon(k))));
+  majG();majA();
+  const valider=()=>{const p=champ.value.trim().replace(/\s+/g," ");const e=pseudoInvalide(p);if(e){err.textContent=e;champ.focus();return}
+    S.orateur={...(S.orateur||{}),pseudo:p,avatar:av,depuis:S.orateur?.depuis||today()};save();majClassement();
+    if(premier){render();window.scrollTo(0,0)}else{toast("Profil enregistré");go("home")}};
+  root.append(...[premier?h("div",{class:"onb-trait"},h("i",{style:"width:100%"})):head("Mon nom d'orateur","Ton pseudo et ton avatar apparaissent au classement et dans les duels."),
+    premier?h("span",{class:"eyebrow"},"Avant de commencer"):null,premier?h("h2",null,"Ton nom d'orateur"):null,
+    premier?h("p",{class:"lede"},"C'est lui qu'on verra au classement. Garde celui-ci ou invente le tien : pas besoin d'e-mail ni de mot de passe."):null,
+    apercu,
+    h("label",{class:"eyebrow",style:"display:block;margin-top:16px"},"Ton pseudo"),h("div",{class:"row",style:"flex-wrap:nowrap"},champ,h("button",{class:"btn ghost",type:"button","aria-label":"Un autre nom au hasard",onclick:()=>{champ.value=pseudoAuHasard();err.textContent="";majA()}},"Au hasard")),err,
+    h("span",{class:"eyebrow",style:"display:block;margin-top:12px"},"Ton avatar"),grille,
+    h("button",{class:"btn primary grosbtn",type:"button",style:"margin-top:18px",onclick:valider},premier?"C'est moi !":"Enregistrer"),
+    premier?h("p",{class:"small muted",style:"margin-top:10px"},"Ton compte reste anonyme. Plus tard, tu pourras le relier à Apple ou Google pour retrouver ta progression sur un autre téléphone."):null].filter(Boolean));
+  return root}
+/* Relier le compte (dans l'appli : Se connecter avec Apple / Google ; ici, une démo) */
+function lierCompte(fournisseur){if(window.CiceronCompte?.lier){window.CiceronCompte.lier(fournisseur);return}S.orateur={...(S.orateur||{}),lie:fournisseur,propose:true};save();toast(`Compte relié à ${fournisseur==="apple"?"Apple":"Google"} (démo)`);render()}
+function boutonsLier(){if(!window.CiceronCompte?.lier)return null;return h("div",{class:"row"},h("button",{class:"btn lier apple",type:"button",onclick:()=>lierCompte("apple")},"Se connecter avec Apple"),h("button",{class:"btn lier google",type:"button",onclick:()=>lierCompte("google")},"Se connecter avec Google"))}
+function blocProfil(){const o=S.orateur;
+  return h("article",{class:"panel stack profil-bloc",style:"margin-bottom:14px"},h("span",{class:"eyebrow"},"Mon profil"),
+    o?h("div",{class:"nom-apercu petit"},medaillon(o.avatar),h("strong",null,o.pseudo),h("a",{class:"btn ghost",href:"#profil"},"Modifier")):h("a",{class:"btn primary",href:"#profil",style:"align-self:flex-start"},"Choisir mon nom d'orateur"),
+    o?.lie?h("p",{class:"small muted"},`Ta progression est sauvegardée avec ton compte ${o.lie==="apple"?"Apple":"Google"}.`):(window.CiceronCompte?.lier?h("div",{class:"stack",style:"gap:8px"},h("p",{class:"small muted"},"Ton compte est anonyme. Relie-le pour retrouver ta progression si tu changes de téléphone."),boutonsLier()):null))}
+/* l'accueil : ta place cette semaine (+ le nom d'orateur s'il manque, + la proposition de sauvegarde après la 1re semaine) */
+function blocOrateur(){const o=S.orateur;
+  if(!o)return h("section",{class:"today"},h("div",{class:"seal",style:"background:var(--gold)"},"?"),h("div",null,h("strong",null,"Choisis ton nom d'orateur"),h("p",{class:"small muted"},"Un pseudo et un avatar pour apparaître au classement.")),h("a",{class:"btn primary",href:"#profil"},"Choisir"));
+  const sem=semParcours(today());
+  const propose=window.CiceronCompte?.lier&&!o.lie&&!o.propose&&sem>=2?h("section",{class:"today garde-compte"},h("div",null,h("strong",null,"Une semaine déjà ! Garde ta progression"),h("p",{class:"small muted"},"Relie ton compte pour la retrouver sur un autre téléphone."),boutonsLier(),
+    h("button",{class:"btn ghost",type:"button",onclick:()=>{S.orateur={...S.orateur,propose:true};save();render()}},"Plus tard"))):null;
+  const place=h("span",{class:"small muted"},`${plumesSemaine()} lauriers cette semaine`);
+  const carte=h("a",{class:"today place-semaine",href:"#classement"},medaillon(o.avatar),h("div",null,h("span",{class:"eyebrow"},"Ta place cette semaine"),h("strong",null,o.pseudo),place),h("span",{class:"go"},"Classement ›"));
+  if(inscritCl())pClassement.then(async c=>{if(!c)return;const snap=await c.col.get();const rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.semaine===lundiDe()&&typeof r.plumes==="number"&&r.id!==c.id);
+    const mes=plumesSemaine();const pos=rows.filter(r=>r.plumes>mes).length+1;place.textContent=`${pos}${pos===1?"re":"e"} sur ${rows.length+1} · ${mes} lauriers`}).catch(()=>{});
+  else place.textContent="Tu n'apparais pas au classement · touche pour changer";
+  return h("div",{class:"stack",style:"gap:12px"},carte,propose)}
 
 /* ---------- Mes textes ---------- */
 function vTextes(){
