@@ -101,7 +101,10 @@ td.num{font-variant-numeric:tabular-nums}
 
   async function appel(corps) {
     const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-generateur": code }, body: JSON.stringify(corps) });
-    if (r.status === 401) throw new Error("code");
+    if (r.status === 401) {
+      const corps = await r.json().catch(() => ({}));
+      throw new Error(corps && corps.erreur === "code" ? "code" : "jwt");
+    }
     if (!r.ok) throw new Error("serveur " + r.status);
     return r.json();
   }
@@ -113,7 +116,8 @@ td.num{font-variant-numeric:tabular-nums}
     let stats;
     try { stats = await appel({ stats: true }); }
     catch (e) {
-      if (e.message === "code") { $("stock").hidden = true; $("connexion").hidden = false; $("msgConnexion").textContent = "Ce code n'est pas le bon."; return; }
+      if (e.message === "code") { $("stock").hidden = true; $("connexion").hidden = false; $("msgConnexion").textContent = "Ce code n'est pas le bon. Vérifie le secret GENERATEUR_SECRET dans Supabase."; return; }
+      if (e.message === "jwt") { $("stock").hidden = true; $("connexion").hidden = false; $("msgConnexion").textContent = "Supabase bloque l'accès avant de lire ton code : dans Edge Functions > generer-contenu, désactive « Verify JWT », puis réessaie."; return; }
       $("msgStock").textContent = "Le serveur ne répond pas. As-tu bien déployé la fonction generer-contenu ?"; return;
     }
     $("connexion").hidden = true; $("stock").hidden = false; $("comparer").hidden = false; $("msgStock").textContent = "";
@@ -182,7 +186,7 @@ td.num{font-variant-numeric:tabular-nums}
         el("div", { className: "small muted", textContent: `≈ ${String(r.centimes).replace(".", ",")} centime · ${r.secondes} s · ${r.entree} + ${r.sortie} jetons` }));
     }));
   };
-  $("entrer").onclick = () => { code = $("code").value.trim(); try { localStorage.setItem("ciceron-atelier", code); } catch (e) {} charger(); };
+  $("entrer").onclick = () => { code = $("code").value.trim(); if (!code) { $("msgConnexion").textContent = "Colle d'abord ton code d'atelier."; return; } try { localStorage.setItem("ciceron-atelier", code); } catch (e) {} charger(); };
   $("fermer").onclick = () => { $("detail").hidden = true; };
   if (code) charger();
 })();
