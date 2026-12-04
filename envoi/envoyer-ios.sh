@@ -5,11 +5,26 @@
 set -e
 cd "$(dirname "$0")/.."
 CLES="$HOME/ciceron-cle"; mkdir -p "$CLES"
-if [ ! -s "$CLES/equipe-apple.txt" ]; then
-  echo "Ton identifiant d'équipe Apple (10 caractères, sur developer.apple.com > Account > Membership details) :"
-  read -r EQUIPE; echo "$EQUIPE" > "$CLES/equipe-apple.txt"
+
+# Vérifications avant de commencer
+if ! xcodebuild -version >/dev/null 2>&1; then
+  if [ -d "/Applications/Xcode.app" ]; then
+    echo "Xcode est installé mais pas encore choisi. Lance cette ligne (ton mot de passe du Mac sera demandé), puis relance ce script :"
+    echo "  sudo xcode-select -s /Applications/Xcode.app/Contents/Developer"
+  else
+    echo "Il faut d'abord installer Xcode : ouvre l'App Store du Mac, cherche « Xcode », installe-le, ouvre-le une fois, puis relance ce script."
+  fi
+  exit 1
 fi
-EQUIPE=$(cat "$CLES/equipe-apple.txt")
+if ! command -v node >/dev/null 2>&1; then echo "Il faut installer Node.js (nodejs.org, version LTS), puis relancer ce script."; exit 1; fi
+
+EQUIPE=$(cat "$CLES/equipe-apple.txt" 2>/dev/null || true)
+until [[ "$EQUIPE" =~ ^[A-Z0-9]{10}$ ]]; do
+  echo "Ton identifiant d'équipe Apple : 10 lettres et chiffres en majuscules, par exemple AB12CD34EF"
+  echo "(developer.apple.com > Account > Membership details > Team ID). Colle-le puis appuie sur Entrée :"
+  read -r EQUIPE; EQUIPE=$(echo "$EQUIPE" | tr -d '[:space:]' | tr a-z A-Z)
+done
+echo "$EQUIPE" > "$CLES/equipe-apple.txt"
 BUILD=$(date +%y%m%d%H%M)
 
 echo "1/4 Préparation de l'appli…"
