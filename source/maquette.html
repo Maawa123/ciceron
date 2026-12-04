@@ -3294,8 +3294,8 @@ function aideBriques(){return h("details",{class:"aide-briques"},h("summary",nul
    Une journée finie ouvre un coffre ; 5 journées dans la semaine franchissent l'arc et font monter de rang.
    Le chemin du jour est gratuit. Les plumes servent aux extras. */
 const PROG_SEM=[["motjuste","bannis","registres"],["diction","voix","miroir"],["interdit","proces","repartie"],["sophismes","debat","pitch"],["expressions","accroche","situations"],["diner","quizculture","ecole"],["grandquiz","palais","defi"]];
-const BONUS_SEM=["histoires","revision","duels",null,"tempo","auteurs",null]; /* la case bonus, facultative, de chaque thème */
-const ORDRES_SEM=[[0,1,2,3,4,5,6],[2,5,0,4,6,1,3],[4,0,6,2,1,3,5],[1,6,3,5,0,2,4]]; /* semaine 1 : l'ordre de découverte ; ensuite, 3 ordres qui tournent */
+const BONUS_SEM=["histoires","revision","duels",null,"tempo","auteurs","debat"]; /* la case bonus, facultative, de chaque thème */
+const ORDRES_SEM=[[0,1,2,3,4,5,6],[2,5,0,4,6,1,3],[4,0,6,2,1,3,5],[1,3,5,6,0,2,4]]; /* semaine 1 : l'ordre de découverte ; ensuite, 3 ordres qui tournent */
 const GAIN_BONUS=5;
 const JOURS_SEM=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const THEMES_SEM=["La clarté","La voix","Les jeux","Convaincre","Le style","La culture","Le grand jour"];
@@ -3751,8 +3751,8 @@ function vSilence(onglets){const root=h("div");let x=pick(SILENCES),mes={},compa
 
 /* Le chemin propose le nouveau mode le jour où le jeu tombe */
 const viaChemin=id=>{try{const t=today();return casesDu(t).includes(id)&&!faitLe(t,id)}catch(e){return false}};
-const modeVoie=(id,d)=>{const w=semParcours(d||today());return id==="diction"?(w%2?"silence":"lire"):id==="ecole"?(w%2?null:"figures"):id==="debat"?"plaidoyer":null};
-const NOMS_MODES={lire:"Lire en douceur",silence:"Le silence qui parle",figures:"Le jeu des figures",plaidoyer:"Le plaidoyer en 5 temps"};
+const modeVoie=(id,d)=>{const w=semParcours(d||today());return id==="diction"?(w%2?"silence":"lire"):id==="ecole"?(w%2?null:"figures"):id==="debat"?(blocDu(d||today())===6?"joute":"plaidoyer"):null};
+const NOMS_MODES={joute:"La joute libre",lire:"Lire en douceur",silence:"Le silence qui parle",figures:"Le jeu des figures",plaidoyer:"Le plaidoyer en 5 temps"};
 let modeDiction=null,modeEcole=null;
 function ongletsMode(liste,actif,choisir){return h("div",{class:"chips onglets-mode",role:"tablist"},liste.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":actif===k?"true":"false",class:"chip"+(actif===k?" on":""),onclick:()=>choisir(k)},l)))}
 function vDiction(){const m=modeDiction||(viaChemin("diction")?modeVoie("diction"):"silence");modeDiction=null;
