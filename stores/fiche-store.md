@@ -32,6 +32,9 @@ Le chemin du jour est gratuit. Pour rejouer un jeu, débloquer un jeu en avance 
 ## Âge
 4+ / Tout public (pubs : filtrer les catégories sensibles dans AdMob)
 
+## Contact
+contact@ciceron.com (éditeur : Cicéron)
+
 ## Adresse de confidentialité
 https://ciceron-one.vercel.app/confidentialite.html
 
