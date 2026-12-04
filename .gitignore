@@ -3,3 +3,4 @@ android/app/build/
 ios/App/Pods/
 .env
 *.keystore
+build/
