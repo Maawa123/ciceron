@@ -241,6 +241,12 @@
   if (AdMob && idPub) pretPubs = AdMob.initialize({ initializeForTesting: false })
     .then(() => AdMob.requestConsentInfo())
     .then((info) => (info && info.isConsentFormAvailable && info.status === "REQUIRED" ? AdMob.showConsentForm() : info))
+    // Sur iPhone, Apple exige ensuite sa propre demande (« Autoriser le suivi ? »). Refusé = pubs non personnalisées.
+    .then(async () => {
+      if (plateforme !== "ios") return;
+      const { status } = await AdMob.trackingAuthorizationStatus().catch(() => ({}));
+      if (status === "notDetermined") await AdMob.requestTrackingAuthorization().catch(() => null);
+    })
     .catch(() => null);
   if (Achats && clePaiement) pretAchats = Achats.configure({ apiKey: clePaiement }).catch(() => null);
 

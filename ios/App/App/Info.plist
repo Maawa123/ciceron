@@ -70,6 +70,12 @@
 	<string>Cicéron écoute ta voix pour écrire ce que tu dis, puis te proposer une correction.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Cicéron transforme ta voix en texte pour corriger tes phrases.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Cicéron est gratuit grâce aux pubs que tu choisis de regarder. Ton accord permet de te montrer des pubs plus utiles. Tu peux refuser : tu verras quand même des pubs et tu gagneras les mêmes plumes.</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict><key>SKAdNetworkIdentifier</key><string>cstr6suwn9.skadnetwork</string></dict>
+	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-7435062455237610~5752156489</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
