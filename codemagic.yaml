@@ -25,18 +25,37 @@ workflows:
           npx cap sync ios
       - name: Signature (certificat et profil créés automatiquement)
         script: |
+          set -e
+          # Les clés collées dans Codemagic perdent parfois leurs retours à la ligne : on les remet en forme.
+          remettre_pem() {
+            python3 - "$1" "$2" <<'PY'
+          import os, re, sys, textwrap
+          v = os.environ.get(sys.argv[1], "").replace("\\n", "\n").strip().strip('"')
+          m = re.search(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", v, re.S)
+          if not m:
+              sys.exit("La variable %s ne contient pas de clé complète (il faut tout le texte, de -----BEGIN à -----END)." % sys.argv[1])
+          corps = re.sub(r"\s+", "", m.group(2))
+          open(sys.argv[2], "w").write("-----BEGIN %s-----\n%s\n-----END %s-----\n" % (m.group(1), "\n".join(textwrap.wrap(corps, 64)), m.group(1)))
+          print("%s : clé lue correctement." % sys.argv[1])
+          PY
+          }
+          remettre_pem APP_STORE_CONNECT_PRIVATE_KEY /tmp/cle_api.p8
+          remettre_pem CERTIFICATE_PRIVATE_KEY /tmp/cle_certificat.pem
+          export APP_STORE_CONNECT_PRIVATE_KEY="$(cat /tmp/cle_api.p8)"
+          export CERTIFICATE_PRIVATE_KEY="$(cat /tmp/cle_certificat.pem)"
           keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create \
+            --private-key @file:/tmp/cle_api.p8 --certificate-key @file:/tmp/cle_certificat.pem
           keychain add-certificates
-          # Le profil téléchargé : on l'écrit nous-mêmes dans le projet (signature « manuelle »).
-          PROFIL=$(ls -t "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision | head -1)
+          PROFIL=$(ls -t "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision 2>/dev/null | head -1)
+          if [ -z "$PROFIL" ]; then echo "Aucun profil Apple téléchargé : vérifie les 4 variables du groupe « apple »."; exit 1; fi
           security cms -D -i "$PROFIL" > /tmp/profil.plist
           NOM_PROFIL=$(/usr/libexec/PlistBuddy -c "Print :Name" /tmp/profil.plist)
           EQUIPE=$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" /tmp/profil.plist)
           echo "Profil : $NOM_PROFIL (équipe $EQUIPE)"
           PBX=ios/App/App.xcodeproj/project.pbxproj
-          sed -i '' "s/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $EQUIPE; PROVISIONING_PROFILE_SPECIFIER = \"$NOM_PROFIL\"; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\";/" $PBX
-          grep -n "PROVISIONING_PROFILE_SPECIFIER" $PBX
+          sed -i '' "s|CODE_SIGN_STYLE = Automatic;|CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $EQUIPE; PROVISIONING_PROFILE_SPECIFIER = \"$NOM_PROFIL\"; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\";|" $PBX
+          grep -c "PROVISIONING_PROFILE_SPECIFIER" $PBX
           xcode-project use-profiles --project ios/App/App.xcodeproj --export-options-plist /tmp/export_options.plist
       - name: Numéro de version
         script: |
