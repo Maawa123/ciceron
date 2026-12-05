@@ -893,6 +893,215 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
 .garde-compte>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .btn.lier.apple{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .podium .avatar.petit{margin-right:4px}
+/* ===== Couche « vivante » (prototype dynamique) ===== */
+.poussiere{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.poussiere i{position:absolute;bottom:-10px;width:var(--t);height:var(--t);border-radius:50%;background:var(--ocre);opacity:0;filter:blur(.3px);animation:monteDust var(--d) linear var(--w) infinite}
+@keyframes monteDust{0%{transform:translate(0,0);opacity:0}10%{opacity:.55}90%{opacity:.35}100%{transform:translate(var(--x),-105vh);opacity:0}}
+.wrap{position:relative;z-index:1}
+body::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:0;background:radial-gradient(40% 30% at 20% 10%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%),radial-gradient(35% 30% at 85% 70%,color-mix(in srgb,var(--ocre) 12%,transparent),transparent 70%);animation:derive 26s ease-in-out infinite alternate}
+@keyframes derive{to{transform:translate(4%,-3%) rotate(3deg)}}
+/* en-tête */
+.card-id{position:relative;overflow:hidden}
+.card-id::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--ocre) 35%,transparent) 50%,transparent 60%);transform:translateX(-120%);animation:balaye 7s ease-in-out 1.5s infinite;pointer-events:none}
+@keyframes balaye{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.stat .ico{transition:transform .3s}.stat:hover .ico{transform:rotate(-14deg) scale(1.15)}
+.stat.pulse{animation:boing .6s cubic-bezier(.34,1.8,.64,1)}
+@keyframes boing{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+#rankBar{background:linear-gradient(90deg,var(--accent),var(--ocre),var(--accent));background-size:200% 100%;animation:coule 3s linear infinite}
+@keyframes coule{to{background-position:-200% 0}}
+/* onglets */
+.tabbar a{transition:color .25s}
+.tabbar a svg{transition:transform .35s cubic-bezier(.34,1.8,.64,1)}
+.tabbar a.on svg{transform:translateY(-3px) scale(1.18);animation:sautille .5s cubic-bezier(.34,1.8,.64,1)}
+@keyframes sautille{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.25)}100%{transform:translateY(-3px) scale(1.18)}}
+/* entrées d'écran : ressort */
+.cascade{animation:ressort .7s cubic-bezier(.34,1.56,.64,1) both!important;animation-delay:calc(var(--i)*55ms)!important}
+@keyframes ressort{from{opacity:0;transform:translateY(26px) scale(.94);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+#app>*{animation:entreEcran .55s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes entreEcran{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+h2{background:linear-gradient(90deg,var(--ink) 0 40%,var(--accent) 50%,var(--ink) 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:titreBrille 1.6s ease .2s both}
+@keyframes titreBrille{from{background-position:100% 0}to{background-position:0 0}}
+/* boutons */
+.btn{transition:transform .18s cubic-bezier(.34,1.8,.64,1),box-shadow .2s,filter .2s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.94)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 70%,var(--ocre)));position:relative;overflow:hidden;box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.primary::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-130%);animation:balaye 4.5s ease-in-out infinite;pointer-events:none}
+.grosbtn.primary{animation:respire 2.4s ease-in-out infinite}
+@keyframes respire{50%{transform:scale(1.03);box-shadow:0 10px 28px color-mix(in srgb,var(--accent) 45%,transparent)}}
+.panel,.mod,.today,.offre{transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.mod:hover,.today:hover,.offre:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 14px 30px color-mix(in srgb,var(--ink) 14%,transparent)}
+/* mascotte */
+.mascotte .buste{animation:flotte 3.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flotte{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.mascotte .bulle{animation:bulle .6s cubic-bezier(.34,1.8,.64,1) .2s both;transform-origin:0 60%}
+@keyframes bulle{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* ta place */
+.place-semaine{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--gold-soft),color-mix(in srgb,var(--ocre) 22%,var(--surface)))}
+.place-semaine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.4) 50%,transparent 60%);transform:translateX(-120%);animation:balaye 5s ease-in-out 1s infinite;pointer-events:none}
+.place-semaine .avatar{position:relative}
+.place-semaine .avatar::before{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px dashed var(--ocre);animation:tourne 9s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.place-semaine .go{animation:pousse 1.6s ease-in-out infinite}
+@keyframes pousse{50%{transform:translateX(4px)}}
+/* le chemin */
+.vo-case{transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
+.vo-case:hover{transform:scale(1.12)}
+.vo-case.ici{animation:bondit 1.6s ease-in-out infinite}
+.vo-case.ici::before,.vo-case.ici::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid var(--accent);animation:onde 1.8s ease-out infinite;pointer-events:none}
+.vo-case.ici::after{animation-delay:.9s}
+@keyframes onde{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+@keyframes bondit{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.vo-case.fait{overflow:hidden}
+.vo-case.fait svg{animation:brille 3s ease-in-out infinite}
+@keyframes brille{0%,80%,100%{filter:none}90%{filter:drop-shadow(0 0 6px #fff)}}
+.vo-case.futur{animation:repos 4s ease-in-out infinite;animation-delay:calc(var(--r,0)*-1s)}
+@keyframes repos{50%{translate:0 -3px}}
+.vo-coffre.pret{animation:secoue 1.4s ease-in-out infinite}
+.vo-coffre.pret::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--ocre) 55%,transparent) 0 10deg,transparent 10deg 30deg);animation:tourne 6s linear infinite;z-index:-1;mask:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%)}
+@keyframes secoue{0%,60%,100%{rotate:0deg}65%{rotate:-8deg}72%{rotate:8deg}79%{rotate:-6deg}86%{rotate:5deg}93%{rotate:-2deg}}
+.vo-avatar{animation:marche .9s ease-in-out infinite}
+@keyframes marche{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -5px;rotate:3deg}}
+.vo-route path:nth-child(4){animation:avance 2.5s linear infinite}
+@keyframes avance{to{stroke-dashoffset:-68}}
+.vo-borne.auj{animation:ressort .7s cubic-bezier(.34,1.56,.64,1) .3s both}
+.vo-tete .vo-points i.ici{animation:clignote 1.2s ease-in-out infinite}
+@keyframes clignote{50%{transform:scale(1.4)}}
+.vo-fiche.on .vo-fiche-in{animation:monteFiche .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes monteFiche{from{transform:translateY(60px) scale(.95);opacity:0}}
+/* classement */
+.podium li{animation:glisse .55s cubic-bezier(.34,1.56,.64,1) both}
+.podium li:nth-child(1){animation-delay:.05s}.podium li:nth-child(2){animation-delay:.12s}.podium li:nth-child(3){animation-delay:.19s}.podium li:nth-child(n+4){animation-delay:.26s}
+@keyframes glisse{from{opacity:0;transform:translateX(40px)}}
+.podium li:nth-child(-n+3) .pos{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;animation:medaille 2.6s ease-in-out infinite}
+.podium li:nth-child(1) .pos{background:linear-gradient(135deg,#F2C14E,#B8860B)}.podium li:nth-child(2) .pos{background:linear-gradient(135deg,#D9D9D9,#8E8E8E)}.podium li:nth-child(3) .pos{background:linear-gradient(135deg,#E0A070,#9A5B2C)}
+@keyframes medaille{50%{transform:rotate(-10deg) scale(1.1)}}
+.podium li.moi{animation:glisse .55s cubic-bezier(.34,1.56,.64,1) both,halo 2.2s ease-in-out .6s infinite}
+@keyframes halo{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 30%,transparent)}}
+/* profil */
+.nom-apercu .avatar.grand{animation:pose .6s cubic-bezier(.34,1.8,.64,1)}
+@keyframes pose{from{transform:rotateY(180deg) scale(.6)}}
+.choix-avatar{transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
+.choix-avatar:hover{transform:rotate(-8deg) scale(1.1)}.choix-avatar.on{transform:scale(1.12)}
+.choix-avatar.on .avatar{animation:tourneY .6s ease}
+@keyframes tourneY{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+/* boutique */
+.offre{animation:ressort .6s cubic-bezier(.34,1.56,.64,1) both}
+.offre:nth-child(2){animation-delay:.08s}.offre:nth-child(3){animation-delay:.16s}
+.offre .badge{animation:secoue 2.4s ease-in-out infinite}
+.offre-bienvenue{position:relative;overflow:hidden;border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,var(--accent),var(--ocre),var(--ok),var(--accent)) border-box;background-size:auto,300% 300%;animation:cadre 4s linear infinite}
+@keyframes cadre{to{background-position:0 0,300% 0}}
+.solde b{display:inline-block;animation:boing .8s cubic-bezier(.34,1.8,.64,1)}
+/* onboarding */
+.premier .choix button.bon{animation:victoire .6s cubic-bezier(.34,1.8,.64,1)}
+@keyframes victoire{40%{transform:scale(1.06)}}
+.premier .choix button.faux{animation:non .45s ease}
+@keyframes non{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.onb-trait i{transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+/* éclats, plumes, confettis */
+.eclat{position:fixed;z-index:400;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:eclate 1.1s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes eclate{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.plume-vol{position:fixed;z-index:401;width:22px;height:22px;color:var(--ocre);pointer-events:none;offset-rotate:auto}
+/* ouverture */
+.splash .etincelle{position:absolute;width:5px;height:5px;border-radius:50%;background:#F6D58A;box-shadow:0 0 8px #F6D58A;opacity:0;animation:etincelle 2.6s ease-out infinite}
+@keyframes etincelle{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+.splash h1{animation:apparait .8s ease 2.1s forwards,pulseTitre 2.4s ease-in-out 3s infinite}
+@keyframes pulseTitre{50%{text-shadow:0 0 18px rgba(246,213,138,.7)}}
+@media (prefers-reduced-motion:reduce){.poussiere,body::after,.card-id::after,.btn.primary::before,.place-semaine::after{display:none}*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+/* ===== Identité « Le Sénat » : marbre blanc, or gravé, rouge de toge, tout en rondeur ===== */
+:root{--bg:#F8F5EF;--surface:#FFFDF9;--surface-2:#F1ECE3;--ink:#3A3129;--muted:#7A6E60;--line:#E6DDCE;--accent:#9E2A22;--accent-soft:#F7E6E2;--gold:#A87C2E;--gold-soft:#F6ECD6;--ok:#6B7F3E;--ok-soft:#EEF1E1;--warm:#A8652E;--warm-soft:#F7EADD;--veine:#D9D2C6;--pave:#EFE9DE;--joint:#DCD3C4;--sur-accent:#fff;--ocre:#C9A35A;--fresque:#6A1712;--or-c:#F3DFA6;--or:#C9A35A;--or-f:#8E6A24;--r:22px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171411;--surface:#221E19;--surface-2:#2B2620;--ink:#F1E9DB;--muted:#B3A795;--line:#3A332A;--accent:#E0675A;--accent-soft:#3A1E1A;--gold:#E2C27E;--gold-soft:#3A2F1C;--ok:#B2C47E;--ok-soft:#262B19;--warm:#E3A27A;--warm-soft:#3A2619;--veine:#4A4137;--pave:#2E2822;--joint:#201C17;--sur-accent:#171411;--ocre:#E2C27E;--fresque:#3A0E0B;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171411;--surface:#221E19;--surface-2:#2B2620;--ink:#F1E9DB;--muted:#B3A795;--line:#3A332A;--accent:#E0675A;--accent-soft:#3A1E1A;--gold:#E2C27E;--gold-soft:#3A2F1C;--ok:#B2C47E;--ok-soft:#262B19;--warm:#E3A27A;--warm-soft:#3A2619;--veine:#4A4137;--pave:#2E2822;--joint:#201C17;--sur-accent:#171411;--ocre:#E2C27E;--fresque:#3A0E0B;color-scheme:dark}
+body{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .028' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .44  0 0 0 -2.4 1.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.22'/%3E%3C/svg%3E") center/cover fixed!important}
+body::after{display:none}
+.poussiere i{background:var(--or)}
+/* titres gravés */
+h1,h2,h3{color:var(--ink)}
+h2{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor;animation:monteTitre .7s ease both!important;letter-spacing:.01em}
+@keyframes monteTitre{from{opacity:0;transform:translateY(8px);letter-spacing:.12em}}
+.eyebrow,.vo-eb{font-family:Cinzel,serif!important;letter-spacing:.2em!important;color:var(--gold)!important;font-weight:600}
+.card-id h1,.marque h1{font-family:Cinzel,serif;letter-spacing:.18em;font-weight:600;color:transparent;background:linear-gradient(180deg,#9A7A40,#5A4222);-webkit-background-clip:text;background-clip:text}
+.card-id h1 em{font-style:normal;color:inherit}
+.card-id::after{background:linear-gradient(105deg,transparent 40%,rgba(243,223,166,.45) 50%,transparent 60%)}
+/* pièces d'or */
+.piece-or{display:inline-block;width:20px;height:20px;border-radius:50%;flex:none;background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 45%,var(--or-f));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4),inset 0 -2px 3px rgba(0,0,0,.2),0 2px 4px rgba(110,80,20,.3);position:relative}
+.piece-or::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(92,67,19,.45)}
+.stat:has(#plumes) .ico{display:none}
+.stat:has(#plumes)::before{content:"";width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 45%,var(--or-f));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4),0 2px 4px rgba(110,80,20,.3);animation:tourneY 5s ease-in-out infinite}
+@keyframes tourneY{0%,70%{transform:rotateY(0)}85%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.stat{border-radius:999px!important}
+#plumes{color:var(--or-f)!important}
+.plume-vol{color:transparent!important;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 45%,var(--or-f));box-shadow:0 2px 6px rgba(110,80,20,.4)}
+.plume-vol svg{display:none}
+/* boutons : sceaux de cire et médaillons */
+.btn{border-radius:999px!important;border:1.5px solid color-mix(in srgb,var(--or) 55%,var(--line))!important;background:linear-gradient(180deg,var(--surface),var(--surface-2))!important;box-shadow:0 3px 0 color-mix(in srgb,var(--or) 35%,var(--line)),0 6px 14px rgba(90,66,34,.08);font-family:Cinzel,serif;letter-spacing:.06em;font-weight:600;font-size:.86rem}
+.btn.primary{background:radial-gradient(120% 140% at 30% 20%,#C8463B,var(--accent) 55%,#6A1712)!important;border:0!important;color:#F6E4BE!important;box-shadow:inset 0 0 0 2px rgba(243,223,166,.35),inset 0 -3px 6px rgba(0,0,0,.25),0 4px 0 #5A130F,0 10px 22px rgba(106,23,18,.3)!important}
+.btn.primary::after{content:"";position:absolute;inset:4px;border-radius:999px;border:1px dashed rgba(243,223,166,.5);pointer-events:none}
+.btn.ghost{background:transparent!important;box-shadow:none;border-color:transparent!important}
+.btn:active{transform:translateY(3px) scale(.97)!important;box-shadow:0 0 0 transparent!important}
+.grosbtn{padding:16px 26px!important;font-size:.95rem!important}
+.chip{border-radius:999px!important;border-color:color-mix(in srgb,var(--or) 40%,var(--line))!important}
+.chip.on,.chip[aria-checked="true"]{background:var(--accent)!important;color:#F6E4BE!important;border-color:var(--accent)!important}
+/* panneaux : marbre clair, filet d'or, coins très ronds */
+.panel,.mod,.today,.offre,.vo-tete,.mascotte .bulle{border-radius:26px!important;border:1px solid color-mix(in srgb,var(--or) 35%,var(--line))!important;background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 92%,transparent),color-mix(in srgb,var(--surface-2) 85%,transparent))!important;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 26px rgba(90,66,34,.08)}
+.today{background:linear-gradient(120deg,var(--gold-soft),var(--surface))!important}
+.place-semaine{background:linear-gradient(120deg,var(--gold-soft),color-mix(in srgb,var(--or-c) 30%,var(--surface)))!important}
+.avatar{border-color:var(--or)!important;background:radial-gradient(circle at 35% 30%,#fff,var(--surface-2) 75%)!important}
+.place-semaine .avatar::before{border-color:var(--or)}
+/* onglets */
+.tabbar{border-top:1px solid color-mix(in srgb,var(--or) 40%,var(--line))!important}
+.tabbar a.on{color:var(--accent)!important}
+.tabbar a.on::before{background:var(--accent)!important}
+/* barre de rang : un filet d'or */
+#rankBar{background:linear-gradient(90deg,var(--or-f),var(--or-c),var(--or),var(--or-f))!important;background-size:200% 100%!important}
+.rank-name{font-family:Cinzel,serif;color:var(--accent)!important;letter-spacing:.14em}
+/* le chemin : la voie des pièces */
+.vo-case{border:2px solid color-mix(in srgb,var(--or) 45%,var(--line))!important;background:radial-gradient(circle at 35% 30%,#fff,var(--surface-2) 75%)!important;box-shadow:0 5px 0 var(--joint),0 8px 14px rgba(90,66,34,.12)!important}
+.vo-case.fait{background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 50%,var(--or-f))!important;border-color:var(--or-f)!important;color:#5C4313!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 5px 0 #7A5A1E,0 8px 14px rgba(110,80,20,.3)!important}
+.vo-case.ici{background:#FFFDF9!important;border:3px solid var(--accent)!important;color:var(--accent)!important}
+.vo-case.ici::before,.vo-case.ici::after{border-color:var(--accent)!important}
+.vo-case.bonus{border-style:dashed!important}
+.vo-etiq{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:.95rem}
+.vo-etiq.ici{color:var(--accent)!important;font-weight:600}
+.vo-borne{border-radius:18px!important;border:1px solid color-mix(in srgb,var(--or) 45%,var(--line))!important;background:var(--surface)!important}
+.vo-borne b{font-family:Cinzel,serif;color:var(--gold)!important;letter-spacing:.12em}
+.vo-boite{border-radius:28px!important;border:1px solid color-mix(in srgb,var(--or) 35%,var(--line))!important}
+.vo-quartier{font-family:Cinzel,serif!important;letter-spacing:.2em!important;color:var(--gold)!important}
+.vo-points i.ok{background:var(--or)!important}.vo-points i.ici{background:var(--accent)!important}
+/* classement : médailles en pièces */
+.podium li{border-radius:999px!important}
+.podium li.moi{background:var(--accent-soft)!important}
+/* éclats : or, blanc, rouge */
+.eclat{border-radius:50%!important;width:10px!important;height:10px!important}
+/* ouverture : la pièce et le nom gravé */
+.splash{background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='900'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .028' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .44  0 0 0 -2.4 1.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='.3'/%3E%3C/svg%3E") center/cover!important}
+.splash::before,.splash::after{content:"";position:absolute;left:0;right:0;height:6px;background:var(--accent)}.splash::before{top:0}.splash::after{bottom:0}
+.splash .piece-ouv{width:170px;height:170px;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 45%,var(--or-f));box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),inset 0 -5px 10px rgba(0,0,0,.25),0 10px 24px rgba(110,80,20,.35);animation:arrivePiece 1.4s cubic-bezier(.2,.9,.3,1.2) both,tourneY 6s ease-in-out 2.2s infinite}
+@keyframes arrivePiece{from{transform:scale(.3) rotate(-140deg);opacity:0}}
+.splash .piece-ouv svg{width:100%;height:100%}
+.splash .piece-ouv path,.splash .piece-ouv circle{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important;opacity:1!important}
+.splash .piece-ouv::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%);background-size:250% 100%;animation:refletP 3s ease-in-out 1.4s infinite}
+@keyframes refletP{from{background-position:120% 0}to{background-position:-120% 0}}
+.splash h1{font-family:Cinzel,serif!important;letter-spacing:.3em!important;color:transparent!important;background:linear-gradient(180deg,#9A7A40,#5A4222);-webkit-background-clip:text;background-clip:text;text-shadow:none!important;animation:apparait .9s ease 1.1s both!important}
+.splash p{color:var(--muted)!important;font-family:"Cormorant Garamond",serif!important;font-style:italic;letter-spacing:.02em!important;text-transform:none!important;font-size:1.1rem!important;animation:apparait .9s ease 1.4s both!important}
+.splash .etincelle{background:var(--or-c)!important;box-shadow:0 0 8px var(--or)!important}
+/* la victoire : laurier et devise */
+.victoire .carte{border-radius:32px!important}
+.victoire h2{font-family:Cinzel,serif!important;letter-spacing:.08em}
+/* ===== Sénat : jeux, médaillons d'or, tablette de cire, logo-pièce ===== */
+.med.plein,.mod.court:hover .med{background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 45%,var(--or-f))!important;color:#5C4313!important;border:0!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.25),0 6px 14px rgba(110,80,20,.35)!important}
+.med.plein::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px dashed rgba(92,67,19,.45);pointer-events:none}
+.med.plein svg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.45))}
+.brand-row .logo{width:50px;height:50px;padding:6px 7px 4px;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 45%,var(--or-f));color:#5C4313;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),inset 0 -3px 6px rgba(0,0,0,.25),0 4px 10px rgba(110,80,20,.35);box-sizing:border-box}
+@media (max-width:480px){.brand-row .logo{width:44px;height:44px}}
+.mascotte .buste{color:var(--or-f)}
+/* la tablette de cire : on écrit dans la cire avec un stylet d'or */
+#app textarea{box-sizing:border-box;width:calc(100% - 20px)!important;margin:10px!important;background:radial-gradient(circle at 30% 20%,#4E3A2A,#2F2219)!important;color:#F0E2C4!important;border:0!important;border-radius:10px!important;box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 0 0 8px #6B4D2D,0 0 0 10px #9C7A4E,0 12px 20px 8px rgba(60,40,20,.18)!important;font:italic 500 1.14rem/1.4 "Cormorant Garamond",Georgia,serif!important;caret-color:#F3DFA6;padding:12px 14px!important}
+#app textarea::placeholder{color:#B49A74;opacity:1}
+#app textarea:focus{outline:none;box-shadow:inset 0 3px 8px rgba(0,0,0,.6),0 0 0 8px #6B4D2D,0 0 0 10px var(--or),0 12px 20px 8px rgba(60,40,20,.22)!important}
+#app input[type=text],#app input:not([type]){border-radius:999px!important;border:1.5px solid color-mix(in srgb,var(--or) 55%,transparent)!important;background:color-mix(in srgb,#fff 70%,transparent)!important}
+:root[data-theme="dark"] #app input[type=text]{background:color-mix(in srgb,#000 30%,transparent)!important}
+/* puces de niveau = petites pièces */
+.chip.on,.chips .chip[aria-pressed="true"]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--or-c) 60%,transparent)}
 </style>
 </head>
 <body>
@@ -920,7 +1129,7 @@ details.texte .corps{padding:14px;display:flex;flex-direction:column;gap:12px}
   </header>
   <main id="app"></main>
 </div>
-<div class="splash" id="splash" role="img" aria-label="Cicéron"><div class="splash-in"><svg viewBox="40 30 460 660" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M58 446 C52 390 62 318 84 286 C102 260 140 240 184 230 C200 226 214 222 226 228 C230 214 228 204 230 198 C220 190 210 184 206 176 C198 176 194 164 194 152 C194 142 198 138 202 140 C190 112 192 82 212 62 C230 46 252 42 270 42 C296 42 322 56 334 82 C340 98 340 116 336 142 C342 140 344 152 340 166 C338 176 332 184 328 186 C326 200 322 212 320 222 C340 226 366 228 398 240 C440 258 470 300 480 360 C486 400 486 430 484 450 C470 470 450 480 428 492 C380 522 330 548 276 552 C220 552 170 528 126 504 C96 488 70 470 58 446"/> <path pathLength="1" d="M206 104 C214 92 224 84 236 80 M332 98 C326 90 318 84 310 80"/> <path pathLength="1" d="M246 112 C262 108 280 108 296 110 M254 122 C266 120 278 120 290 122"/> <path pathLength="1" d="M238 138 C248 134 262 136 272 141 M288 135 C300 130 312 130 322 134"/> <path pathLength="1" d="M248 148 C254 145 262 145 268 148 M294 146 C300 143 308 143 314 146"/> <path pathLength="1" d="M280 142 C286 154 294 166 296 176 C298 184 294 189 288 188 C282 188 276 186 272 183"/> <path pathLength="1" d="M270 174 C264 184 260 194 262 204 M310 170 C316 180 316 190 312 198"/> <path pathLength="1" d="M270 201 C282 198 296 198 308 199 M278 209 C286 211 294 211 300 208"/> <path pathLength="1" d="M212 182 C220 198 232 212 248 220 M272 226 C280 231 292 231 302 226"/> <path pathLength="1" d="M220 244 C240 270 292 276 324 238 M120 248 C108 320 116 390 150 448 M352 232 C372 300 362 380 330 444 M150 470 C220 500 300 500 372 466 M184 504 C240 522 306 520 356 500"/> <path pathLength="1" d="M248 552 L248 572 M290 552 L290 572 M212 578 C246 572 292 572 326 578 M220 578 C214 620 206 650 202 676 C246 686 292 686 336 676 C332 650 324 620 318 578"/></svg><h1>Cicé<em>ron</em></h1><p>Salon d'éloquence de poche</p></div></div>
+<div class="splash" id="splash" role="img" aria-label="Cicéron"><div class="splash-in"><div class="piece-ouv"><svg viewBox="0 0 150 150"><defs><path id="cercleOuv" d="M75 75m-56 0a56 56 0 1 1 112 0a56 56 0 1 1-112 0"/></defs><circle cx="75" cy="75" r="62" fill="none" stroke="#7A5A1E" stroke-width="1.5" stroke-dasharray="2 3"/><text font-family="Cinzel" font-size="12" font-weight="700" letter-spacing="5" fill="#5C4313"><textPath href="#cercleOuv" startOffset="6%">M · TVLLIVS · CICERO · ORATOR ·</textPath></text><path d="M60 108c-4-10-3-20 2-26-6-2-9-8-7-14 1-4 4-6 4-10 0-12 10-20 22-18 9 1 15 8 15 17 0 4-2 7-1 10 3 1 6 3 5 6-1 2-4 2-4 4 2 2 1 5-2 6 1 2 0 5-3 5-3 1-6 0-8 2 0 6 2 12 6 18" fill="none" stroke="#5C4313" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 50c4-6 14-8 22-4M64 58c3-3 8-4 12-3" fill="none" stroke="#5C4313" stroke-width="2" stroke-linecap="round"/></svg></div><h1>CICERO</h1><p>L'art de bien parler</p></div></div>
 <nav class="tabbar" aria-label="Navigation principale">
   <a href="#" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg><span>Jouer</span></a>
   <a href="#salons" data-tab="salons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Entraînement</span></a>
@@ -2776,7 +2985,7 @@ function celebrer(o){
     h("div",{class:"carte"},conf,
       o.trophee?h("div",{class:"grand trophee",html:svgTr(o.trophee)}):h("div",{class:"grand",html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'}),
       o.etoiles?h("div",{class:"big-etoiles","aria-label":`${o.etoiles} étoiles sur 3`},[1,2,3].map(k=>h("span",{class:k<=o.etoiles?"on":""},"★"))):null,
-      h("span",{class:"eyebrow"},o.sur),h("h2",null,o.titre),o.texte?h("p",{class:"small muted"},o.texte):null,
+      h("span",{class:"eyebrow"},o.sur),h("h2",null,o.titre),h("p",{class:"devise",style:"font:600 .8rem Cinzel,serif;letter-spacing:.24em;color:var(--gold);margin:2px 0 4px"},"BENE DIXISTI"),o.texte?h("p",{class:"small muted"},o.texte):null,
       o.plumes?h("div",{class:"gain"},`+${o.plumes} lauriers`):null,
       h("div",{class:"boutons"},o.cadeau?h("p",{class:"small"},`Cadeau de rang : +${o.cadeau} plumes pour jouer.`):null,h("button",{class:"btn primary",type:"button",onclick:()=>{fermer();go("home")}},o.bouton||"Continuer le chemin"),h("button",{class:"btn ghost",type:"button",onclick:fermer},"Rester ici"))));
   document.body.append(v);v.querySelector(".btn.primary").focus();
@@ -4101,6 +4310,33 @@ function vCarnetComplet(onglet){
   };
   draw();return root;
 }
+/* ===== Couche « vivante » : poussière d'or, éclats, plumes qui volent ===== */
+(function(){if(!MOUV())return;const p=document.createElement("div");p.className="poussiere";p.setAttribute("aria-hidden","true");
+  for(let k=0;k<22;k++){const i=document.createElement("i");i.style.cssText=`left:${Math.random()*100}%;--t:${2+Math.random()*4}px;--d:${12+Math.random()*16}s;--w:${-Math.random()*20}s;--x:${(Math.random()-.5)*120}px`;p.append(i)}document.body.prepend(p);
+  const sp=document.getElementById("splash");if(sp)for(let k=0;k<26;k++){const e=document.createElement("span");e.className="etincelle";const a=Math.random()*Math.PI*2,d=90+Math.random()*160;e.style.cssText=`left:50%;top:45%;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;animation-delay:${1.6+Math.random()*1.6}s`;sp.append(e)}})();
+const COULEURS_ECLAT=["var(--accent)","var(--ocre)","var(--ok)","#FFF3DC","var(--gold)"];
+function eclats(x,y,n=26,force=1){if(!MOUV())return;for(let k=0;k<n;k++){const e=document.createElement("i");e.className="eclat";const a=Math.random()*Math.PI*2,d=(60+Math.random()*140)*force;
+  e.style.cssText=`left:${x}px;top:${y}px;background:${COULEURS_ECLAT[k%5]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+120*force}px;--r:${Math.random()*720-360}deg;animation-duration:${.8+Math.random()*.6}s`;document.body.append(e);setTimeout(()=>e.remove(),1500)}}
+const eclatsSur=(el,n,f)=>{if(!el)return;const r=el.getBoundingClientRect();eclats(r.left+r.width/2,r.top+r.height/2,n,f)};
+function plumesVolent(dx,dy,n=8){if(!MOUV())return;const cible=document.querySelector("#plumes")?.closest(".stat");if(!cible)return;const r=cible.getBoundingClientRect();const tx=r.left+r.width/2,ty=r.top+r.height/2;
+  for(let k=0;k<n;k++){const f=document.createElement("span");f.className="plume-vol";f.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 4C11 4 6 9 5 19M20 4c0 7-5 11-11 11"/></svg>';
+    const sx=dx+(Math.random()-.5)*80,sy=dy+(Math.random()-.5)*60;f.style.left=sx+"px";f.style.top=sy+"px";document.body.append(f);
+    f.animate([{transform:"translate(-50%,-50%) scale(.4) rotate(0)",opacity:0},{transform:`translate(calc(-50% + ${(tx-sx)*.3+(Math.random()-.5)*120}px),calc(-50% + ${(ty-sy)*.3-80}px)) scale(1.2) rotate(${Math.random()*200}deg)`,opacity:1,offset:.4},{transform:`translate(calc(-50% + ${tx-sx}px),calc(-50% + ${ty-sy}px)) scale(.5) rotate(360deg)`,opacity:.9}],{duration:900+k*70,easing:"cubic-bezier(.5,0,.3,1)",fill:"forwards"}).onfinish=()=>f.remove()}}
+/* les plumes gagnées volent jusqu'à la bourse */
+{const base=compte;compte=function(sel,val,type){const avant=affiche[sel];base(sel,val,type);if(sel==="#plumes"&&avant!=null&&val>avant&&MOUV())plumesVolent(innerWidth/2,innerHeight*.55,Math.min(12,4+Math.round((val-avant)/8)))}}
+/* chaque écran entre avec un ressort, plus d'éléments en cascade */
+{const base=animeVue;animeVue=function(app,cle){base(app,cle);const v=app.firstElementChild;if(!v)return;let i=0;
+  v.querySelectorAll(".today,.place-semaine,.vo-tete,.choix button,.grille-avatars button,.nom-apercu,.solde,.gains li,.podium,.onglets-cl,.profil-bloc,.chips .chip").forEach(el=>{if(el.classList.contains("cascade")||i>30)return;el.classList.add("cascade");el.style.setProperty("--i",i++)})}}
+/* confettis sur les grandes victoires */
+{const base=celebrer;celebrer=function(o){base(o);setTimeout(()=>{eclats(innerWidth/2,innerHeight*.4,60,1.6);setTimeout(()=>eclats(innerWidth*.25,innerHeight*.3,30),250);setTimeout(()=>eclats(innerWidth*.75,innerHeight*.3,30),400)},150)}}
+/* réactions au toucher */
+document.addEventListener("click",e=>{
+  const c=e.target.closest(".premier .choix button");if(c)setTimeout(()=>{const b=document.querySelector(".premier .choix button.bon");if(b)eclatsSur(b,34,1)},40);
+  const co=e.target.closest(".vo-coffre.pret");if(co){const r=co.getBoundingClientRect();eclats(r.left+r.width/2,r.top+r.height/2,40,1.2);plumesVolent(r.left+r.width/2,r.top+r.height/2,10)}
+  const av=e.target.closest(".choix-avatar");if(av)setTimeout(()=>eclatsSur(document.querySelector(".nom-apercu .avatar"),14,.6),30);
+  const of=e.target.closest(".offre");if(of)eclatsSur(of,12,.5);
+},true);
+
 renderHeader();render();
 </script>
 

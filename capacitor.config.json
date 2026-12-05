@@ -4,8 +4,8 @@
   "webDir": "www",
   "plugins": {
     "SplashScreen": {
-      "backgroundColor": "#B7322A"
+      "backgroundColor": "#F8F5EF"
     }
   },
-  "backgroundColor": "#B7322A"
+  "backgroundColor": "#F8F5EF"
 }
