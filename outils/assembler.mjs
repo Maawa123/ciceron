@@ -88,8 +88,8 @@ retouche(
 // 4. Réglages : choix des pubs et suppression du compte (exigés par les stores).
 retoucheToutes(
   "réglages en plus",
-  `"Refaire le questionnaire")));`,
-  `"Refaire le questionnaire")),window.CiceronReglagesEnPlus?window.CiceronReglagesEnPlus(h,toast):null);`,
+  `"Personnaliser mon programme")));`,
+  `"Personnaliser mon programme")),window.CiceronReglagesEnPlus?window.CiceronReglagesEnPlus(h,toast):null);`,
   2
 );
 

@@ -6,26 +6,26 @@
 /* Layout : un salon littéraire de poche. En-tête « carte de visite » (rang, plumes, série), grille de salons, puis un exercice à la fois. Aucun chronomètre nulle part. */
 /* Identité Cicéron : le trait. Marbre clair, encre profonde, un violet « pourpre impérial » électrique, des titres serif fins et une écriture nette. */
 :root{
-  --bg:#ECE7DF; --surface:#F7F4EF; --surface-2:#E4DED4; --ink:#2A2622; --muted:#6F675D;
-  --line:#D5CDC0; --accent:#9B3D2E; --accent-soft:#F2E2DB; --gold:#94733A; --gold-soft:#EFE5D0;
-  --ok:#4F6B45; --ok-soft:#E3EADB; --warm:#A0522D; --warm-soft:#F5E4D8;
-  --veine:#B9AE9F; --pave:#D9D1C4; --joint:#C3B9A9; --sur-accent:#fff;
+  --bg:#F3EADC; --surface:#FBF6EE; --surface-2:#EADFCD; --ink:#2B1D17; --muted:#74635A;
+  --line:#E0D2BE; --accent:#B7322A; --accent-soft:#F6DED6; --gold:#A8740F; --gold-soft:#F7E7C4;
+  --ok:#5E7A3A; --ok-soft:#E6EDD6; --warm:#C2552D; --warm-soft:#F8E2D6;
+  --veine:#D9BFA6; --pave:#E8D9C3; --joint:#D2BFA4; --sur-accent:#fff; --ocre:#E0A232; --fresque:#8E211B;
   --display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --grave:"Cinzel","Trajan Pro","Cormorant Garamond",Georgia,serif;
   --body:"Manrope","Segoe UI",system-ui,-apple-system,sans-serif;
   --r:14px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#1B1917; --surface:#24211E; --surface-2:#2E2A26; --ink:#EDE7DE; --muted:#A69D91;
-  --line:#3A352F; --accent:#DB8A72; --accent-soft:#3B2621; --gold:#CDAE6E; --gold-soft:#332B1D;
-  --ok:#9DBB8E; --ok-soft:#232D1F; --warm:#E3A07A; --warm-soft:#3A2619; --veine:#4A443D; --pave:#34302B; --joint:#26231F; --sur-accent:#1B1917; color-scheme:dark}}
+  --bg:#1E1411; --surface:#2A1D18; --surface-2:#352621; --ink:#F6EADB; --muted:#BCA898;
+  --line:#45322A; --accent:#F0765F; --accent-soft:#4A221C; --gold:#E8B44E; --gold-soft:#3D2E16;
+  --ok:#A8C47E; --ok-soft:#26301B; --warm:#F09A6E; --warm-soft:#42261A; --veine:#5A4236; --pave:#3A2A23; --joint:#281C17; --sur-accent:#1E1411; --ocre:#E8B44E; --fresque:#5E1712; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#1B1917; --surface:#24211E; --surface-2:#2E2A26; --ink:#EDE7DE; --muted:#A69D91;
-  --line:#3A352F; --accent:#DB8A72; --accent-soft:#3B2621; --gold:#CDAE6E; --gold-soft:#332B1D;
-  --ok:#9DBB8E; --ok-soft:#232D1F; --warm:#E3A07A; --warm-soft:#3A2619; --veine:#4A443D; --pave:#34302B; --joint:#26231F; --sur-accent:#1B1917; color-scheme:dark}
+  --bg:#1E1411; --surface:#2A1D18; --surface-2:#352621; --ink:#F6EADB; --muted:#BCA898;
+  --line:#45322A; --accent:#F0765F; --accent-soft:#4A221C; --gold:#E8B44E; --gold-soft:#3D2E16;
+  --ok:#A8C47E; --ok-soft:#26301B; --warm:#F09A6E; --warm-soft:#42261A; --veine:#5A4236; --pave:#3A2A23; --joint:#281C17; --sur-accent:#1E1411; --ocre:#E8B44E; --fresque:#5E1712; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+body{background-color:var(--bg);background-image:linear-gradient(112deg,transparent 38%,color-mix(in srgb,var(--veine) 55%,transparent) 38.4%,transparent 39.6%),linear-gradient(58deg,transparent 66%,color-mix(in srgb,var(--veine) 40%,transparent) 66.3%,transparent 67.2%),linear-gradient(150deg,transparent 18%,color-mix(in srgb,var(--accent) 7%,transparent) 18.3%,transparent 19.5%);background-attachment:fixed;color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
 .wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 60px}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
 h1{font-size:2.4rem} h2{font-size:1.9rem} h3{font-size:1.35rem}
@@ -263,16 +263,17 @@ a.btn{text-decoration:none;color:var(--ink)}
 .brand-row{display:flex;align-items:center;gap:12px}
 .logo{cursor:pointer;width:54px;height:60px;color:var(--accent);flex:none}
 @media (max-width:480px){.brand .eyebrow{display:none}.logo{width:42px;height:48px}}
-.splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .6s ease}
+.splash{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 38%,var(--accent),var(--fresque) 75%);display:grid;place-items:center;transition:opacity .6s ease}
 .splash.fin{opacity:0;pointer-events:none}
-.splash-in{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--accent)}
+.splash-in{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ocre)}
 .splash svg{width:min(56vw,250px);height:auto}
 .splash path{stroke-dasharray:1 1.2;stroke-dashoffset:1;animation:trace 2.4s cubic-bezier(.45,.05,.35,1) both}
 .splash path:nth-child(n+2){animation-duration:.45s}
 .splash path:nth-child(2){animation-delay:2.30s}.splash path:nth-child(3){animation-delay:2.44s}.splash path:nth-child(4){animation-delay:2.58s}.splash path:nth-child(5){animation-delay:2.72s}.splash path:nth-child(6){animation-delay:2.86s}.splash path:nth-child(7){animation-delay:3.00s}.splash path:nth-child(8){animation-delay:3.14s}.splash path:nth-child(9){animation-delay:3.28s}.splash path:nth-child(10){animation-delay:3.42s}.splash path:nth-child(11){animation-delay:3.56s}
-.splash h1{font-size:2.6rem;color:var(--ink);opacity:0;animation:apparait .8s ease 3.7s forwards}
-.splash h1 em{color:var(--accent)}
-.splash p{color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;font-weight:600;opacity:0;animation:apparait .8s ease 4s forwards}
+.splash h1{font-size:2.6rem;color:#FFF3DC;opacity:0;animation:apparait .8s ease 3.7s forwards}
+.splash h1 em{color:var(--ocre)}
+.splash p{color:#F6D58A;letter-spacing:.14em;text-transform:uppercase;font-size:.75rem;font-weight:600;opacity:0;animation:apparait .8s ease 4s forwards}
+.splash path{animation-duration:1.4s}.splash path:nth-child(n+2){animation-duration:.3s}.splash path:nth-child(2){animation-delay:1.30s}.splash path:nth-child(3){animation-delay:1.38s}.splash path:nth-child(4){animation-delay:1.46s}.splash path:nth-child(5){animation-delay:1.54s}.splash path:nth-child(6){animation-delay:1.62s}.splash path:nth-child(7){animation-delay:1.70s}.splash path:nth-child(8){animation-delay:1.78s}.splash path:nth-child(9){animation-delay:1.86s}.splash path:nth-child(10){animation-delay:1.94s}.splash path:nth-child(11){animation-delay:2.02s}.splash h1{animation-delay:2.1s}.splash p{animation-delay:2.35s}
 @keyframes trace{0%{stroke-dashoffset:1;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
 @keyframes apparait{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.splash path,.splash h1,.splash p{animation:none;stroke-dashoffset:0;opacity:1}}
@@ -918,7 +919,7 @@ const sansIA=x=>!(x&&x.tagName==="BUTTON"&&/\(IA\)$/.test(x.textContent));
 /* Écran d'ouverture : le visage de Cicéron se trace d'un seul trait */
 (function(){const sp0=document.getElementById("splash");if(!sp0)return;const modele=sp0.cloneNode(true);let vu=false;try{vu=sessionStorage.getItem("ciceron-splash")==="1";sessionStorage.setItem("ciceron-splash","1")}catch(e){}
   const reduit=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const lance=sp=>{let t;const fin=()=>{clearTimeout(t);sp.classList.add("fin");setTimeout(()=>sp.remove(),700)};sp.addEventListener("click",fin);t=setTimeout(fin,reduit?1200:6000)};
+  const lance=sp=>{let t;const fin=()=>{clearTimeout(t);sp.classList.add("fin");setTimeout(()=>sp.remove(),700)};sp.addEventListener("click",fin);t=setTimeout(fin,reduit?1200:3600)};
   if(vu)sp0.remove();else lance(sp0);
   window.rejouerOuverture=()=>{document.getElementById("splash")?.remove();const sp=modele.cloneNode(true);document.body.append(sp);lance(sp)};
   document.addEventListener("click",e=>{if(e.target.closest(".logo"))window.rejouerOuverture()})})();
@@ -1490,7 +1491,7 @@ function vReglages(){
   return h("div",null,head("Réglages","Choisis le français que tu veux travailler et ton rythme. Une série déjà commencée garde ses mots ; la suivante suivra tes nouveaux choix."),
     blocProfil(),
     h("article",{class:"panel"},choixPrefs(()=>{toast("Réglages enregistrés");go("home")},"Enregistrer")),
-    h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Refaire le questionnaire")));
+    h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Personnaliser mon programme")));
 }
 function vHome(){
   if(!S.prefs||!S.profil)return vOnboarding();
@@ -1988,7 +1989,7 @@ function vQuestionnaire(){
       ()=>{const r=recommandes(4);const nom=id=>(MODULES.find(m=>m.id===id)||{t:id}).t;
         return[h("span",{class:"eyebrow"},"C'est prêt"),h("h2",null,"Ton programme sur mesure"),
         h("p",{class:"lede"},`Chaque jour, 5 cases sur ton chemin : l'échauffement, tes ${parJour()} mots du jour, puis 3 jeux sur le thème du jour, et souvent une case bonus. Ta première semaine te fait découvrir tous les jeux ; ensuite, ils reviennent chaque semaine dans un autre ordre.`),
-        h("div",null,h("span",{class:"eyebrow"},"Ta première semaine"),h("ol",{class:"ordre-chemin"},ORDRES_SEM[0].map((b,k)=>h("li",null,h("b",null,`Jour ${k+1}`)," · "+THEMES_SEM[b])))),
+        h("div",null,h("span",{class:"eyebrow"},"Ta première semaine"),h("ol",{class:"ordre-chemin"},SEM1.map((x,k)=>h("li",null,h("b",null,`Jour ${k+1}`)," · "+x.t)))),
         h("article",{class:"panel stack"},h("strong",null,"Cicéron est gratuit"),h("p",{class:"small muted"},"Ton chemin du jour est toujours gratuit. Les plumes servent à jouer en plus, rejouer, défier tes amis ou débloquer un jeu plus tôt. Tu en gagnes en ouvrant le coffre de chaque journée accomplie."),
           h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{S.profil={...P,date:today()};if(!S.abo)S.abo={essai:today(),plan:null};save();go("home");render()}},"Commencer"))]}];
     root.replaceChildren(trait,...E[etape]());
@@ -3333,13 +3334,17 @@ const dateCase=(w,j)=>ajouteJours(voie().depuis,(w-1)*7+j);
 const jourParcours=d=>ecartJours(voie().debut,d);
 const semParcours=d=>Math.floor(Math.max(0,jourParcours(d))/7)+1;
 const blocDu=d=>{const n=jourParcours(d);if(n<0)return dowL(d);const w=Math.floor(n/7)+1;const o=w===1?ORDRES_SEM[0]:ORDRES_SEM[1+(w-2)%3];return o[n%7]};
-const themeDu=d=>THEMES_SEM[blocDu(d)];
-const bonusDu=d=>jourParcours(d)<0?null:BONUS_SEM[blocDu(d)];
+/* la 1re semaine : on ouvre avec les jeux les plus spectaculaires, puis tous les autres, sans redite */
+const SEM1=[{t:"Entrer en scène",j:["proces","accroche","pitch"],b:"histoires"},{t:"La clarté",j:["motjuste","bannis","registres"],b:"revision"},{t:"La voix",j:["diction","voix","miroir"],b:null},
+  {t:"Les jeux",j:["interdit","repartie","diner"],b:"duels"},{t:"Convaincre",j:["sophismes","debat","situations"],b:"tempo"},{t:"Le style",j:["expressions","quizculture","ecole"],b:"auteurs"},{t:"Le grand jour",j:["grandquiz","palais","defi"],b:"debat"}];
+const sem1=d=>{const n=jourParcours(d);return n>=0&&n<7?SEM1[n]:null};
+const themeDu=d=>sem1(d)?.t||THEMES_SEM[blocDu(d)];
+const bonusDu=d=>jourParcours(d)<0?null:sem1(d)?sem1(d).b:BONUS_SEM[blocDu(d)];
 const casesPlan=d=>{const b=bonusDu(d);return b?[...casesDu(d),b]:casesDu(d)};
 const premierJour=id=>{for(let n=0;n<7;n++){const d=ajouteJours(voie().debut,n);if(casesPlan(d).includes(id))return d}return ajouteJours(voie().debut,6)};
 const debloque=id=>!DEBLOC[id]||(S.debloques||[]).includes(id)||premierJour(id)<=today();
 function bonusGagne(id,d){const v=voie();v.bonus=v.bonus||{};if(bonusDu(d)!==id||v.bonus[d])return;v.bonus[d]=today();S.plumes=(S.plumes||0)+GAIN_BONUS;save();renderHeader();setTimeout(()=>toast(`Case bonus · +${GAIN_BONUS} plumes`),1800)}
-function jeuxDu(d){const v=voie();if(v.jours[d])return v.jours[d];const t=today();const r=(semParcours(d)-1)%3;const base=PROG_SEM[blocDu(d)];const p=[...base.slice(r),...base.slice(0,r)];
+function jeuxDu(d){const v=voie();if(v.jours[d])return v.jours[d];const t=today();if(sem1(d)){const p=sem1(d).j.slice();if(d<t||(d===t&&p.some(id=>faitLe(d,id))))v.jours[d]=p;return p}const r=(semParcours(d)-1)%3;const base=PROG_SEM[blocDu(d)];const p=[...base.slice(r),...base.slice(0,r)];
   if(d<t||(d===t&&p.some(id=>faitLe(d,id))))v.jours[d]=p;
   return p}
 const casesDu=d=>["echauffement","mots",...jeuxDu(d)];
@@ -3557,7 +3562,7 @@ function vReglages(){
     blocProfil(),
     h("article",{class:"panel"},choixPrefs(()=>{toast("Réglages enregistrés");go("home")},"Enregistrer")),
     h("article",{class:"panel",style:"margin-top:14px"},choixRappel()),
-    h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Refaire le questionnaire")));
+    h("div",{class:"row",style:"margin-top:14px"},h("a",{class:"btn",href:"#boutique"},"Mes plumes"),h("button",{class:"btn ghost",type:"button",onclick:()=>{S.profil=null;save();go("home")}},"Personnaliser mon programme")));
 }
 function bandeauRappel(){const t=today();const r=S.prefs?.rappel;const reste=casesDu(t).filter(id=>!faitLe(t,id)).length;if(!reste)return null;
   const heure=r!=null&&new Date().getHours()>=r;const enDanger=(S.streak||0)>1&&S.last&&S.last<t;
@@ -3605,11 +3610,11 @@ function vClassement(){
 const LIEN_ARTEFACT="https://claude.ai/artifact/6VXXHnLkV24WGppnRj5xM9";
 const lienInvitation=k=>(/^https?:$/.test(location.protocol)&&!/claude|usercontent/.test(location.hostname)?location.origin+location.pathname:LIEN_ARTEFACT)+"#duel"+k;
 /* ---------- Le premier jeu : gagné tout de suite, avant le questionnaire ---------- */
-const PREMIER_JEU=[
+const PREMIER_JEU_TOUS=[
  {q:"Tu arrives en retard à une réunion. Quelle phrase choisis-tu ?",o:["Désolé, j'ai galéré avec les transports.","Veuillez excuser mon retard, les transports m'ont joué un tour.","Bon, je suis là, c'est bon."],b:1,e:"« Veuillez excuser » reste poli sans t'aplatir, et l'image du « tour » détend tout le monde."},
  {q:"Un ami te montre un projet encore fragile. Que lui dis-tu ?",o:["C'est pas terrible, franchement.","Ouais, ça peut le faire, je sais pas.","Ton idée a du potentiel ; je creuserais encore la question du budget."],b:2,e:"Tu commences par ce qui va bien, puis tu proposes une piste précise. C'est ça, une critique élégante."},
  {q:"Choisis la phrase la plus juste : « Ce film était trop bien. »",o:["Ce film était captivant.","Ce film était grave bien.","Ce film était bien bien."],b:0,e:"« Captivant » dit exactement pourquoi il était bien : il t'a tenu en haleine du début à la fin."}];
-function vPremierJeu(){const root=h("div",{class:"onb premier"});let i=0,rate=null,trouve=false;
+function vPremierJeu(){const PREMIER_JEU=PREMIER_JEU_TOUS.slice(0,1);const root=h("div",{class:"onb premier"});let i=0,rate=null,trouve=false;
   const draw=()=>{const trait=h("div",{class:"onb-trait"},h("i",{style:`width:${Math.min(i,PREMIER_JEU.length)/PREMIER_JEU.length*100}%`}));
     if(i>=PREMIER_JEU.length){root.replaceChildren(trait,h("div",{class:"premier-fin"},
         h("div",{class:"grand-plume",html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M20 4C10 4 5 10 4 20M20 4c0 8-6 12-12 12"/></svg>'}),
@@ -3618,15 +3623,15 @@ function vPremierJeu(){const root=h("div",{class:"onb premier"});let i=0,rate=nu
         h("p",{class:"small muted"},"Ton chemin du jour est toujours gratuit. Les plumes servent à jouer en plus, rejouer et défier tes amis."),
         h("button",{class:"btn primary grosbtn",type:"button",onclick:()=>{S.premier=today();S.plumes=(S.plumes||0)+PREMIERES_PLUMES;save();renderHeader();render()}},"Faisons connaissance")));return}
     const x=PREMIER_JEU[i];
-    root.replaceChildren(...[trait,h("span",{class:"eyebrow"},i===0?"Ton premier jeu · trois petites questions":`Question ${i+1} sur ${PREMIER_JEU.length}`),h("h2",null,x.q),
+    root.replaceChildren(...[trait,h("span",{class:"eyebrow"},i===0?"Ton premier jeu · une petite question":`Question ${i+1} sur ${PREMIER_JEU.length}`),h("h2",null,x.q),
       i===0?h("p",{class:"lede"},"Touche la phrase qui sonne le plus juste. Il n'y a rien à perdre."):null,
       h("div",{class:"choix"},x.o.map((o,k)=>h("button",{type:"button",class:(trouve&&k===x.b?"bon":rate===k?"faux":""),disabled:trouve,onclick:()=>{if(k===x.b){trouve=true}else rate=k;draw()}},h("span",{class:"case","aria-hidden":"true"},trouve&&k===x.b?"✓":rate===k?"·":""),o))),
       rate!=null&&!trouve?h("p",{class:"small",style:"margin-top:10px"},"Presque ! Celle-ci se dit, mais une autre est plus élégante. Essaie encore."):null,
-      trouve?h("article",{class:"panel stack",style:"margin-top:14px"},h("strong",null,"Bien vu !"),h("p",{class:"small"},x.e),
+      trouve?h("article",{class:"panel stack",style:"margin-top:14px"},h("strong",null,i+1>=PREMIER_JEU.length?`Bien vu ! +${PREMIERES_PLUMES} plumes`:"Bien vu !"),h("p",{class:"small"},x.e),
         h("div",{class:"row"},speakBtn(()=>x.o[x.b],"L'écouter",0.9),h("span",{class:"small muted"},"Et si tu veux, dis-la à voix haute.")),
-        h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{i++;rate=null;trouve=false;draw();window.scrollTo(0,0)}},i+1<PREMIER_JEU.length?"Suivante":"Voir mon gain")):null].filter(Boolean))};
+        h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{if(i+1>=PREMIER_JEU.length){S.premier=today();S.plumes=(S.plumes||0)+PREMIERES_PLUMES;save();renderHeader();render();window.scrollTo(0,0);return}i++;rate=null;trouve=false;draw();window.scrollTo(0,0)}},i+1<PREMIER_JEU.length?"Suivante":`Récupérer mes ${PREMIERES_PLUMES} plumes`)):null].filter(Boolean))};
   draw();return root}
-function vOnboarding(){return!(S.premier||S.prefs)?vPremierJeu():!S.orateur?vNomOrateur(true):vQuestionnaire()}
+function vOnboarding(){return!(S.premier||S.prefs)?vPremierJeu():(!S.orateur||!S.prefs)?vNomOrateur(true):vQuestionnaire()}
 
 
 /* ---------- Figures, accroche et silence (v59) : enrichir l'école, les mises en situation et la diction ----------
@@ -3939,6 +3944,8 @@ function pseudoInvalide(p){p=String(p||"").trim();if(p.length<3)return"Au moins 
   if(MOTS_REFUSES.some(m=>mots.includes(m)||(m.length>4&&colle.includes(m))))return"Choisis un nom plus élégant.";return null}
 const inscritCl=()=>S.prefs?.classement??!!S.orateur;
 function vNomOrateur(premier){const root=h("div",{class:premier?"onb nom-orateur":"nom-orateur"});
+  let reg=S.prefs?.registre||"courant";const regs=h("div",{class:"chips",role:"radiogroup","aria-label":"Ton français"});
+  const majR=()=>regs.replaceChildren(...[["courant","Courant soigné"],["soutenu","Soutenu"]].map(([k,l])=>h("button",{type:"button",role:"radio","aria-checked":reg===k?"true":"false",class:"chip"+(reg===k?" on":""),onclick:()=>{reg=k;majR()}},l)));majR();
   let pseudo=S.orateur?.pseudo||pseudoAuHasard(),av=S.orateur?.avatar||AVATARS[Math.floor(Math.random()*AVATARS.length)][0];
   const champ=h("input",{class:"recherche",value:pseudo,maxlength:"24","aria-label":"Ton nom d'orateur",style:"margin:0"});const err=h("p",{class:"small",style:"min-height:1.2em;margin:6px 0 0;color:var(--accent)"});
   const apercu=h("div",{class:"nom-apercu"});const majA=()=>apercu.replaceChildren(medaillon(av,"grand"),h("strong",null,champ.value.trim()||"…"));
@@ -3948,14 +3955,15 @@ function vNomOrateur(premier){const root=h("div",{class:premier?"onb nom-orateur
   majG();majA();
   const valider=()=>{const p=champ.value.trim().replace(/\s+/g," ");const e=pseudoInvalide(p);if(e){err.textContent=e;champ.focus();return}
     S.orateur={...(S.orateur||{}),pseudo:p,avatar:av,depuis:S.orateur?.depuis||today()};save();majClassement();
-    if(premier){render();window.scrollTo(0,0)}else{toast("Profil enregistré");go("home")}};
+    if(premier){if(!S.prefs)S.prefs={registre:reg,parJour:5,minutes:10,classement:true};if(!S.profil){S.profil={buts:[],lieux:[],aisance:"",date:today()};if(!S.abo)S.abo={essai:today(),plan:null}}save();go("home");render();window.scrollTo(0,0)}else{toast("Profil enregistré");go("home")}};
   root.append(...[premier?h("div",{class:"onb-trait"},h("i",{style:"width:100%"})):head("Mon nom d'orateur","Ton pseudo et ton avatar apparaissent au classement et dans les duels."),
     premier?h("span",{class:"eyebrow"},"Avant de commencer"):null,premier?h("h2",null,"Ton nom d'orateur"):null,
     premier?h("p",{class:"lede"},"C'est lui qu'on verra au classement. Garde celui-ci ou invente le tien : pas besoin d'e-mail ni de mot de passe."):null,
     apercu,
     h("label",{class:"eyebrow",style:"display:block;margin-top:16px"},"Ton pseudo"),h("div",{class:"row",style:"flex-wrap:nowrap"},champ,h("button",{class:"btn ghost",type:"button","aria-label":"Un autre nom au hasard",onclick:()=>{champ.value=pseudoAuHasard();err.textContent="";majA()}},"Au hasard")),err,
     h("span",{class:"eyebrow",style:"display:block;margin-top:12px"},"Ton avatar"),grille,
-    h("button",{class:"btn primary grosbtn",type:"button",style:"margin-top:18px",onclick:valider},premier?"C'est moi !":"Enregistrer"),
+    premier&&!S.prefs?h("span",{class:"eyebrow",style:"display:block;margin-top:16px"},"Le français que tu veux travailler"):null,premier&&!S.prefs?regs:null,
+    h("button",{class:"btn primary grosbtn",type:"button",style:"margin-top:18px",onclick:valider},premier?"C'est parti !":"Enregistrer"),
     premier?h("p",{class:"small muted",style:"margin-top:10px"},"Ton compte reste anonyme. Plus tard, tu pourras le relier à Apple ou Google pour retrouver ta progression sur un autre téléphone."):null].filter(Boolean));
   return root}
 /* Relier le compte (dans l'appli : Se connecter avec Apple / Google ; ici, une démo) */

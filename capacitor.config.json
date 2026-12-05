@@ -3,6 +3,9 @@
   "appName": "Cicéron",
   "webDir": "www",
   "plugins": {
-    "SplashScreen": { "backgroundColor": "#ECE7DF" }
-  }
+    "SplashScreen": {
+      "backgroundColor": "#B7322A"
+    }
+  },
+  "backgroundColor": "#B7322A"
 }

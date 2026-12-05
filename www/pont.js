@@ -22,6 +22,8 @@
   const CFG = window.CICERON_CONFIG || {};
   const Cap = window.Capacitor;
   const natif = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  // Dans l'appli, la page ne se charge qu'une fois par lancement : l'ouverture animée (#splash) se joue à chaque lancement.
+  if (natif) { try { sessionStorage.removeItem("ciceron-splash"); } catch (e) {} }
   const plugin = (nom) => (natif && Cap.Plugins && Cap.Plugins[nom]) || null;
   const erreur = (code, message) => Object.assign(new Error(message || code), { code });
 
