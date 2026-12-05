@@ -33,6 +33,10 @@ workflows:
           v = os.environ.get(sys.argv[1], "").replace("\\n", "\n").strip().strip('"')
           m = re.search(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", v, re.S)
           if not m:
+              noms = [k for k in os.environ if "CERT" in k.upper() or "KEY" in k.upper() or "CLE" in k.upper()]
+              print("Diagnostic : la variable %s fait %d caractères, commence par %r, contient BEGIN : %s, contient END : %s."
+                    % (sys.argv[1], len(v), v[:11], "BEGIN" in v, "END" in v))
+              print("Variables trouvées qui ressemblent : %s" % ", ".join(sorted(noms)))
               sys.exit("La variable %s ne contient pas de clé complète (il faut tout le texte, de -----BEGIN à -----END)." % sys.argv[1])
           corps = re.sub(r"\s+", "", m.group(2))
           open(sys.argv[2], "w").write("-----BEGIN %s-----\n%s\n-----END %s-----\n" % (m.group(1), "\n".join(textwrap.wrap(corps, 64)), m.group(1)))
