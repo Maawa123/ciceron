@@ -3946,6 +3946,8 @@ const inscritCl=()=>S.prefs?.classement??!!S.orateur;
 function vNomOrateur(premier){const root=h("div",{class:premier?"onb nom-orateur":"nom-orateur"});
   let reg=S.prefs?.registre||"courant";const regs=h("div",{class:"chips",role:"radiogroup","aria-label":"Ton français"});
   const majR=()=>regs.replaceChildren(...[["courant","Courant soigné"],["soutenu","Soutenu"]].map(([k,l])=>h("button",{type:"button",role:"radio","aria-checked":reg===k?"true":"false",class:"chip"+(reg===k?" on":""),onclick:()=>{reg=k;majR()}},l)));majR();
+  let nbm=S.prefs?.parJour||5;const nbs=h("div",{class:"chips",role:"radiogroup","aria-label":"Mots par jour"});
+  const majN=()=>nbs.replaceChildren(...[[3,"3 · tranquille"],[5,"5 · régulier"],[10,"10 · intensif"]].map(([n,l])=>h("button",{type:"button",role:"radio","aria-checked":nbm===n?"true":"false",class:"chip"+(nbm===n?" on":""),onclick:()=>{nbm=n;majN()}},l)));majN();
   let pseudo=S.orateur?.pseudo||pseudoAuHasard(),av=S.orateur?.avatar||AVATARS[Math.floor(Math.random()*AVATARS.length)][0];
   const champ=h("input",{class:"recherche",value:pseudo,maxlength:"24","aria-label":"Ton nom d'orateur",style:"margin:0"});const err=h("p",{class:"small",style:"min-height:1.2em;margin:6px 0 0;color:var(--accent)"});
   const apercu=h("div",{class:"nom-apercu"});const majA=()=>apercu.replaceChildren(medaillon(av,"grand"),h("strong",null,champ.value.trim()||"…"));
@@ -3955,7 +3957,7 @@ function vNomOrateur(premier){const root=h("div",{class:premier?"onb nom-orateur
   majG();majA();
   const valider=()=>{const p=champ.value.trim().replace(/\s+/g," ");const e=pseudoInvalide(p);if(e){err.textContent=e;champ.focus();return}
     S.orateur={...(S.orateur||{}),pseudo:p,avatar:av,depuis:S.orateur?.depuis||today()};save();majClassement();
-    if(premier){if(!S.prefs)S.prefs={registre:reg,parJour:5,minutes:10,classement:true};if(!S.profil){S.profil={buts:[],lieux:[],aisance:"",date:today()};if(!S.abo)S.abo={essai:today(),plan:null}}save();go("home");render();window.scrollTo(0,0)}else{toast("Profil enregistré");go("home")}};
+    if(premier){if(!S.prefs)S.prefs={registre:reg,parJour:nbm,minutes:10,classement:true};if(!S.profil){S.profil={buts:[],lieux:[],aisance:"",date:today()};if(!S.abo)S.abo={essai:today(),plan:null}}save();go("home");render();window.scrollTo(0,0)}else{toast("Profil enregistré");go("home")}};
   root.append(...[premier?h("div",{class:"onb-trait"},h("i",{style:"width:100%"})):head("Mon nom d'orateur","Ton pseudo et ton avatar apparaissent au classement et dans les duels."),
     premier?h("span",{class:"eyebrow"},"Avant de commencer"):null,premier?h("h2",null,"Ton nom d'orateur"):null,
     premier?h("p",{class:"lede"},"C'est lui qu'on verra au classement. Garde celui-ci ou invente le tien : pas besoin d'e-mail ni de mot de passe."):null,
@@ -3963,6 +3965,7 @@ function vNomOrateur(premier){const root=h("div",{class:premier?"onb nom-orateur
     h("label",{class:"eyebrow",style:"display:block;margin-top:16px"},"Ton pseudo"),h("div",{class:"row",style:"flex-wrap:nowrap"},champ,h("button",{class:"btn ghost",type:"button","aria-label":"Un autre nom au hasard",onclick:()=>{champ.value=pseudoAuHasard();err.textContent="";majA()}},"Au hasard")),err,
     h("span",{class:"eyebrow",style:"display:block;margin-top:12px"},"Ton avatar"),grille,
     premier&&!S.prefs?h("span",{class:"eyebrow",style:"display:block;margin-top:16px"},"Le français que tu veux travailler"):null,premier&&!S.prefs?regs:null,
+    premier&&!S.prefs?h("span",{class:"eyebrow",style:"display:block;margin-top:16px"},"Tes mots à étudier chaque jour"):null,premier&&!S.prefs?nbs:null,
     h("button",{class:"btn primary grosbtn",type:"button",style:"margin-top:18px",onclick:valider},premier?"C'est parti !":"Enregistrer"),
     premier?h("p",{class:"small muted",style:"margin-top:10px"},"Ton compte reste anonyme. Plus tard, tu pourras le relier à Apple ou Google pour retrouver ta progression sur un autre téléphone."):null].filter(Boolean));
   return root}
