@@ -28,13 +28,22 @@ workflows:
           keychain initialize
           app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
           keychain add-certificates
-          xcode-project use-profiles
+          # Le profil téléchargé : on l'écrit nous-mêmes dans le projet (signature « manuelle »).
+          PROFIL=$(ls -t "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision | head -1)
+          security cms -D -i "$PROFIL" > /tmp/profil.plist
+          NOM_PROFIL=$(/usr/libexec/PlistBuddy -c "Print :Name" /tmp/profil.plist)
+          EQUIPE=$(/usr/libexec/PlistBuddy -c "Print :TeamIdentifier:0" /tmp/profil.plist)
+          echo "Profil : $NOM_PROFIL (équipe $EQUIPE)"
+          PBX=ios/App/App.xcodeproj/project.pbxproj
+          sed -i '' "s/CODE_SIGN_STYLE = Automatic;/CODE_SIGN_STYLE = Manual; DEVELOPMENT_TEAM = $EQUIPE; PROVISIONING_PROFILE_SPECIFIER = \"$NOM_PROFIL\"; \"CODE_SIGN_IDENTITY[sdk=iphoneos*]\" = \"Apple Distribution\";/" $PBX
+          grep -n "PROVISIONING_PROFILE_SPECIFIER" $PBX
+          xcode-project use-profiles --project ios/App/App.xcodeproj --export-options-plist /tmp/export_options.plist
       - name: Numéro de version
         script: |
           sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $(date +%y%m%d%H%M);/" ios/App/App.xcodeproj/project.pbxproj
       - name: Fabriquer
         script: |
-          if ! xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App; then
+          if ! xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App --export-options-plist /tmp/export_options.plist; then
             echo ""
             echo "================ ERREURS (à copier pour Claude) ================"
             grep -h -E "error:|error -|FAILED|No profile|Signing|requires a provisioning|Package|resolve" /tmp/xcodebuild_logs/*.log 2>/dev/null | grep -v -i "warning" | sort -u | head -40
