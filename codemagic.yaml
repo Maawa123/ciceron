@@ -51,7 +51,7 @@ workflows:
           app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create \
             --private-key @file:/tmp/cle_api.p8 --certificate-key @file:/tmp/cle_certificat.pem
           keychain add-certificates
-          PROFIL=$(ls -t "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision 2>/dev/null | head -1)
+          PROFIL=$(ls -t "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision 2>/dev/null | head -1)
           if [ -z "$PROFIL" ]; then echo "Aucun profil Apple téléchargé : vérifie les 4 variables du groupe « apple »."; exit 1; fi
           security cms -D -i "$PROFIL" > /tmp/profil.plist
           NOM_PROFIL=$(/usr/libexec/PlistBuddy -c "Print :Name" /tmp/profil.plist)
