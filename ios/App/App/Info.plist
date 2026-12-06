@@ -80,5 +80,16 @@
 	<string>ca-app-pub-7435062455237610~5752156489</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>app.ciceron.eloquence</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>app.ciceron.eloquence</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

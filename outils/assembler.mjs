@@ -63,13 +63,18 @@ retouche(
   `onclick:async()=>{if(!window.CiceronNatif?.achatsReels){toast("L'offre se prend dans l'appli Cicéron, sur iPhone ou Android.");return}if(!await window.CiceronNatif.acheter({bienvenue:true})){toast("Achat annulé.");return}S.plumes=(S.plumes||0)+BIENVENUE.plumes;`
 );
 
-// 2 quater. « Se connecter avec Apple / Google » : la maquette fait une démo. Tant que la vraie connexion
-//    n'est pas branchée (window.CiceronCompte.lier), les boutons et les textes qui en parlent sont masqués.
-retouche("lier compte", `function lierCompte(fournisseur){`, `function lierCompte(fournisseur){if(window.CiceronCompte?.lier){window.CiceronCompte.lier(fournisseur);return}`);
+// 2 quater. « Se connecter avec Apple / Google » : la vraie connexion (window.CiceronCompte.lier, dans compte.js)
+//    relie le compte anonyme. La démo de la maquette ne s'applique qu'une fois la connexion réussie
+//    (lierCompte(f, true)), et les +20 plumes sont vérifiés par le serveur (raison « lien »).
+//    Sans connexion disponible, les boutons et les textes qui en parlent sont masqués.
+retouche("lier compte", `function lierCompte(fournisseur){`,
+  `function lierCompte(fournisseur,_fait){if(window.CiceronCompte?.lier&&!_fait){window.CiceronCompte.lier(fournisseur).then(ok=>{if(ok)lierCompte(fournisseur,true)}).catch(()=>toast("La connexion n'a pas marché. Réessaie plus tard."));return}if(!_fait)return;`);
+retouche("lier compte (texte)", "toast(`Compte relié à ${fournisseur===\"apple\"?\"Apple\":\"Google\"} (démo)`)", "toast(`Compte relié à ${fournisseur===\"apple\"?\"Apple\":\"Google\"}`)");
 retouche("boutons lier", `function boutonsLier(){`, `function boutonsLier(){if(!window.CiceronCompte?.lier)return null;`);
+retouche("bloc lien onboarding", `function blocLienOnb(){`, `function blocLienOnb(){if(!window.CiceronCompte?.lier)return null;`);
 retouche("profil anonyme",
-  `h("div",{class:"stack",style:"gap:8px"},h("p",{class:"small muted"},"Ton compte est anonyme. Relie-le pour retrouver ta progression si tu changes de téléphone."),boutonsLier())`,
-  `(window.CiceronCompte?.lier?h("div",{class:"stack",style:"gap:8px"},h("p",{class:"small muted"},"Ton compte est anonyme. Relie-le pour retrouver ta progression si tu changes de téléphone."),boutonsLier()):null)`);
+  `h("div",{class:"stack",style:"gap:8px"},h("p",{class:"small muted"},"Ton compte est anonyme.`,
+  `!window.CiceronCompte?.lier?null:h("div",{class:"stack",style:"gap:8px"},h("p",{class:"small muted"},"Ton compte est anonyme.`);
 retouche("proposition lier", `const propose=!o.lie&&!o.propose&&sem>=2?`, `const propose=window.CiceronCompte?.lier&&!o.lie&&!o.propose&&sem>=2?`);
 
 // 2 ter. Les boutons qui font créer du contenu par l'IA pendant le jeu sont retirés :
