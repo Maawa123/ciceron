@@ -1229,6 +1229,50 @@ h2{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:
 .stele.fin{border-radius:22px;margin-top:14px}
 .stele.fin p{margin:0;max-width:32ch}
 .quiz button{border-radius:999px!important;border:1.5px solid color-mix(in srgb,var(--or) 50%,var(--line))!important;font:600 1.15rem "Cormorant Garamond",serif!important}
+/* Sénat : la tribune (zone de réponse commune) */
+.answer{align-items:center;text-align:center;gap:12px!important;padding:22px 18px!important;border-radius:28px!important;background:linear-gradient(180deg,color-mix(in srgb,#fff 70%,var(--surface)),var(--surface-2))!important;border:1px solid color-mix(in srgb,var(--or) 45%,var(--line));box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--surface) 80%,transparent),inset 0 0 0 6px color-mix(in srgb,var(--or) 25%,transparent)}
+:root[data-theme="dark"] .answer{background:linear-gradient(180deg,#2B2620,#221E19)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .answer{background:linear-gradient(180deg,#2B2620,#221E19)!important}}
+.answer>label{font:600 .72rem Cinzel,serif!important;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.answer .micro-zone{flex-direction:column;gap:10px}
+.answer .micro-zone .small{font:italic 500 1.05rem/1.35 "Cormorant Garamond",serif!important;max-width:30ch;color:var(--muted)}
+.grosmic{width:96px!important;height:96px!important;min-width:96px!important;background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 50%,var(--or-f))!important;border:0!important;color:#5C4313!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),inset 0 -5px 10px rgba(0,0,0,.22),0 8px 18px rgba(110,80,20,.35)!important;position:relative}
+.grosmic::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed rgba(92,67,19,.45);pointer-events:none}
+.grosmic svg{width:40px!important;height:40px!important}
+.grosmic.live{background:radial-gradient(circle at 35% 30%,#C8463B,#9E2A22 55%,#6A1712)!important;color:#F3DFA6!important}
+.grosmic.live::after{border-color:rgba(243,223,166,.6);animation:tourne 6s linear infinite}
+.answer .partial{font:italic 500 1.1rem "Cormorant Garamond",serif;color:var(--ink)}
+.answer .zone-ta{width:100%;align-items:stretch}
+.answer .zone-ta>.small{font:600 .66rem Cinzel,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.answer>.row{flex-direction:column;align-items:center!important;justify-content:center!important;gap:6px;width:100%}
+.answer .btn.primary{width:124px;height:124px;border-radius:50%!important;padding:12px!important;display:grid;place-items:center;text-align:center;white-space:normal!important;line-height:1.25!important;font:700 .66rem/1.25 Cinzel,serif!important;letter-spacing:.1em;text-transform:uppercase;background:radial-gradient(circle at 35% 30%,#C8463B,#9E2A22 55%,#6A1712)!important;color:#F3DFA6!important;border:0!important;box-shadow:0 8px 18px rgba(106,23,18,.4),inset 0 0 0 4px rgba(243,223,166,.3),inset 0 -6px 10px rgba(0,0,0,.25)!important;position:relative;overflow:visible!important}
+.answer .btn.primary::before{content:""!important;position:absolute;inset:9px;border-radius:50%;border:1px dashed rgba(243,223,166,.65);background:none!important;transform:none!important;animation:tourne 16s linear infinite!important}
+.answer .btn.primary:disabled{filter:grayscale(.4) brightness(.9)}
+.answer .lien-ecrire{font:italic 500 1.02rem "Cormorant Garamond",serif;color:var(--gold)}
+.answer .reassure{font:italic 500 .98rem/1.35 "Cormorant Garamond",serif;max-width:34ch;margin:0}
+.thinking{justify-content:center;font:italic 500 1.1rem "Cormorant Garamond",serif}
+/* le verdict */
+.fb{grid-template-columns:1fr!important;justify-items:center;text-align:center;border-radius:28px!important;padding:22px 18px!important;border-color:color-mix(in srgb,var(--or) 50%,var(--line))!important;background:linear-gradient(180deg,color-mix(in srgb,#fff 70%,var(--surface)),var(--surface))!important}
+:root[data-theme="dark"] .fb{background:var(--surface)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fb{background:var(--surface)!important}}
+.fb .ring{width:96px;height:96px;background:conic-gradient(var(--or) calc(var(--p)*1%),color-mix(in srgb,var(--or) 18%,transparent) 0)!important}
+.fb .ring span{width:80px;height:80px;background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 50%,var(--or-f))!important;color:#5C4313;font:700 1.7rem Cinzel,serif!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.fb.win .ring::after{content:"";position:absolute}
+.fb .body{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fb .body>strong{font:600 1.35rem "Cormorant Garamond",serif}
+.fb.win .body>strong::before{content:"BENE DIXISTI";display:block;font:700 .72rem Cinzel,serif;letter-spacing:.24em;color:var(--gold);margin-bottom:4px}
+.fb .body p{max-width:36ch;margin:0 auto}
+.fb .version{font:italic 500 1.15rem/1.45 "Cormorant Garamond",serif;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid color-mix(in srgb,var(--or) 35%,var(--line))}
+.fb .crit{justify-content:center}
+.theme-stele .chips{justify-content:center}
+.btn.long,.btn.choix-q{font:500 1.12rem/1.35 "Cormorant Garamond",Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;border-radius:22px!important;white-space:normal!important;text-align:left;justify-content:flex-start}
+/* panneaux de jeu : plaques de marbre centrées */
+.view-head.avec-med~.panel,.view-head.avec-med~* .panel,.view-head.avec-med~article{border-radius:28px!important;text-align:center;align-items:center;border-color:color-mix(in srgb,var(--or) 45%,var(--line))!important;box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--surface) 80%,transparent),inset 0 0 0 6px color-mix(in srgb,var(--or) 22%,transparent),0 8px 20px rgba(110,80,20,.08)!important}
+.view-head.avec-med~.panel .eyebrow,.view-head.avec-med~* .panel .eyebrow{font-family:Cinzel,serif;color:var(--gold)!important;letter-spacing:.2em}
+.view-head.avec-med~.panel .row,.view-head.avec-med~* .panel .row,.view-head.avec-med~* .panel .chips{justify-content:center}
+.view-head.avec-med~* .panel>p,.view-head.avec-med~.panel>p{max-width:36ch;margin-inline:auto}
+.portrait .mono{background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 50%,var(--or-f))!important;color:#5C4313!important;border:0!important;font-family:Cinzel,serif!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.2),0 6px 14px rgba(110,80,20,.3)}
+.victoire .grand{background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 50%,var(--or-f))!important;color:#5C4313!important;box-shadow:0 0 0 8px color-mix(in srgb,var(--or) 18%,transparent),0 8px 18px rgba(110,80,20,.35)!important}
 </style>
 
 <div class="wrap">
@@ -1912,13 +1956,13 @@ function vMots(){
   function drawQuiz(){
     if(!s.q)s.q={reste:shuffle(s.mots.map(m=>m.m)),fini:false,erreurs:0};
     if(!s.q.reste.length)s.q.fini=true;
-    if(s.q.fini){root.replaceChildren(...top("Étape 2 : mémorisation."),h("article",{class:"panel stack"},h("h3",null,"Mémoire validée !"),h("p",null,s.q.erreurs?`Tu as retrouvé les ${N} mots (avec ${s.q.erreurs} détour${s.q.erreurs>1?"s":""}, c'est comme ça qu'on retient).`:"Sans une seule erreur. Chapeau !"),
-      h("button",{class:"btn primary",type:"button",style:"align-self:flex-start",onclick:()=>{s.phase="parole";save();draw()}},"Passer à la prise de parole")));return}
+    if(s.q.fini){root.replaceChildren(...top("Étape 2 : mémorisation."),h("article",{class:"stele fin"},h("span",{class:"grave"},"MEMORIA FIRMA"),h("h3",null,"Mémoire validée !"),h("p",null,s.q.erreurs?`Tu as retrouvé les ${N} mots (avec ${s.q.erreurs} détour${s.q.erreurs>1?"s":""}, c'est comme ça qu'on retient).`:"Sans une seule erreur. Chapeau !"),
+      h("button",{class:"sceau-btn",type:"button",onclick:()=>{s.phase="parole";save();draw()}},h("span",null,"PRENDRE",h("br"),"LA PAROLE"))));return}
     const cible=s.mots.find(m=>m.m===s.q.reste[0]);
     const pool=s.mots.length>=4?s.mots:s.mots.concat(banque().filter(m=>!s.mots.some(x=>x.m===m.m)));
     const opts=shuffle([cible,...shuffle(pool.filter(m=>m.m!==cible.m)).slice(0,3)]);let done=false,err=false;
     root.replaceChildren(...top("Étape 2 : retrouve le mot qui correspond à chaque définition. Une erreur ? Le mot reviendra un peu plus tard."),
-      h("article",{class:"panel stack"},h("span",{class:"eyebrow"},`Encore ${s.q.reste.length} mot${s.q.reste.length>1?"s":""}`),h("p",{class:"def",style:"font-size:1.25rem"},cible.d),
+      h("article",{class:"stele"},h("span",{class:"grave",style:"font-size:.7rem"},`MEMORIA · ENCORE ${s.q.reste.length}`),h("p",{class:"sous-it",style:"margin:4px 0 0"},"Quel mot se cache derrière cette définition ?"),h("hr",{class:"filet-or"}),h("p",{class:"def",style:"font-size:1.35rem!important"},cible.d),
         h("div",{class:"quiz"},opts.map(o=>{const b=h("button",{type:"button"},o.m);b.onclick=()=>{if(done)return;
           if(o.m===cible.m){done=true;b.classList.add("right");s.q.reste.shift();if(err)s.q.reste.splice(Math.min(3,s.q.reste.length),0,cible.m);save();setTimeout(draw,650)}
           else{b.classList.add("wrong");b.disabled=true;if(!err){err=true;s.q.erreurs++;save()}}};return b})),
@@ -1959,10 +2003,10 @@ La note globale juge la justesse des emplois, la construction et la cohérence a
     try{box.querySelector(".answer").children[0].after(aideBriques())}catch(e){}
     box.style.marginTop="14px";const ta=box.querySelector("textarea");ta.addEventListener("input",()=>{const n=paint(ta.value);count.textContent=`${n} mot${n>1?"s":""} sur ${N} employé${n>1?"s":""} pour l'instant`});
     root.replaceChildren(...top("Étape 3 : parle sur le thème en glissant le plus possible de tes mots. Ils s'allument au fur et à mesure que tu les emploies."),
-      h("article",{class:"panel stack"},
-        h("div",{class:"row",style:"justify-content:space-between"},h("div",null,h("span",{class:"eyebrow"},"Ton thème"),h("h3",null,s.theme)),
-          h("div",{class:"row"},h("button",{class:"btn ghost",type:"button",onclick:()=>{s.theme=pick(THEMES_MOTS.filter(x=>x!==s.theme));save();draw()}},"Autre thème"),themeIA())),
-        h("span",{class:"eyebrow"},"Tes mots"),lit,count,
+      h("article",{class:"stele theme-stele"},
+        h("span",{class:"grave",style:"font-size:.7rem"},"THEMA"),h("h3",{class:"titre-rituel",style:"font-size:1.7rem"},s.theme),
+          h("div",{class:"row",style:"justify-content:center"},h("button",{class:"btn ghost",type:"button",onclick:()=>{s.theme=pick(THEMES_MOTS.filter(x=>x!==s.theme));save();draw()}},"Autre thème"),themeIA()),
+        h("hr",{class:"filet-or"}),h("span",{class:"grave",style:"font-size:.66rem"},"TES MOTS"),lit,count,
         h("p",{class:"small muted"},`Astuce : relis les mots, choisis-en deux ou trois pour commencer, prépare une phrase pour chacun dans ta tête, puis lance-toi. Objectif : au moins ${SEUIL_MOTS} mots bien employés.`),
         h("button",{class:"back",type:"button",onclick:()=>{s.phase="etude";save();draw()}},"Revoir les fiches")),
       box);
@@ -4546,5 +4590,8 @@ vEchauffement=function(){
   };
   draw();return root;
 };
+/* les boutons au texte long gardent une écriture lisible */
+{const marque=()=>document.querySelectorAll("#app .btn:not(.long):not(.sceau-btn)").forEach(b=>{if((b.textContent||"").trim().length>30&&!b.closest(".answer"))b.classList.add("long")});
+ const mo=new MutationObserver(()=>{clearTimeout(mo.t);mo.t=setTimeout(marque,30)});const app=document.getElementById("app");if(app)mo.observe(app,{childList:true,subtree:true});}
 renderHeader();render();
 </script>
