@@ -95,6 +95,7 @@
       if (rep.status === 402) throw erreur((await rep.json().catch(() => ({}))).erreur === "plumes" ? "plumes" : "limite");
     }
     if (rep.status === 429) throw erreur("rate_limited");
+    if (rep.status === 503) throw erreur("indisponible");
     if (!rep.ok) throw erreur("serveur", "Erreur " + rep.status);
     const { texte, solde } = await rep.json();
     if (typeof solde === "number" && window.CiceronCompte?.soldeServeur) window.CiceronCompte.soldeServeur(solde);
@@ -214,21 +215,56 @@
   function dicteeNatif() {
     const p = plugin("SpeechRecognition");
     if (!p) return null;
-    let ecoute = null;
+    // La dictée reste ouverte jusqu'à « Arrêter », même si le téléphone coupe après un silence
+    // (Android le fait vite) : on relance alors tout seul, sans perdre ce qui a été dit.
+    // Après « Arrêter », l'iPhone envoie souvent les derniers mots un peu plus tard : on les attend.
+    let voulu = false, dernier = "", relances = 0, ecouteurs = [], fin = null, rappels = null;
+    const nettoyer = () => { ecouteurs.forEach((e) => e.then((x) => x.remove()).catch(() => {})); ecouteurs = []; };
+    async function lancer() {
+      await p.start({ language: "fr-FR", partialResults: true, popup: false });
+    }
     return fabriqueDictee({
       async demarrer({ changer, partiel, final }) {
+        rappels = { changer, partiel, final };
         changer("starting");
         const perm = await p.requestPermissions().catch(() => ({}));
         if (perm.speechRecognition && perm.speechRecognition !== "granted") { changer("idle", "not_granted"); throw erreur("not_granted"); }
-        let dernier = "";
-        ecoute = await p.addListener("partialResults", (d) => { dernier = (d.matches && d.matches[0]) || ""; if (dernier) partiel(dernier); });
-        p.addListener("listeningState", (d) => {
-          if (d.status === "stopped") { if (dernier) final(dernier); dernier = ""; changer("idle"); ecoute && ecoute.remove(); }
-        });
-        await p.start({ language: "fr-FR", partialResults: true, popup: false });
+        nettoyer(); clearTimeout(fin);
+        voulu = true; dernier = ""; relances = 0;
+        ecouteurs.push(p.addListener("partialResults", (d) => {
+          const t = (d.matches && d.matches[0]) || "";
+          if (t) { dernier = t; partiel(t); }
+        }));
+        ecouteurs.push(p.addListener("listeningState", (d) => {
+          if (d.status !== "stopped") return;
+          if (voulu && relances < 30) {
+            // Coupure du téléphone, pas de la personne : on garde le morceau et on relance.
+            const morceau = dernier; dernier = "";
+            if (morceau) final(morceau);
+            relances++;
+            setTimeout(() => { if (voulu) lancer().catch(() => { voulu = false; nettoyer(); changer("idle"); }); }, 250);
+            return;
+          }
+          clearTimeout(fin);
+          fin = setTimeout(() => { const morceau = dernier; dernier = ""; if (morceau) final(morceau); nettoyer(); changer("idle"); }, 1200);
+        }));
+        try { await lancer(); }
+        catch (e) {
+          voulu = false; nettoyer();
+          const refus = /permission|denied|refus/i.test(String(e && (e.message || e)));
+          changer("idle", refus ? "not_granted" : "unavailable");
+          throw erreur(refus ? "not_granted" : "unavailable");
+        }
         changer("listening");
       },
-      async arreter(changer) { changer("finishing"); await p.stop().catch(() => changer("idle")); },
+      async arreter(changer) {
+        voulu = false;
+        changer("finishing");
+        await p.stop().catch(() => null);
+        // Filet de sécurité si le téléphone n'annonce pas la fin.
+        clearTimeout(fin);
+        fin = setTimeout(() => { const morceau = dernier; dernier = ""; if (morceau && rappels) rappels.final(morceau); nettoyer(); changer("idle"); }, 2500);
+      },
     });
   }
 

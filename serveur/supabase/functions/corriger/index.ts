@@ -66,7 +66,13 @@ Deno.serve(async (req) => {
     // La plume payée pour cette correction est rendue.
     if (typeof droit.solde === "number") await admin.rpc("rendre_plume_correction", { p_personne: qui.user.id });
     if (ia.status === 429) return reponse({ erreur: "occupé" }, 429);
-    return reponse({ erreur: "ia", detail: await ia.text() }, 502);
+    const detail = await ia.text();
+    // Plus de crédit sur le compte Anthropic, ou clé absente / invalide : le service IA est en pause.
+    if (ia.status === 401 || ia.status === 403 || /credit|billing|balance/i.test(detail)) {
+      console.error("Service IA indisponible :", ia.status, detail.slice(0, 300));
+      return reponse({ erreur: "indisponible" }, 503);
+    }
+    return reponse({ erreur: "ia", detail }, 502);
   }
   const donnees = await ia.json();
   const texte = (donnees.content ?? []).filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("");

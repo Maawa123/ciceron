@@ -31,7 +31,9 @@ function retouche(nom, avant, apres) {
 
 // 0 bis. Messages des corrections au-delà des gratuites du jour.
 retouche("message plumes manquantes", `cancelled:"Correction annulée."`,
-  `cancelled:"Correction annulée.",refuse:"Pas de correction cette fois : tes corrections gratuites reviennent demain.",plumes:"Il te faut 1 plume pour cette correction. Regarde une pub ou passe à la boutique.",limite:"Tu as beaucoup écrit aujourd'hui ! Les corrections reviennent demain."`);
+  `cancelled:"Correction annulée.",refuse:"Pas de correction cette fois : tes corrections gratuites reviennent demain.",plumes:"Il te faut 1 plume pour cette correction. Regarde une pub ou passe à la boutique.",limite:"Tu as beaucoup écrit aujourd'hui ! Les corrections reviennent demain.",indisponible:"La correction est en pause pour le moment. Ce que tu as dit est bien écrit : réessaie un peu plus tard.",serveur:"La correction n'a pas abouti. Ta réponse est bien là : réessaie dans un moment."`);
+retouche("message micro refusé", `not_granted:"Le micro est refusé pour cette page. Autorise-le dans le menu Autorisations de la page, ou écris ta réponse."`,
+  `not_granted:window.Capacitor?.isNativePlatform?.()?"Le micro est refusé. Autorise-le dans les Réglages du téléphone (Cicéron : Micro et Reconnaissance vocale), ou écris ta réponse.":"Le micro est refusé pour cette page. Autorise-le dans les réglages du navigateur, ou écris ta réponse."`);
 
 // 1. Pubs récompensées : la vidéo simulée devient une vraie pub quand l'appli tourne sur téléphone.
 retouche(
