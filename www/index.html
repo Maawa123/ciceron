@@ -1289,6 +1289,9 @@ h2{background:none!important;color:var(--ink)!important;-webkit-text-fill-color:
 .view-head.avec-med~* .panel>p,.view-head.avec-med~.panel>p{max-width:36ch;margin-inline:auto}
 .portrait .mono{background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 50%,var(--or-f))!important;color:#5C4313!important;border:0!important;font-family:Cinzel,serif!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),inset 0 -4px 8px rgba(0,0,0,.2),0 6px 14px rgba(110,80,20,.3)}
 .victoire .grand{background:radial-gradient(circle at 32% 28%,var(--or-c),var(--or) 50%,var(--or-f))!important;color:#5C4313!important;box-shadow:0 0 0 8px color-mix(in srgb,var(--or) 18%,transparent),0 8px 18px rgba(110,80,20,.35)!important}
+.lien-connu{background:none;border:0;cursor:pointer;margin-top:4px;padding:6px 10px;font:italic 500 1.05rem "Cormorant Garamond",serif;color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+.stele.neuf{animation:steleNeuve .7s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes steleNeuve{from{opacity:0;transform:rotateY(70deg) scale(.95)}}
 </style>
 </head>
 <body>
@@ -1931,7 +1934,7 @@ function newSerie(list){S.serie={mots:list,i:0,phase:"etude",compris:{},ok:{},th
 function serieDuJour(){
   const N=parJour();const dans=new Set(S.carnet.map(c=>c.m));
   const rev=shuffle(aRevoir()).slice(0,Math.ceil(N/2)).map(c=>({m:c.m,n:c.n||"",d:c.d,e:c.e||[],revoir:true}));
-  const neufs=shuffle(banque().filter(m=>!dans.has(m.m)));
+  const neufs=shuffle(banque().filter(m=>!dans.has(m.m)&&!motConnu(m.m)));
   let list=rev.concat(neufs).slice(0,N);
   if(list.length<N)list=list.concat(shuffle(banque().filter(m=>!list.some(x=>x.m===m.m)))).slice(0,N);
   return list;
@@ -1965,10 +1968,11 @@ function vMots(){
     root.replaceChildren(...top("Lis chaque mot, écoute-le, redis-le à voix haute. Compris ? Il rejoint ton carnet."),
       h("div",{class:"stack"},h("p",{class:"grave",style:"font-size:.78rem"},`${romain(n)||"0"} / ${romain(N)} · VERBA INTELLECTA`),chips,
         nomsRev.length?h("p",{class:"small muted"},`↺ ${nomsRev.length===1?"Ce mot revient":"Ces mots reviennent"} parce qu'${nomsRev.length===1?"il était":"ils étaient"} à revoir : ${nomsRev.join(", ")}.`):null,
-        h("article",{class:"stele"},
-          h("span",{class:"grave",style:"font-size:.7rem"},`VERBVM ${romain(s.i+1)}`),h("div",{class:"word"},w.m),h("div",{class:"nature"},w.n),h("hr",{class:"filet-or"}),
+        h("article",{class:"stele"+(s.remplace===w.m?" neuf":"")},
+          h("span",{class:"grave",style:"font-size:.7rem"},s.remplace===w.m?"VERBVM RARIVS · UN MOT PLUS RARE":`VERBVM ${romain(s.i+1)}`),h("div",{class:"word"},w.m),h("div",{class:"nature"},w.n),h("hr",{class:"filet-or"}),
           h("p",{class:"def"},w.d),...exemplesNiveau(w),
-          h("div",{class:"mains"},speakBtn(()=>`${w.m}. ${w.d} Par exemple : ${w.e.join(" ")}`,"Écouter",0.85),ok)),
+          h("div",{class:"mains"},speakBtn(()=>`${w.m}. ${w.d} Par exemple : ${w.e.join(" ")}`,"Écouter",0.85),ok),
+          !s.compris[w.m]&&!w.revoir?h("button",{class:"lien-connu",type:"button",onclick:()=>{remplaceConnu(s);draw()}},"Je le connais déjà"):null),
         n===N?h("div",{class:"stele fin"},h("span",{class:"grave"},"BENE !"),h("p",null,`Les ${N} mots sont étudiés. Petit quiz de mémoire : on te donne une définition, tu retrouves le mot.`),h("button",{class:"sceau-btn",type:"button",onclick:()=>{s.phase="quiz";s.q=null;save();draw()}},h("span",null,"AV QVIZ",h("br"),"→"))):null));
   }
 
@@ -4323,6 +4327,17 @@ function clauseNiveau(){try{const c=nivCourant;if(!c)return"";return["\n- Niveau
   "\n- Niveau de la personne pour ce jeu : ORATEUR. Sois plus exigeant : attends un vocabulaire précis et varié et une construction soignée ; une réponse seulement correcte vaut 6 ou 7. Si tu joues un adversaire, argumente solidement.",
   "\n- Niveau de la personne pour ce jeu : CONSUL. Sois très exigeant, comme un jury de concours d'éloquence : juge aussi la justesse du registre, la nuance, le rythme et l'élégance ; réserve 9 et 10 aux réponses remarquables. Si tu joues un adversaire, sois coriace, précis et pose des objections difficiles."][c.n]||""}catch(e){return""}}
 function banqueNiveau(){const n=niveauJeu("mots");return n>=2?MOTS_CONSUL:n===1?MOTS:MOTS_COURANT.concat(MOTS_APPRENTI)}
+/* « Je le connais déjà » : le mot est remplacé par un mot plus rare, et le niveau monte plus vite */
+const CONNUS_POUR_MONTER=3;
+const motConnu=m=>(S.connus||[]).includes(m);
+const banqueDeNiveau=k=>k>=2?MOTS_CONSUL:k===1?MOTS:MOTS_COURANT.concat(MOTS_APPRENTI);
+function remplaceConnu(s){const w=s.mots[s.i];if(!w)return;S.connus=[...new Set([...(S.connus||[]),w.m])];
+  const dans=new Set([...S.carnet.map(c=>c.m),...s.mots.map(m=>m.m)]);const libre=m=>!dans.has(m.m)&&!motConnu(m.m);
+  const n=niveauJeu("mots");let nouveau=null;for(const k of [Math.min(2,n+1),n,2,1,0]){const c=shuffle(banqueDeNiveau(k).filter(libre));if(c.length){nouveau=c[0];break}}
+  s.connusSerie=(s.connusSerie||0)+1;let msg="Bravo, tu le connais déjà ! Voici un mot plus rare.";
+  if(s.connusSerie>=CONNUS_POUR_MONTER){const nv=nivDe("mots");if(nv.max<2){nv.max++;nv.n=nv.max;nv.h=(S.histo||[]).length;if(nivCourant&&nivCourant.id==="mots")nivCourant.n=Math.max(nivCourant.n,nv.n);s.connusSerie=0;msg=`Tu connais déjà beaucoup de mots : niveau ${NIVEAUX[nv.n]} débloqué pour les mots du jour !`}}
+  if(nouveau){s.mots[s.i]={m:nouveau.m,n:nouveau.n||"",d:nouveau.d,e:nouveau.e||[]};s.remplace=nouveau.m}else{s.mots.splice(s.i,1);s.i=Math.min(s.i,s.mots.length-1);msg="Bravo ! Tu connais déjà tous les mots de cette réserve."}
+  save();toast(msg)}
 function exemplesNiveau(w){const ex=w.e.map(x=>h("p",{class:"ex"},x));if(niveauJeu("mots")<1)return ex;
   return[h("details",{class:"ex-cache"},h("summary",null,"Voir les exemples (essaie d'abord d'imaginer une phrase)"),...ex)]}
 function verifNiveau(id){if(!nivCourant||nivCourant.id!==id||nivCourant.chemin)return;const nv=nivDe(id);if(nv.n<nv.max||nv.max>=2)return;
