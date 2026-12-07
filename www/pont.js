@@ -218,7 +218,7 @@
     // La dictée reste ouverte jusqu'à « Arrêter », même si le téléphone coupe après un silence
     // (Android le fait vite) : on relance alors tout seul, sans perdre ce qui a été dit.
     // Après « Arrêter », l'iPhone envoie souvent les derniers mots un peu plus tard : on les attend.
-    let voulu = false, dernier = "", relances = 0, ecouteurs = [], fin = null, rappels = null;
+    let voulu = false, dernier = "", relances = 0, ecouteurs = [], fin = null, secours = null, rappels = null;
     const nettoyer = () => { ecouteurs.forEach((e) => e.then((x) => x.remove()).catch(() => {})); ecouteurs = []; };
     async function lancer() {
       await p.start({ language: "fr-FR", partialResults: true, popup: false });
@@ -229,7 +229,7 @@
         changer("starting");
         const perm = await p.requestPermissions().catch(() => ({}));
         if (perm.speechRecognition && perm.speechRecognition !== "granted") { changer("idle", "not_granted"); throw erreur("not_granted"); }
-        nettoyer(); clearTimeout(fin);
+        nettoyer(); clearTimeout(fin); clearTimeout(secours); fin = null;
         voulu = true; dernier = ""; relances = 0;
         ecouteurs.push(p.addListener("partialResults", (d) => {
           const t = (d.matches && d.matches[0]) || "";
@@ -245,8 +245,8 @@
             setTimeout(() => { if (voulu) lancer().catch(() => { voulu = false; nettoyer(); changer("idle"); }); }, 250);
             return;
           }
-          clearTimeout(fin);
-          fin = setTimeout(() => { const morceau = dernier; dernier = ""; if (morceau) final(morceau); nettoyer(); changer("idle"); }, 1200);
+          clearTimeout(fin); clearTimeout(secours);
+          fin = setTimeout(() => { fin = null; const morceau = dernier; dernier = ""; if (morceau) final(morceau); nettoyer(); changer("idle"); }, 1200);
         }));
         try { await lancer(); }
         catch (e) {
@@ -262,10 +262,87 @@
         changer("finishing");
         await p.stop().catch(() => null);
         // Filet de sécurité si le téléphone n'annonce pas la fin.
-        clearTimeout(fin);
-        fin = setTimeout(() => { const morceau = dernier; dernier = ""; if (morceau && rappels) rappels.final(morceau); nettoyer(); changer("idle"); }, 2500);
+        if (!fin) secours = setTimeout(() => { const morceau = dernier; dernier = ""; if (morceau && rappels) rappels.final(morceau); nettoyer(); changer("idle"); }, 2500);
       },
     });
+  }
+
+
+  /* ---------- Témoin d'enregistrement du micro ----------
+   * On voit toujours clairement si Cicéron écoute : micro rouge qui respire, ondes qui bougent
+   * à chaque mot entendu, « Je t'écoute… » (sans chrono : aucune pression), petite vibration au début et à la fin,
+   * puis « C'est noté » quand le texte est écrit. Ton doux : on prend tout son temps. */
+  const Vibreur = plugin("Haptics");
+  const vibrer = (fort) => {
+    if (Vibreur) Vibreur.impact({ style: fort ? "MEDIUM" : "LIGHT" }).catch(() => {});
+    else if (navigator.vibrate) { try { navigator.vibrate(fort ? 25 : 12); } catch (e) {} }
+  };
+  (function styleTemoin() {
+    const css = `
+.temoin-micro{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px auto 0;text-align:center;font-family:Cinzel,serif;letter-spacing:.12em;font-size:.78rem;font-weight:700;color:#9E2A22;animation:temoinEntre .35s ease-out}
+.temoin-micro .ligne{display:flex;align-items:center;gap:8px}
+.temoin-micro .tm-point{width:10px;height:10px;border-radius:50%;background:#C8463B;box-shadow:0 0 0 0 rgba(200,70,59,.6);animation:temoinPoint 1.4s ease-out infinite}
+.temoin-micro .ondes{display:flex;align-items:center;gap:4px;height:26px}
+.temoin-micro .ondes i{display:block;width:5px;height:8px;border-radius:3px;background:linear-gradient(#E8C66A,#B8892E);animation:temoinOnde 1.1s ease-in-out infinite}
+.temoin-micro .ondes i:nth-child(2){animation-delay:.15s}.temoin-micro .ondes i:nth-child(3){animation-delay:.3s}
+.temoin-micro .ondes i:nth-child(4){animation-delay:.45s}.temoin-micro .ondes i:nth-child(5){animation-delay:.6s}
+.temoin-micro.entend .ondes i{animation-duration:.45s}
+.temoin-micro .tm-etat{color:#9E2A22!important;font:700 .8rem/1.2 Cinzel,serif!important;letter-spacing:.12em!important}
+.temoin-micro.fini .tm-etat{color:#5E7A3A!important}
+.temoin-micro .tm-point::before,.temoin-micro .tm-point::after{content:none!important}
+.temoin-micro .doux{font:italic 500 .95rem/1.3 "Cormorant Garamond",serif;letter-spacing:0;color:var(--muted,#7a6a55)}
+.temoin-micro.fini{color:#5E7A3A}
+.temoin-micro.fini .tm-point{background:#5E7A3A;animation:none}
+.mic.live,.grosmic.live{animation:temoinRespire 1.6s ease-in-out infinite!important}
+.mic.live::before,.grosmic.live::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid rgba(200,70,59,.55);animation:temoinHalo 1.6s ease-out infinite;pointer-events:none}
+.btn.mic.live::before{border-radius:999px}
+@keyframes temoinHalo{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+@keyframes temoinRespire{50%{transform:scale(1.06)}}
+@keyframes temoinPoint{70%{box-shadow:0 0 0 8px rgba(200,70,59,0)}100%{box-shadow:0 0 0 0 rgba(200,70,59,0)}}
+@keyframes temoinOnde{50%{height:24px}}
+@keyframes temoinEntre{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.temoin-micro *,.mic.live,.grosmic.live{animation:none!important}}`;
+    const st = document.createElement("style"); st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  })();
+  function temoinMicro(d) {
+    if (!d) return d;
+    let bouton = null, temoin = null, chrono = null, debut = 0, entendu = false, finT = null, calmeT = null;
+    const retirer = () => { clearInterval(chrono); clearTimeout(finT); if (temoin) temoin.remove(); temoin = null; };
+    function afficher() {
+      retirer();
+      bouton = document.querySelector(".grosmic.live, .mic.live") || bouton;
+      if (!bouton || !bouton.parentNode) return;
+      temoin = document.createElement("div");
+      temoin.className = "temoin-micro"; temoin.setAttribute("role", "status"); temoin.setAttribute("aria-live", "polite");
+      temoin.innerHTML = '<div class="ligne"><span class="tm-point"></span><span class="tm-etat">JE T\'ÉCOUTE…</span></div><div class="ondes"><i></i><i></i><i></i><i></i><i></i></div><div class="doux" hidden></div>';
+      bouton.insertAdjacentElement("afterend", temoin);
+      debut = Date.now();
+    }
+    function terminer() {
+      clearInterval(chrono);
+      if (!temoin) return;
+      temoin.classList.remove("entend");
+      temoin.classList.add("fini");
+      temoin.querySelector(".tm-etat").textContent = entendu ? "C'EST NOTÉ ✓" : "MICRO ARRÊTÉ";
+      const o = temoin.querySelector(".ondes"); if (o) o.remove();
+      const doux = temoin.querySelector(".doux"); doux.hidden = false;
+      doux.textContent = entendu ? "Ton texte est écrit. Tu peux le relire, puis l'envoyer." : "Je n'ai rien entendu cette fois. Réessaie quand tu veux.";
+      finT = setTimeout(retirer, 4000);
+    }
+    d.onState(({ state }) => setTimeout(() => {
+      if (state === "listening") { entendu = false; afficher(); vibrer(true); }
+      else if (state === "finishing" && temoin) { temoin.querySelector(".tm-etat").textContent = "J'ÉCRIS TES DERNIERS MOTS…"; clearInterval(chrono); }
+      else if (state === "idle") { if (temoin) vibrer(false); terminer(); }
+    }, 0));
+    d.onPartial(() => {
+      entendu = true;
+      if (!temoin) return;
+      temoin.classList.add("entend");
+      clearTimeout(calmeT); calmeT = setTimeout(() => temoin && temoin.classList.remove("entend"), 700);
+    });
+    d.onFinal(({ text }) => { if (text && text.trim()) entendu = true; });
+    return d;
   }
 
   /* ---------- Pubs récompensées et achats ---------- */
@@ -377,7 +454,7 @@
   const outils = {
     sample: () => sample,
     tts: () => ttsNatif() || ttsWeb(),
-    dictation: () => dicteeNatif() || dicteeWeb(),
+    dictation: () => temoinMicro(dicteeNatif() || dicteeWeb()),
     db: () => window.CiceronCompte?.db || null,
     user: () => window.CiceronCompte?.user || null,
   };
